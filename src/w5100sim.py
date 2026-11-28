@@ -88,7 +88,7 @@ class W5100:
         s.net.log.append(('cmd', i, c))
         if c == 0x01:
             mr = s.mem[b] & 0x0F
-            so.update(st={1: 0x13, 2: 0x22}.get(mr, 0), rxwr=0, pend=b'', srv=None, req=b'')
+            so.update(st={1: 0x13, 2: 0x22}.get(mr, 0), rxwr=0, pend=b'', srv=None, req=b'', closing=False)
             for r in (0x22, 0x24, 0x28): s.setbe(b + r, 0)
         elif c == 0x04:
             ip = '.'.join(str(x) for x in s.mem[b + 0x0C:b + 0x10]); port = s.be(b + 0x10)
@@ -127,7 +127,12 @@ class W5100:
                     so['closing'] = True; s.put(i, rep)
             elif so['st'] in (0x17,):
                 so['req'] += data
-                if b'\r\n\r\n' in so['req']: s.http(i)
+                q = so['req']
+                if b'\r\n\r\n' in q:
+                    hd, bd = q.split(b'\r\n\r\n', 1)
+                    import re as _re
+                    m = _re.search(rb'(?i)content-length: *(\d+)', hd)
+                    if m is None or len(bd) >= int(m.group(1)): s.http(i)
         elif c == 0x40:
             s.feed(i)
     def txdata(s, i):

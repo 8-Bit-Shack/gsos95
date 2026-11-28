@@ -22,6 +22,13 @@ S = [  # Name, Deutsch, Englisch
  ('inet',   'Internet', 'Internet'),
  # Browser
  ('ready',  'Fertig', 'Done'),
+ ('fnd',    'Gefunden in Zeile ', 'Found in line '),
+ ('lm1',    'Link öffnen', 'Open link'),
+ ('more',   'Weiterlesen', 'Read on'),
+ ('lm2',    'Ziel speichern', 'Save target'),
+ ('lm3',    'Adresse kopieren', 'Copy address'),
+ ('lmc',    'Adresse kopiert (im Editor: Apfel-V)', 'Address copied (paste in Notepad: Apple-V)'),
+ ('nfnd',   'Nicht gefunden (Strg-F: neue Suche)', 'Not found (Ctrl-F: new search)'),
  ('start',  'Netzwerk wird gestartet...', 'Starting the network...'),
  ('look',   'Suche ', 'Looking up '),
  ('conn',   'Verbinde mit ', 'Connecting to '),
@@ -85,7 +92,7 @@ S = [  # Name, Deutsch, Englisch
  ('e_type', 'Diese Art von Datei kann ich nicht anzeigen: ', 'Cannot show this kind of file: '),
  ('e_redir','Zu viele Weiterleitungen.', 'Too many redirects.'),
  ('e_empty','Der Server hat nichts geschickt.', 'The server sent nothing.'),
- ('cut',    '[Seite gekürzt - zu groß]', '[Page cut - too large]'),
+ ('cut',    '[Seite gekürzt]', '[Page cut]'),
  ('img',    '[Bild]', '[Image]'),
  ('send',   'Senden', 'Submit'),
  ('gsrch',  'Gopher-Suche', 'Gopher search'),
@@ -120,6 +127,20 @@ S = [  # Name, Deutsch, Englisch
  ('paint',  'Paint', 'Paint'),
  ('edit',   'Editor', 'Notepad'),
  ('wx',     'Wetter', 'Weather'),
+ ('prodos', 'ProDOS', 'ProDOS'),
+ ('mon',    'Systemmonitor', 'System Monitor'),
+ ('drv',    'Laufwerke', 'Drives'),
+ ('scan',   'ScanDisk', 'ScanDisk'),
+ ('defrag', 'Defragmentierung', 'Disk Defragmenter'),
+ ('mail',   'E-Mail', 'E-Mail'),
+ ('ngrp',   'Newsgroups', 'Newsgroups'),
+ ('fcell',  'FreeCell', 'FreeCell'),
+ ('hearts', 'Hearts', 'Hearts'),
+ ('pinball', 'Flipper', 'Pinball'),
+ ('spider', 'Spider-Solitär', 'Spider Solitaire'),
+ ('note', 'Notizzettel', 'Sticky Note'),
+ ('appt', 'Termine & Wecker', 'Appointments & Alarm'),
+ ('ski', 'Abfahrt', 'Ski Run'),
  ('gtools', 'Werkzeuge', 'Tools'),
  ('ginet',  'Internet', 'Internet'),
  ('ggames', 'Spiele', 'Games'),
@@ -268,6 +289,7 @@ START_DE = """<title>GS/OS95 Internet</title>
 <li>Tippen springt in die Adresszeile, Return l&auml;dt. Strg-R l&auml;dt neu.
 <li>Auch gopher://, telnet://rechner (Vollbild-Terminal, Apfel-Esc oder Strg-] beendet) und irc://rechner/kanal (Eingabe in der Adresszeile).
 <li>Kn&ouml;pfe oben rechts: neu laden, Lesezeichen setzen (Strg-D), Lesezeichen (Strg-B), speichern (Strg-S). Strg-P holt ein Bild der Seite in Paint.
+<li>Strg-F sucht auf der Seite (oder &quot;/Wort&quot; in die Adresszeile), Strg-G sucht weiter. Wahltaste + Klick auf einen Link speichert das Ziel nach Downloads. Zur&uuml;ck kommt ohne neues Laden aus dem Speicher.
 <li>Formulare: Feld anklicken, tippen, Return oder Knopf schickt ab.
 <li>GIF-Bilder stehen in der Seite (anklicken vergr&ouml;&szlig;ert), andere Dateien landen im Ordner Downloads.
 <li>Esc schlie&szlig;t das Fenster, w&auml;hrend des Ladens bricht Esc ab.
@@ -301,6 +323,7 @@ START_EN = """<title>GS/OS95 Internet</title>
 <li>Typing jumps to the address bar, Return loads. Ctrl-R reloads.
 <li>gopher://, telnet://host (full-screen terminal, Apple-Esc or Ctrl-] ends it) and irc://host/channel (type into the address bar) work too.
 <li>Buttons at the top right: reload, bookmark (Ctrl-D), bookmarks (Ctrl-B), save (Ctrl-S). Ctrl-P opens a picture of the page in Paint.
+<li>Ctrl-F finds text on the page (or type &quot;/word&quot; into the address bar), Ctrl-G finds the next one. Option-click on a link saves its target to Downloads. Back comes from memory without loading again.
 <li>Forms: click a field, type, then Return or the button submits.
 <li>GIF images appear in the page (click to enlarge); other files go to the Downloads folder.
 <li>Esc closes the window; while loading, Esc cancels.
@@ -349,7 +372,7 @@ KEYS_DE = """<title>Tastenk&uuml;rzel</title>
 <h2>Internet</h2>
 <ul>
 <li>Pfeiltasten und Leertaste bl&auml;ttern, Pfeil links geht zur&uuml;ck.
-<li>Strg-R neu laden, Strg-D Lesezeichen setzen, Strg-B Lesezeichen, Strg-S speichern, Strg-P Bild nach Paint.
+<li>Strg-R neu laden, Strg-D Lesezeichen setzen, Strg-B Lesezeichen, Strg-S speichern, Strg-P Bild nach Paint, Strg-F suchen, Strg-G weitersuchen.
 <li>Esc schlie&szlig;t das Fenster, w&auml;hrend des Ladens bricht Esc ab.
 <li>Terminal: Apfel-F Farbe/Grau, Apfel-Esc oder Strg-] beendet.
 <li>Dateien im Terminal: ZMODEM-Downloads starten von selbst; Apfel-D empf&auml;ngt mit XMODEM/YMODEM, Apfel-U sendet mit XMODEM. Alles landet in *:Downloads.
@@ -397,7 +420,7 @@ KEYS_EN = """<title>Keyboard shortcuts</title>
 <h2>Internet</h2>
 <ul>
 <li>Arrow keys and space scroll, left arrow goes back.
-<li>Ctrl-R reload, Ctrl-D bookmark, Ctrl-B bookmarks, Ctrl-S save, Ctrl-P picture to Paint.
+<li>Ctrl-R reload, Ctrl-D bookmark, Ctrl-B bookmarks, Ctrl-S save, Ctrl-P picture to Paint, Ctrl-F find, Ctrl-G find next.
 <li>Esc closes the window; while loading, Esc cancels.
 <li>Terminal: Apple-F colour/gray, Apple-Esc or Ctrl-] quits.
 <li>Files in the terminal: ZMODEM downloads start by themselves; Apple-D receives with XMODEM/YMODEM, Apple-U sends with XMODEM. Everything goes to *:Downloads.
@@ -456,9 +479,19 @@ DOS = [
             'CD      change directory (CD .. / CD \\)\r\nCLS     clear the screen\r\nCOLOR   colours, e.g. COLOR 1E\r\nDATE    show the date\r\nDIR     list files\r\nECHO    print text\r\nEXIT    quit the prompt\r\n'),
  ('HELP2',  'MEM     freien Speicher anzeigen\r\nTIME    Uhrzeit anzeigen\r\nTYPE    Textdatei anzeigen\r\nVER     Version anzeigen\r\n',
             'MEM     show free memory\r\nTIME    show the time\r\nTYPE    show a text file\r\nVER     show the version\r\n'),
- ('HELP3',  'IPCONFIG  Netzwerkkarte und Adressen\r\nPING      Rechner erreichbar? (TCP-Port 80)\r\nNSLOOKUP  Adresse eines Namens\r\nFINGER    benutzer@rechner abfragen\r\nPfeil hoch holt den letzten Befehl zurück.\r\n',
-            'IPCONFIG  network card and addresses\r\nPING      is a host reachable? (TCP port 80)\r\nNSLOOKUP  address of a name\r\nFINGER    query user@host\r\nUp arrow recalls the last command.\r\n'),
+ ('HELP3',  'IPCONFIG  Netzwerkkarte und Adressen\r\nPING      Rechner erreichbar? (TCP-Port 80)\r\nNSLOOKUP  Adresse eines Namens\r\nFINGER    benutzer@rechner abfragen\r\n',
+            'IPCONFIG  network card and addresses\r\nPING      is a host reachable? (TCP port 80)\r\nNSLOOKUP  address of a name\r\nFINGER    query user@host\r\n'),
+ ('HELP4',  'WHOIS     wem gehört eine Domain?\r\nDICT      Wort im Wörterbuch (dict.org)\r\n',
+            'WHOIS     who owns a domain?\r\nDICT      look up a word (dict.org)\r\n'),
+ ('HELP5',  'CURL      Webseite als Text\r\nWETTER    Wetterbericht, z.B. WETTER Berlin\r\nWIKI      Wikipedia-Artikel, z.B. WIKI Apple IIgs\r\nNEWS      Schlagzeilen (NEWS BBC, HEISE, adresse)\r\n',
+            'CURL      web page as text\r\nWEATHER   weather report, e.g. WEATHER London\r\nWIKI      Wikipedia article, e.g. WIKI Apple IIgs\r\nNEWS      headlines (NEWS BBC, HEISE, address)\r\n'),
+ ('HELP6',  'TELNET    rechner [port] im Terminal\r\nFTP       rechner[/pfad] im Browser\r\nTIME /SYNC  Uhr über das Netz stellen\r\nPfeil hoch holt den letzten Befehl zurück.\r\n',
+            'TELNET    host [port] in the terminal\r\nFTP       host[/path] in the browser\r\nTIME /SYNC  set the clock from the network\r\nUp arrow recalls the last command.\r\n'),
+ ('SYNC',   'Uhr gestellt.\r\n', 'Clock set.\r\n'),
+ ('NOTLS',  'https braucht eine Karte mit TLS (CoGS, FujiNet).\r\n', 'https needs a card with TLS (CoGS, FujiNet).\r\n'),
+ ('REDIR',  'Weitergeleitet nach:', 'Redirected to:'),
  ('NONET',  'Keine Netzwerkkarte gefunden.\r\n', 'No network card found.\r\n'),
+ ('NOMAT',  'Kein Eintrag gefunden.\r\n', 'No match found.\r\n'),
  ('NDNS',   'Rechner nicht gefunden.\r\n', 'Host not found.\r\n'),
  ('NCONN',  'Verbindung abgelehnt.\r\n', 'Connection refused.\r\n'),
  ('NTIME',  'Zeitüberschreitung.\r\n', 'Request timed out.\r\n'),
@@ -483,6 +516,20 @@ DOS = [
  ('IPCK',   '(von der Karte verwaltet)', '(managed by the card)'),
  ('JA',     'Ja\r\n', 'Yes\r\n'),
  ('NEIN',   'Nein\r\n', 'No\r\n'),
+ ('PBAN',   '\r\nGS/OS95 ProDOS-Eingabe\r\nCAT, PREFIX, -PROGRAMM, BYE. HELP zeigt mehr.\r\n\r\n',
+            '\r\nGS/OS95 ProDOS prompt\r\nCAT, PREFIX, -PROGRAM, BYE. HELP shows more.\r\n\r\n'),
+ ('PSYN',   '\r\n?SYNTAX ERROR\r\n', '\r\n?SYNTAX ERROR\r\n'),
+ ('PPATH',  '\r\nPATH NOT FOUND\r\n', '\r\nPATH NOT FOUND\r\n'),
+ ('PTYPE',  '\r\nFILE TYPE MISMATCH\r\n', '\r\nFILE TYPE MISMATCH\r\n'),
+ ('PHDR',   '\r\n NAME            TYPE  BLOCKS  MODIFIED\r\n\r\n', '\r\n NAME            TYPE  BLOCKS  MODIFIED\r\n\r\n'),
+ ('PFREE',  '\r\nBLOCKS FREE:', '\r\nBLOCKS FREE:'),
+ ('PUSED',  '   BLOCKS USED:', '   BLOCKS USED:'),
+ ('PTOT',   '   TOTAL BLOCKS:', '   TOTAL BLOCKS:'),
+ ('PHELP',  'CAT, CATALOG  Verzeichnis zeigen\r\nPREFIX [/VOL/ORDNER]  Präfix zeigen/setzen\r\n-NAME   Programm (SYS, S16) starten\r\nBYE     ProDOS-Eingabe beenden\r\nMSDOS   zur MS-DOS-Eingabeaufforderung\r\n',
+            'CAT, CATALOG  list the directory\r\nPREFIX [/VOL/DIR]  show/set the prefix\r\n-NAME   run a program (SYS, S16)\r\nBYE     quit the ProDOS prompt\r\nMSDOS   switch to the MS-DOS prompt\r\n'),
+ ('PTYPS',  'BADBINDIRTXTBASVARSYSS16EXEPICPNTSRCNDACDATOLFNTINTCMDAWPADBASPPAS',
+            'BADBINDIRTXTBASVARSYSS16EXEPICPNTSRCNDACDATOLFNTINTCMDAWPADBASPPAS'),
+ ('PMON',   'JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC', 'JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'),
  ('CARDS',  '?|Uthernet II|CoGS|FujiNet|Marinetti|WLAN-Modem', '?|Uthernet II|CoGS|FujiNet|Marinetti|WiFi modem'),
 ]
 X2N = ()                                  # (frueher: lange Texte in XCODE2)

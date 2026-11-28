@@ -64,6 +64,7 @@ ZPOS:   .res 4
 ZSCN:   .res 2                  ; Erkennung "**" ZDLE "B"
 ZOO:    .res 2                  ; "OO" nach ZFIN verschlucken
 ZTX:    .res 4                  ; Kopf zum Senden: 4 Bytes
+ZUP:    .res 2                  ; 1 = ZMODEM senden (Apfel-Z)
         .popseg
 
 ; ---------- Einspruenge (aus web.s) ----------
@@ -78,6 +79,7 @@ xf_xm_recv:
 xf_xm_send:
         lda XMON
         bne @r
+        stz ZUP
         lda #2
         bra xm_ask
 @r:     rtl
@@ -94,6 +96,10 @@ xm_ask: sta XMON
         bra @p
 @s:     lda #xs_ask2
         ldx #xs_ask2_en
+        ldy ZUP
+        beq @p
+        lda #zu_ask
+        ldx #zu_ask_en
 @p:     jsr xv_strl
         lda #1
         jsr xv_cur
@@ -149,7 +155,11 @@ xf_xm_key:
         bne @snd
         jsr xr_start
         bra @e
-@snd:   jsr xs_start
+@snd:   lda ZUP
+        beq @xs
+        jsr zu_start
+        bra @e
+@xs:    jsr xs_start
         bra @e
 @run:   lda XB0                 ; laeuft: Esc bricht ab
         cmp #$1B
@@ -176,11 +186,15 @@ xf_xm_byte:
         sta XB0
         inc XACT
         lda XMON
+        cmp #6
+        beq @u
         cmp #5
         beq @z
         cmp #4
         beq @s
         jsr xr_byte
+        rtl
+@u:     jsr zu_byte
         rtl
 @s:     jsr xs_byte
         rtl
@@ -257,7 +271,11 @@ xf_xm_tick:
         beq @s
         cmp #5
         beq @z
-        jsr xr_tick
+        cmp #6
+        bne @x
+        jsr zu_tick
+        rtl
+@x:     jsr xr_tick
         rtl
 @s:     jsr xs_tick
         rtl
@@ -650,9 +668,16 @@ xr_tick:
 ; XMODEM senden
 ; ================================================================
 xs_start:
+        jsr xs_open
+        bcc *+3
+        rts
+        jmp xs_go
+; Pfad aus der Eingabe, Datei oeffnen. C=1 nicht moeglich (gemeldet)
+xs_open:
         lda XPL
         bne @n
         stz XMON
+        sec
         rts
 @n:     ldx #0                  ; Pfad: mit ':' wie eingetippt, sonst *:Downloads:
 @c:     lda XPB,x
@@ -697,12 +722,16 @@ xs_start:
         stz XMON
         lda #xs_nf
         ldx #xs_nf_en
-        jmp xv_line
+        jsr xv_line
+        sec
+        rts
 @o:     lda dl_opn+2
         sta DLREF
         lda #1
         sta XFO
-        lda #4
+        clc
+        rts
+xs_go:  lda #4
         sta XMON
         stz XST
         stz XRTY
@@ -1621,6 +1650,14 @@ xs_ask1:   .byte xs_ask1_e-xs_ask1-1,"Datei empfangen (XMODEM/YMODEM). Name (lee
 xs_ask1_e:
 xs_ask1_en: .byte xs_ask1_en_e-xs_ask1_en-1,"Receive file (XMODEM/YMODEM). Name (empty = from sender), Esc = cancel: "
 xs_ask1_en_e:
+zu_ask:    .byte zu_ask_e-zu_ask-1,"Datei senden (ZMODEM). Name in *:Downloads oder ganzer Pfad, Esc = Abbruch: "
+zu_ask_e:
+zu_ask_en: .byte zu_ask_en_e-zu_ask_en-1,"Send file (ZMODEM). Name in *:Downloads or full path, Esc = cancel: "
+zu_ask_en_e:
+zu_rdy:    .byte zu_rdy_e-zu_rdy-1,"ZMODEM: sende ... (Esc = Abbruch)"
+zu_rdy_e:
+zu_rdy_en: .byte zu_rdy_en_e-zu_rdy_en-1,"ZMODEM: sending ... (Esc = cancel)"
+zu_rdy_en_e:
 xs_ask2:   .byte xs_ask2_e-xs_ask2-1,"Datei senden (XMODEM). Name in *:Downloads oder ganzer Pfad, Esc = Abbruch: "
 xs_ask2_e:
 xs_ask2_en: .byte xs_ask2_en_e-xs_ask2_en-1,"Send file (XMODEM). Name in *:Downloads or full path, Esc = cancel: "
@@ -1674,3 +1711,4 @@ xs_nf:     .byte xs_nf_e-xs_nf-1,"Datei nicht gefunden."
 xs_nf_e:
 xs_nf_en:  .byte xs_nf_en_e-xs_nf_en-1,"File not found."
 xs_nf_en_e:
+        .include "zsend.inc"

@@ -11,6 +11,8 @@
         .segment "BSS"
 DOSON:  .res 2                  ; Eingabeaufforderung hat das Terminal
 DOSCL:  .res 2                  ; bei EXIT Fenster schliessen
+DOSGO:  .res 2                  ; nach EXIT WB_TURL laden (TELNET, FTP)
+DSPRO_: .res 2                  ; 1 = ProDOS-Eingabe (pro.inc)
 DSQUIT_:  .res 2
 DSNOBL_:  .res 2                  ; keine Leerzeile vor der Eingabe
 DSLN_:    .res 2
@@ -35,16 +37,11 @@ DSRPOS_:  .res 2
 DSRLEN_:  .res 2
 DSLCR_:   .res 2
 DSNL_:    .res 2
-DSNB_:    .res 12
-DSLINE_:  .res 80
-DSUP_:    .res 80
-DSLAST_:  .res 80
 DSPATH_:  .res 82                 ; GS/OS-Pfad (Laenge + Zeichen)
 DSROOT_:  .res 2                  ; Laenge des Volume-Teils
 DSARG_:   .res 82
 DSPB_:    .res 44
 DSRES_:   .res 36
-DSBUF_:   .res 256
         .popseg
 
 ; ---------- Einspruenge ----------
@@ -58,7 +55,10 @@ xf_dos_start:
         lda #12                 ; Bildschirm loeschen
         jsr x4_put
         lda #DS_BANNER
-        jsr d_msg
+        ldx DSPRO_
+        beq @b
+        lda #DS_PBAN
+@b:     jsr d_msg
         jsr d_prompt
         lda #1
         jsr x4_cur
@@ -94,7 +94,7 @@ xf_dos_key:
         cpx #72
         bcs @x
         sep #$20
-        sta DSLINE_,x
+        STALX DSLINE_
         rep #$20
         inc DSLN_
         jsr x4_put
@@ -107,10 +107,10 @@ xf_dos_key:
 @ul:    ldx DSLN_
         cpx DSLLN_
         bcs @x
-        lda DSLAST_,x
+        LDALX DSLAST_
         and #$00FF
         sep #$20
-        sta DSLINE_,x
+        STALX DSLINE_
         rep #$20
         inc DSLN_
         jsr x4_put
@@ -281,7 +281,7 @@ d_num:  sta DST_
 @n:     dey
         bne @b
         ora #'0'
-        sta DSNB_,x
+        STALX DSNB_
         inx
         lda DSN_
         ora DSN_+2
@@ -296,7 +296,12 @@ d_num:  sta DST_
         iny
         bra @d3
 @d3e:   sta DST3_
-        tya
+        lda DSPRO_              ; ProDOS: ohne Tausenderpunkte
+        beq @w
+        ldy #0
+        lda #$7FFF
+        sta DST3_
+@w:     tya
         clc
         adc DSNL_
         eor #$FFFF
@@ -305,7 +310,7 @@ d_num:  sta DST_
         jsr d_spc
         ldx DSNL_
 @pr:    dex
-        lda DSNB_,x
+        LDALX DSNB_
         and #$00FF
         phx
         jsr x4_put
@@ -330,7 +335,11 @@ d_num:  sta DST_
 
 ; Eingabe: "C:\PFAD>"
 d_prompt:
-        lda #'C'
+        lda DSPRO_
+        beq @ms
+        lda #']'
+        jmp x4_put
+@ms:    lda #'C'
         jsr x4_put
         lda #':'
         jsr x4_put
@@ -363,7 +372,7 @@ d_enter:
         stz DSCOL_
 @tr:    ldx DSLN_                 ; Leerzeichen am Ende weg
         beq @cp
-        lda DSLINE_-2,x
+        LDALX DSLINE_-2
         and #$FF00
         cmp #$2000
         bne @cp
@@ -372,13 +381,13 @@ d_enter:
 @cp:    ldx #0
 @c:     cpx DSLN_
         bcs @cd
-        lda DSLINE_,x
+        LDALX DSLINE_
         and #$00FF
         jsr d_upc
         sep #$20
-        sta DSUP_,x
-        lda DSLINE_,x
-        sta DSLAST_,x
+        STALX DSUP_
+        LDALX DSLINE_
+        STALX DSLAST_
         rep #$20
         inx
         bra @c
@@ -397,12 +406,15 @@ d_enter:
         jmp d_prompt
 @r:     rts
 
-d_exec: ldx #0
+d_exec: lda DSPRO_
+        beq @ms
+        jmp p_exec
+@ms:    ldx #0
 @sp:    cpx DSLN_
         bcc @s1
         inc DSNOBL_               ; leere Zeile
         rts
-@s1:    lda DSUP_,x
+@s1:    LDALX DSUP_
         and #$00FF
         cmp #' '
         bne @w
@@ -411,7 +423,7 @@ d_exec: ldx #0
 @w:     stx DSI_
 @we:    cpx DSLN_
         bcs @wd
-        lda DSUP_,x
+        LDALX DSUP_
         and #$00FF
         cmp #' '
         beq @wd
@@ -424,7 +436,7 @@ d_exec: ldx #0
 @wd:    stx DSE_
 @as:    cpx DSLN_
         bcs @ad
-        lda DSUP_,x
+        LDALX DSUP_
         and #$00FF
         cmp #' '
         bne @ad
@@ -438,11 +450,11 @@ d_exec: ldx #0
         cmp #2
         bne @look
         ldx DSI_
-        lda DSUP_+1,x
+        LDALX DSUP_+1
         and #$00FF
         cmp #':'
         bne @look
-        lda DSUP_,x
+        LDALX DSUP_
         and #$00FF
         cmp #'C'
         bne @drv
@@ -468,7 +480,7 @@ d_exec: ldx #0
         ldy #1
         ldx DSI_
 @cc:    lda [LP2],y
-        eor DSUP_,x
+        EORLX DSUP_
         and #$00FF
         bne @nx
         inx
@@ -491,11 +503,12 @@ dos_cmds:
         .byte 2,"CD",5,"CHDIR",3,"CLS",5,"COLOR",4,"DATE",5,"DATUM",3,"DIR",4,"ECHO"
         .byte 4,"EXIT",4,"HELP",5,"HILFE",1,"?",3,"MEM",4,"TIME",4,"ZEIT",4,"TYPE",3,"VER"
         .byte 3,"WIN",6,"FORMAT",3,"DEL",5,"ERASE",4,"COPY",2,"MD",5,"MKDIR",2,"RD",5,"RMDIR"
-        .byte 3,"REN",4,"MOVE",4,"PING",8,"NSLOOKUP",8,"IPCONFIG",8,"WINIPCFG",6,"FINGER",0
+        .byte 3,"REN",4,"MOVE",4,"PING",8,"NSLOOKUP",8,"IPCONFIG",8,"WINIPCFG",6,"FINGER",5,"WHOIS",4,"DICT",4,"CURL",6,"WETTER",7,"WEATHER",4,"WIKI",4,"NEWS",6,"TELNET",3,"FTP",0
 dos_jt: .addr d_cd, d_cd, d_cls, d_color, d_date, d_date, d_dir, d_echo
         .addr d_exit, d_help, d_help, d_help, d_mem, d_time, d_time, d_type, d_ver
         .addr d_win, d_fmt, d_deny, d_deny, d_deny, d_deny, d_deny, d_deny, d_deny
-        .addr d_deny, d_deny, d_ping, d_nslook, d_ipcfg, d_ipcfg, d_finger
+        .addr d_deny, d_deny, d_ping, d_nslook, d_ipcfg, d_ipcfg, d_finger, d_whois, d_dict
+        .addr d_curl, d_wetter, d_wetter, d_wiki, d_news, d_telnet, d_ftp
 
 ; ---------- einfache Befehle ----------
 d_ver:  lda #DS_VER
@@ -511,6 +524,12 @@ d_help: lda #DS_HELP1
         lda #DS_HELP2
         jsr d_msg
         lda #DS_HELP3
+        jsr d_msg
+        lda #DS_HELP4
+        jsr d_msg
+        lda #DS_HELP5
+        jsr d_msg
+        lda #DS_HELP6
         jmp d_msg
 d_exit: inc DSQUIT_
         rts
@@ -521,7 +540,7 @@ d_cls:  lda #12
 d_echo: ldx DSA_
 @l:     cpx DSLN_
         bcs @e
-        lda DSLINE_,x
+        LDALX DSLINE_
         and #$00FF
         phx
         jsr x4_put
@@ -592,7 +611,7 @@ d_color:
         jsr x4_put
         jmp d_cls
 @r:     rts
-@hex:   lda DSUP_,x
+@hex:   LDALX DSUP_
         and #$00FF
         sec
         sbc #'0'
@@ -688,7 +707,16 @@ d_dmy:  lda DSPB_+4
         jsr x4_put
         pla
         jmp d_2d
-d_time: jsr d_clock
+d_time: lda DSA_                ; TIME /SYNC: Uhr ueber das Netz stellen
+        cmp DSLN_
+        bcs @t
+        jsr d_netup
+        bcs @t
+        stz NTPDONE
+        JSLF xf_ntp_once
+        lda #DS_SYNC
+        jsr d_msg
+@t:     jsr d_clock
         lda #DS_TIME
         jsr d_msg
         lda DSPB_+2
@@ -769,12 +797,14 @@ d_ftype:
 
 ; Argument -> DSARG_ (GS/OS-Pfad, '\' wird ':'). C=1: kein Argument
 d_mkarg:
+        lda #DSLINE_            ; [LP2] = DSLINE_ (Bank X4)
+        jsr x4_kb
         lda DSA_
         cmp DSLN_
         bcc @a
         rts
 @a:     tax
-        lda DSLINE_,x
+        LDALX DSLINE_
         and #$00FF
         cmp #'\'
         bne @rel
@@ -799,7 +829,7 @@ d_mkarg:
         inx
 @c3:    cpy DSLN_
         bcs @e
-        lda DSLINE_,y
+        lda [LP2],y
         cmp #'\'
         bne @s
         lda #':'
@@ -828,7 +858,7 @@ d_cd:   ldx DSA_
         jsr x4_put
         jsr d_cwd
         jmp x4_nl
-@arg:   lda DSUP_,x
+@arg:   LDALX DSUP_
         cmp #$2E2E              ; ".."
         bne @to
         ldx DSPATH_
@@ -925,14 +955,22 @@ d_cont: lda DSLC_
 @go:    lda DSMODE_
         cmp #2
         beq @d
+        cmp #3
+        beq @p
         jsr d_tstep
+        bra @c
+@p:     jsr p_cstep
         bra @c
 @d:     jsr d_dstep
 @c:     bcc d_cont
 d_finish:
         jsr d_close
         lda DSMODE_
-        cmp #2
+        cmp #3
+        bne @n3
+        jsr p_cfin
+        bra @nf
+@n3:    cmp #2
         bne @nf
         lda DSCNT_
         sta DSN_
@@ -1004,7 +1042,10 @@ d_tstep:
         sta DSPB_+2
         lda #DSBUF_
         sta DSPB_+4
-        lda MYBANK
+        phk
+        phk
+        pla
+        and #$00FF
         sta DSPB_+6
         lda #256
         sta DSPB_+8
@@ -1019,7 +1060,7 @@ d_tstep:
         stz DSRPOS_
 @have:  ldx DSRPOS_
         inc DSRPOS_
-        lda DSBUF_,x
+        LDALX DSBUF_
         and #$00FF
         cmp #$0A
         bne @n1
@@ -1133,5 +1174,13 @@ d_dstep:
         clc
         rts
 
+; Puffer in dieser Bank (nicht in der vollen Hauptbank): lange Adressen
+DSNB_:    .res 12
+DSLINE_:  .res 80
+DSUP_:    .res 80
+DSLAST_:  .res 80
+DSBUF_:   .res 256
         .include "dosnet.inc"
+        .include "dosweb.inc"
+        .include "pro.inc"
         .include "dosstr.inc"

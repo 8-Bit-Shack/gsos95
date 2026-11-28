@@ -108,7 +108,7 @@ Apple-Tab brings the next window to the front.
 
 **Screen saver**
 
-Two savers, a starfield and Mystify-style lines, take turns. Set the delay in Settings > Display >
+Three savers take turns: Mystify-style lines, a 3D maze (a walker follows the right-hand wall through a random maze) and a starfield. Set the delay in Settings > Display >
 "Saver (min)" to 1–15 minutes; 0 turns it off. It is off by default.
 
 **Boss key**
@@ -259,10 +259,25 @@ Back and Home; on the right are Reload, Bookmark (star), Bookmarks (list) and Sa
 
 - HTTP with redirects and cookies. Pages of any size load; up to 16 KB of text is shown.
 - Headings, lists, tables, quotes and preformatted text. UTF-8, Latin-1 and Windows-1252 characters.
-- **GIF images** in pages (up to 8). Click one to see it full size; Esc skips loading.
-- **Forms:** text fields, check boxes, pop-ups and buttons; GET and POST.
-- **Downloads:** anything that is not a page goes to `*:Downloads`. Ctrl-S saves the current page.
-- **Protocols:** `http://`, `https://`, `gopher://`, `ftp://`, `telnet://`, `ssh://`, `irc://`.
+- **Images** in pages (up to 8): GIF directly, JPEG/PNG/WebP through the free wsrv.nl service as small GIFs (even from https sites without a TLS card). Click one to see it full size; Esc skips loading.
+- **Forms:** text fields, password fields (stars), clickable check boxes and radio buttons, pop-ups and buttons; GET and POST.
+- **File upload:** a "file" field (`<input type=file>`) takes a path on the IIgs (e.g. `*:SYSTEM:README`); submitting sends the file as `multipart/form-data` (in 1 KB pieces, so large files work too).
+- **Tabs:** Ctrl-T opens a new tab with the home page, Ctrl-N switches to the next one, Ctrl-W closes the current one (up to three tabs). The title shows "(2/3)". Each tab keeps its address, history and page.
+- **Find on page:** Ctrl-F (or `/word` in the address bar), Ctrl-G finds the next match, ignoring case.
+- **Back** is instant from memory (last three pages); images are fetched again. Ctrl-R reloads.
+- Hidden parts of modern pages (`hidden`, `display:none`, `aria-hidden`) are left out.
+- **Centred text:** `<center>`, `align="center"` and `text-align:center` on paragraphs, blocks and headings.
+- **Long pages:** after 16 KB of text the page ends with "[Page cut] Read on"; the link loads the next part. Back returns to the previous part.
+- **Progress:** when the server sends the length, the status bar shows percent and a bar.
+- **Bold from CSS:** `font-weight:bold` and `font-weight:700` in `style` show in bold.
+- **Text colours:** `<font color>`, `color="..."` and `style="color:..."` (names, `#rgb`, `#rrggbb`) are shown in the nearest of the 16 desktop colours; very light colours are darkened so the text stays readable on white.
+- **Address bar shortcuts:** `wiki term` opens the Wikipedia article (through FrogFind's reader, no TLS card needed), `weather place` the weather report.
+- **Paste address:** Apple-V in the address bar pastes the clipboard (e.g. after *Copy address* or from Notepad).
+- **Link menu:** Option-click on a link: *Open link*, *Save target*, *Copy address* (paste into Notepad with Apple-V).
+- **Downloads:** anything that is not a page goes to `*:Downloads`. Ctrl-S saves the current page; the link menu (Option-click) saves a link's target.
+
+![Form in the browser](screenshots/browser_form.png)
+- **Protocols:** `http://`, `https://`, `gopher://`, `ftp://`, `telnet://`, `ssh://`, `irc://`, `pop://`, `pops://`, `news://`, `gemini://` (through the portal.mozz.us Gemini gateway).
 
 ![Images in the browser](screenshots/browser_images.png)
 
@@ -280,8 +295,14 @@ Back and Home; on the right are Reload, Bookmark (star), Bookmarks (list) and Sa
 ![FTP](screenshots/ftp.png)
 
 `ftp://host/path/` lists a directory: `[folders]`, files with their size, and `[..]` to go up. Click a
-file to download it to `*:Downloads`. The login is anonymous. FTP works with the Uthernet II and the
-FujiNet.
+file to download it to `*:Downloads`. Without a name the login is anonymous; `ftp://name:password@host/`
+logs in with your account (special characters as `%xx`, e.g. `@` = `%40`). FTP works with the
+Uthernet II, the CoGS, the FujiNet and through Marinetti (data runs over a second connection).
+
+**Uploading** (Uthernet II, CoGS, Marinetti): below every directory listing there is an "Upload a file" field. Type the
+path on the IIgs (e.g. `*:SYSTEM:README`) and click "Upload"; the file goes into the directory shown.
+
+![FTP with login and upload](screenshots/ftp_upload.png)
 
 **Pictures to Paint:** Ctrl-P opens the page's first picture in Paint.
 
@@ -296,6 +317,7 @@ FujiNet.
 | `about:rss` | news from RSS/Atom feeds |
 | `about:bbs` | BBS phone book for the terminal |
 | `about:msdos` | MS-DOS prompt |
+| `about:email` | e-mail and news account, get mail, read newsgroups |
 | `about:net` | network status |
 | `about:keys` | keyboard shortcuts |
 | `about:update` | check for a new version (GitHub; needs https, so CoGS, FujiNet or a proxy) |
@@ -305,6 +327,56 @@ FujiNet.
 
 **Keys:** the arrow keys and space scroll, the left arrow goes back, Ctrl-R reloads. Esc cancels
 loading or closes the window.
+
+### E-mail
+
+![Inbox](screenshots/mail_inbox.png) ![Message](screenshots/mail.png)
+
+1. **Set up the account:** Start > Programs > Internet > E-Mail opens `about:email`. Enter the POP3
+   server (incoming), SMTP server (outgoing), user name, password and your address, then click "Save".
+   Ports go after the name: `mail.example.com:587`. Ports 995 (POP3) and 465 (SMTP) are encrypted and
+   need the CoGS card; 110, 25 and 587 are plain.
+2. **Get mail:** "Get mail" shows the newest 30 messages with sender, subject and date; click one to
+   read it. Encoded subjects, quoted-printable, Base64 and multipart messages (attachments) are
+   decoded, and the text part is shown. It also works directly: `pop://name:password@server/`.
+3. **Write and send:** in **Notepad**, Apple-E inserts the template:
+
+   ```
+   To: anna@example.com, bob@example.com
+   Subject: Greetings from the Apple IIgs
+
+   Hello ...
+   ```
+
+   Apple-M sends it. The status bar says "E-mail sent." or why it failed. Umlauts go out as UTF-8.
+4. **Reply:** an open message has a *Reply* link. Notepad opens with `To:`, `Subject: Re: …` and the
+   original text, every line quoted with `> `. Write your answer, Apple-M.
+5. **Attachments:** are listed under the text as "Attachment: <name>". A click saves the file
+   (Base64 or quoted-printable decoded) to `*:Downloads:`; long names are shortened for ProDOS.
+
+6. **Sending an attachment:** above the empty line add a line `Attach: *:Downloads:PICTURE` (the
+   file's path). The file goes out Base64-encoded as a second part of the mail. If the file does not
+   exist, nothing is sent and the status bar says so.
+
+![Reply in Notepad](screenshots/mail_reply.png)
+
+![E-mail in Notepad](screenshots/mail_send.png)
+
+### Newsgroups
+
+![Newsgroups](screenshots/newsgroups.png)
+
+Enter the news server (and a login if needed) in `about:email`. Start > Programs > Internet >
+Newsgroups lists the Apple II groups (comp.sys.apple2 and others) and has a field for any other group.
+A group shows its last 30 articles; "Older articles" at the bottom goes further back. Directly:
+`news://server/comp.sys.apple2`.
+
+**Posting:** an article has *Reply*, a group page has *New article*. Notepad opens with `Newsgroups:`,
+`Subject:` and, for replies, `References:` and the quoted text. Apple-M posts it to the news server
+from `about:email` (with a login if name and password are set; port 563 is encrypted and needs the
+CoGS card). The status bar says "Article posted." or e.g. "The server does not allow posting."
+
+![Reply in a newsgroup](screenshots/news_reply.png)
 
 ---
 
@@ -319,16 +391,29 @@ You can also type `telnet://host:port` in the address bar.
   between colour (320 mode) and sharp grayscale (640 mode).
 - **ANSI/VT100** control sequences are supported. GS/OS95 reports the terminal type "ANSI" with
   80 × 25 characters.
-- **File transfer:** ZMODEM downloads start by themselves. Apple-D receives with XMODEM or YMODEM and
-  Apple-U sends with XMODEM. Everything goes to `*:Downloads`.
+- **File transfer:** ZMODEM downloads start by themselves. Apple-D receives with XMODEM or YMODEM,
+  Apple-U sends with XMODEM and **Apple-Z sends with ZMODEM** (it starts `rz` on the other side by
+  itself). Received files go to `*:Downloads`; to send, type a name in `*:Downloads` or a full path.
 - **Quit:** Apple-Esc or Ctrl-].
 
 **SSH** (FujiNet only): `ssh://user@host`. The terminal then asks for the password.
 
 ![SSH](screenshots/ssh.png)
 
-**IRC:** `irc://host/channel` runs in the browser window. The address bar is the input line, and
-`/msg`, `/join`, `/nick` and `/quit` work.
+**IRC:** `irc://host/channel` runs in the browser window, a little like mIRC. The address bar is the input line.
+`irc://name@host/channel` logs in with your own nickname (`name:password@` also sends a password); otherwise
+you are GS95 plus four digits. If the nickname is taken, a `_` is appended.
+
+- Every line starts with the time: `<bob> text` in the channel, `* bob waves` for actions, `*bob*` for private
+  messages, `-bob-` for notices, `<bob:#other>` from another channel.
+- Joins, parts, quits, nick changes and topics are shown as sentences; on joining you see who is in the channel.
+- mIRC bold is shown, colour codes are filtered out. UTF-8 and Latin-1 accents.
+- Lines that mention your nickname are shown in bold.
+- **People in the channel:** `/nicks` (or `/leute`) opens a window on the right with every nickname, operators (@) and voiced users (+) first, then alphabetical. The browser moves aside and input stays in the address bar. The list follows joins, parts, quits, kicks and nick changes. Arrows or a click at the top/bottom scroll, Esc closes.
+- Commands: `/join #channel` (also switches the input to that channel), `/msg nick text`, `/me text`,
+  `/query nick` (input then goes to that person), `/nicks`, `/part`, `/names`, `/nick name`, `/quit [reason]`;
+  anything else is sent as is (`/topic #channel :text` → `TOPIC #channel :text`).
+- CTCP VERSION and PING are answered.
 
 ---
 
@@ -348,10 +433,34 @@ Start > Programs > Tools > MS-DOS opens a full-screen prompt like DOS. Drive C: 
 | `NSLOOKUP host` | resolves a name |
 | `IPCONFIG`, `WINIPCFG` | network card, addresses, DHCP, MAC |
 | `FINGER user@host` | finger query |
+| `WHOIS domain` | domain owner (asks whois.iana.org first, then the responsible server) |
+| `DICT word` | definition from dict.org |
+| `CURL address` | a web page as text, e.g. `CURL example.org` (http only; HTML without tags, accents converted, redirect target shown) |
+| `WEATHER place` | weather report from wttr.in, e.g. `WEATHER London` (also `WETTER`) |
+| `WIKI term` | start of the Wikipedia article as text (through FrogFind) |
+| `NEWS [name]` | headlines of a feed: `BBC`, `HEISE`, `TAGESSCHAU`, `SLASHDOT`, `HN` or an address |
+| `TELNET host [port]`, `FTP host[/path]` | open the connection in the terminal or browser |
+| `TIME /SYNC` | set the clock from the network |
 | `HELP`, `EXIT` | help, back to the desktop |
 
 The up arrow recalls the last command. The prompt never changes files: `DEL`, `COPY`, `FORMAT` and
 similar commands are harmless.
+
+### ProDOS prompt
+
+![ProDOS](screenshots/prodos.png)
+
+Start > Programs > Tools > ProDOS: the same full screen with a `]` prompt. Paths are written the ProDOS
+way with `/` (`/SYSTEM.DISK/SYSTEM`) and are relative to the prefix.
+
+| Command | Effect |
+|---|---|
+| `CAT`, `CATALOG` | directory with name, type (SYS, S16, TXT, DIR …), blocks and date, then blocks free/used/total |
+| `PREFIX` | show the prefix; `PREFIX /VOL/DIR` or `PREFIX DIR` sets it |
+| `-NAME` | run a program (SYS, S16, EXE); GS/OS95 comes back afterwards |
+| `HOME`, `HELP`, `MSDOS`, `BYE` | clear, help, switch to the MS-DOS prompt, quit |
+
+Anything else gets the proper answer: `?SYNTAX ERROR`.
 
 ---
 
@@ -384,15 +493,30 @@ To open a picture, press B in the picture viewer. In the browser, Ctrl-P opens a
 
 | Program | Use |
 |---|---|
-| **Notepad** | Text files up to 32,000 characters, word wrap at the window edge, umlauts. Arrows, Apple-arrows (line start/end, page), Option-arrows (word), Delete, Ctrl-D (delete right), click to place the cursor. Apple-S saves (new texts ask for a path), Apple-N new, Esc closes (asks if changed). Lines end with CR |
+| **Notepad** | Text files up to 32,000 characters, word wrap at the window edge, umlauts. Arrows, Apple-arrows (line start/end, page), Option-arrows (word), Delete, Ctrl-D (delete right), click to place the cursor. **Select:** drag with the mouse, Shift-click, Shift with the arrows, Apple-A for all. **Clipboard:** Apple-C, Apple-X, Apple-V. **Find:** Apple-F (case-insensitive), Apple-G again, Apple-R replace all. **Apple-Z** undoes typing or deleting (again: redo). **Apple-P** prints to `.PRINTER`. Apple-E inserts an e-mail template, Apple-M sends it. Apple-S saves (new texts ask for a path), Apple-N new, Esc closes (asks if changed). Lines end with CR |
 | **Date/Time** | Click the clock: month calendar (today in blue), clock face, full date. Arrows change month, up/down change year, H jumps to today, "Change…" sets the clock |
-| **Calculator** | 16 digits. Digits, `+ - * /`, Return or `=`, `%`. W square root, Q square, R 1/x, ! factorial, P pi, N sign, memory keys. Esc clears, Esc twice closes |
+| **Calculator** | 16 digits. Digits, `+ - * /`, Return or `=`, `%`. W square root, Q square, R 1/x, ! factorial, P pi, N sign, memory keys. Esc clears, Esc twice closes. **Scientific:** F switches the top row to sin, cos, tan (degrees), ln, log and x^y; keys S, O, T, L, G, Y, and X for e to the x |
+| **Sticky Note** | Start > Programs > Tools > Sticky Note. A yellow note at the top right: type, Return for a new line, Delete. Esc saves and closes. The text is kept in `*:SYSTEM:GSOS95.NOTIZ` (saved on Return, Esc and every minute) |
+| **Appointments & Alarm** | Start > Programs > Tools > Appointments & Alarm. One line per appointment: `DD.MM. text` (reminder on that day) or `DD.MM. HH:MM text` (at that minute). The alarm is at the bottom: Ctrl-W on/off, up/down arrow ±5 minutes, left/right ±1 hour. At the time a yellow *Reminder* window appears with a beep, even if the appointments window is closed. Saved in `*:SYSTEM:GSOS95.TERMINE` and `GSOS95.WECKER` |
+| **Picture viewer** | Double-click a picture ($C0/$C1) in Explorer. Right/down arrow or Space: next picture in the folder, left/up: previous, D: slide show (every 5 seconds), B: edit in Paint, Esc or click: back |
+| **FreeCell** | Start > Programs > Games > FreeCell. Game numbers 1–32000 deal exactly as in Windows. Click a card, then its destination; a double-click puts it in a free cell. Several cards move at once as far as free cells and empty columns allow; safe cards go to the foundations by themselves. N new game, R restart, U undo |
+| **Hearts** | Start > Programs > Games > Hearts. You against West, North and East with the Windows rules: pass three cards (left, right, across, none), the 2 of clubs leads, follow suit, no hearts led until hearts are broken, no points in the first trick. Hearts 1 point, queen of spades 13; taking all 26 shoots the moon and everybody else gets 26. The game ends at 100 points, lowest score wins. N new game |
+| **Pinball** | Start > Programs > Games > Pinball. One table with a dome, launch lane, three bumpers (100 points), two slingshots and three rollover lanes at the top (500 points each; all three: 2000 bonus and a higher multiplier up to x5). Hold and release Space = plunger (longer is stronger), Z or Option = left flipper, / or Apple = right flipper, Esc = pause, N = new game. Three balls; the high score stays until you switch off. |
+| **Spider Solitaire** | Start > Programs > Games > Spider Solitaire. 104 cards in ten columns; same-suit descending runs move as a whole, any card goes on one rank higher. A complete king-to-ace run leaves by itself; eight of them win. Click a card (the run from there), then the target column. *Deal* (bottom right) or Space puts one card on every column (none may be empty). 1, 2 or 4 picks the number of suits, U undoes, N starts over. |
+| **Ski Run** | Start > Programs > Games > Ski Run. A SkiFree-style game: left/right arrows steer in five steps, down arrow goes straight (fastest). Avoid trees and rocks; falls cost time. After 2000 m the yeti comes – go straight to escape. Space or click starts, Esc pauses, N new game. |
 | **Solitaire** | Klondike as in Windows. Drag cards, double-click sends a card to a foundation, click the stock to draw. N new game, U undo, D draw one/three, A move everything possible |
 | **Minesweeper** | 9 × 9 cells, 10 mines. Option-click places a flag. The smiley starts a new game; the best time is saved |
 | **CD Player** | audio CDs in SCSI CD-ROM drives (AppleCD SC/150/300/600 and SCSI-2 drives). Space play/pause, arrows change track, S stop, E eject, L next drive, I track names from the Internet (CDDB). An inserted audio CD plays by itself |
 | **News** | RSS/Atom feeds as a page (`about:rss`) |
 | **Software Archive** | browse and download the Asimov archive (`about:archiv`) |
 | **Weather** | forecast for a town (`about:wetter`) |
+| **System Monitor** | Start > Programs > Tools. Processor and speed, memory (total, free, largest block), versions, clock, the use of every memory bank and the cards in the slots. The switch "Simulate random crashes" is here too. R measures again, C shows the crash dialog now |
+| **Drives** | properties of each volume: file system, used, free, capacity and a Windows 95 style 3D pie chart. Left/right arrow switch volumes. Buttons for ScanDisk and Defrag |
+| **ScanDisk** | reads the real ProDOS volume bitmap (read only), shows it as a grid and checks it area by area; at the end it compares the free blocks with GS/OS |
+| **Disk Defragmenter** | shows the same grid and moves the areas to the front like Windows 95 – only as a show, nothing on the disk is moved |
+| **Simulated crashes** | off by default. When on, about once every half hour "Program not responding" appears for the window in front ("End Task" closes simple windows, never Notepad or Paint), and rarely the blue screen. Just for fun |
+
+![FreeCell](screenshots/freecell.png) ![Hearts](screenshots/hearts.png) ![Pinball](screenshots/pinball.png) ![System Monitor](screenshots/sysmon.png) ![Drives](screenshots/drives.png) ![ScanDisk](screenshots/scandisk.png) ![Defrag](screenshots/defrag.png) ![Crash](screenshots/crash.png)
 
 ![Notepad](screenshots/notepad.png) ![Date/Time](screenshots/calendar.png) ![Solitaire](screenshots/solitaire.png) ![Calculator](screenshots/calculator.png) ![CD Player](screenshots/cdplayer.png)
 
@@ -434,10 +558,19 @@ accessory you clicked last, and Esc closes it.
 | | Apple-arrow, Ctrl-A / Ctrl-E | start / end |
 | Notepad | Apple-S / Apple-N / Esc | save / new / close |
 | | Apple-arrow, Option-arrow, Ctrl-D | line/page, word, delete right |
+| | Shift-arrows, Apple-A | select |
+| | Apple-C / X / V / Z | copy / cut / paste / undo |
+| | Apple-F / G / R / P | find / again / replace / print |
+| | Apple-E / Apple-M | e-mail template / send |
+| FreeCell | N / R / U | new game / restart / undo |
+| Hearts | N / Esc | new game / close |
+| Pinball | Space / Z, Option / /, Apple / Esc / N | plunger / left / right / pause / new game |
+| Spider | Space or D / 1, 2, 4 / U / N | deal / suits / undo / new game |
+| Ski Run | arrows / Space / Esc / N | steer / go / pause / new game |
 | Browser | Ctrl-R / D / B / S / P | reload / bookmark / bookmarks / save / picture to Paint |
 | | Left arrow | back |
 | Terminal | Apple-F | colour/gray |
-| | Apple-D / Apple-U | receive / send |
+| | Apple-D / Apple-U / Apple-Z | receive / send (XMODEM) / send (ZMODEM) |
 | | Apple-Esc, Ctrl-] | hang up |
 
 Start > Help shows the complete list.
@@ -457,16 +590,20 @@ Start > Help shows the complete list.
 | `*:System:GSOS95.NET` | network, phone book, home page |
 | `*:System:GSOS95.LZ` | bookmarks and history |
 | `*:System:GSOS95.BIN` | where Recycle Bin items came from |
+| `*:System:GSOS95.MAIL` | e-mail and news account (created by `about:email`) |
 | `*:Downloads` | downloaded files |
 
 ---
 
 ## 14. Known limits and tips
 
-- **Browser:** no JavaScript, no CSS, no JPEG/PNG images. Sites made for vintage computers (FrogFind,
+- **Browser:** no JavaScript, CSS only for bold, centring and text colour, JPEG/PNG only through wsrv.nl. Sites made for vintage computers (FrogFind,
   68k.news, wiby.me) work best.
 - **https** needs a CoGS or FujiNet, or else a proxy. **SSH** needs a FujiNet.
-- **FTP** needs an Uthernet II or a FujiNet.
+- **FTP** does not work with the Wi-Fi modem; uploads do not work with the FujiNet.
+- **E-mail/news:** passwords are stored in plain text in `*:System:GSOS95.MAIL` and travel
+  unencrypted without a CoGS card.
+- **ScanDisk and the Defragmenter** only look; they never repair or move anything.
 - **Other programs:** radio buttons, scroll bars and menus keep Apple's look.
 - **5.25" drives** are only read when opened. An empty drive takes about 20 seconds to report "no disk".
 - **Memory:** the browser and Paint allocate extra memory when needed (the browser a whole 64 KB bank),

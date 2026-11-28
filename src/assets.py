@@ -1045,6 +1045,28 @@ kwwwwwwwk
 kwkkkkkwk
 kkkkkkkkk
 """
+ICONS['i_mmail'] = """
+.........
+kkkkkkkkk
+kkwwwwwkk
+kwkwwwkwk
+kwwkwkwwk
+kwwwkwwwk
+kwwwwwwwk
+kkkkkkkkk
+.........
+"""
+ICONS['i_mdisk'] = """
+.........
+.........
+.kkkkkkk.
+kgggggggk
+kggggggGk
+kdddddddk
+.kkkkkkk.
+.........
+.........
+"""
 ICONS['i_mwx'] = """
 ..y......
 y.y.y....

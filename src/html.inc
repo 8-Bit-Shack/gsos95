@@ -13,6 +13,16 @@ UQT:    .res 2
 
 h2t:    jsr h2t_init
         jmp h2t_lp
+; Farbe A in den Text ($12 c)
+col_out:
+        pha
+        lda #$12
+        jsr out_b
+        pla
+        jsr out_b
+        lda #1
+        sta WHASC
+        rts
 h2t_init:
         jsr net_ptr0
         jsr f_reset
@@ -27,6 +37,10 @@ h2t_init:
         sta HPRE
         stz HSKIP
         stz HBOLD
+        stz WHASC
+        lda #$FFFF
+        sta DLNP
+        JSLF xf_col_rst         ; Farben, Zentrierung, Fett der vorigen Seite
         stz HLINK
         stz HLTXT
         stz HDEP
@@ -34,6 +48,13 @@ h2t_init:
         stz HTD
         stz HTITLE
         stz HFULL
+        lda WMORE               ; "Weiterlesen": schon gezeigten Text ueberspringen
+        bne @mo
+        stz WSKIPT
+@mo:    stz WMORE
+        lda WSKIPT
+        sta WSKIP
+        stz WSKW
         ldy #WB_TITLE
         lda #0
         BWR
@@ -95,12 +116,34 @@ h2t_fin:
         jsr out_b
 @nb:    lda HFULL
         beq @e
+        lda HO                  ; so viel Text war zu sehen
+        sec
+        sbc #WB_TXT
+        sta WPART
         lda #$0A                ; Hinweis "gekuerzt" (dafuer ist Platz frei)
         jsr out_f
         lda #$0A
         jsr out_f
         WS ws_cut
-        sta PDST
+        jsr of_str
+        lda #' '                ; Link "Weiterlesen" (about:zweiter)
+        jsr out_f
+        lda #$01
+        jsr out_f
+        lda #13
+        jsr out_f
+        lda #w_more
+        jsr of_str0
+        WS ws_more
+        jsr of_str
+        lda #$02
+        jsr out_f
+@e:     lda HO
+        sta TXTEND
+        rts
+; Text (Laenge + Zeichen) dieser Bank in den Reservebereich (of_str0: ohne Sprachwahl)
+of_str0:
+of_str: sta PDST
         CBANK
         sta PDST+2
         lda [PDST]
@@ -116,17 +159,33 @@ h2t_fin:
         iny
         dec UN
         bra @c
-@e:     lda HO
-        sta TXTEND
-        rts
+@e:     rts
+w_more: .byte 13,"about:zweiter"
 
 ; Byte A ausgeben (bis WB_TXTE)
-out_b:  ldy HO
+out_b:  pha
+        lda WSKIP               ; Weiterlesen: Teil davor verwerfen
+        ora WSKW
+        bne @sk
+        pla
+        ldy HO
         cpy #WB_TXTE
         bcs @r
         BWR
         inc HO
 @r:     rts
+@sk:    lda WSKIP
+        beq @wt
+        dec WSKIP
+        bne @x
+        inc WSKW                ; dann bis zum naechsten Zeilenwechsel
+@x:     pla
+        rts
+@wt:    pla
+        cmp #$0A
+        bne @r
+        stz WSKW
+        rts
 ; auch in den Reservebereich (fuer den Schlusshinweis)
 out_f:  ldy HO
         cpy #WB_FRM-2
@@ -649,8 +708,12 @@ h_skip: ldy HR
         iny
         BRD
         cmp #'/'
-        bne @n
-        iny
+        beq @cl
+        jsr sk_name             ; gleiches Tag oeffnet: tiefer
+        bcc @n
+        inc SKDEP
+        bra @n
+@cl:    iny
         lda SKNAME
         and #$00FF
         sta UT_N
@@ -668,9 +731,43 @@ h_skip: ldy HR
         iny
         inx
         bra @c
-@end:   stz HSKIP               ; End-Tag normal lesen
+@end:   lda SKDEP               ; noch verschachtelt?
+        beq @e0
+        dec SKDEP
+        bra @n
+@e0:    stz HSKIP               ; End-Tag normal lesen
         rts
 @n:     inc HR
+        rts
+; Name ab Y gleich SKNAME und danach Leerraum, '>' oder '/'? C=1 ja
+sk_name:
+        lda SKNAME
+        and #$00FF
+        sta UT_N
+        ldx #1
+@c:     cpx UT_N
+        beq @c1
+        bcs @e
+@c1:    BRD
+        jsr lower
+        sta HT
+        lda SKNAME,x
+        and #$00FF
+        cmp HT
+        bne @no
+        iny
+        inx
+        bra @c
+@e:     BRD
+        cmp #'>'
+        beq @y
+        cmp #'/'
+        beq @y
+        cmp #' '+1
+        bcc @y
+@no:    clc
+        rts
+@y:     sec
         rts
 
 ; ---------- Tag ab HR ('<') ----------
@@ -721,9 +818,11 @@ h_tag:  ldy HR
         BRD
 @t1:    jsr lower
         cmp #'a'
-        bcc @lit
+        bcs *+5
+        jmp @lit
         cmp #'z'+1
-        bcs @lit
+        bcc *+5
+        jmp @lit
         stz TNAME
 @nm:    cpy HE
         bcs @ne
@@ -760,8 +859,47 @@ h_tag:  ldy HR
         jsr h_attrs
         lda HCL
         beq @open
-        jmp h_close
-@open:  jmp h_open
+        JSLF xf_cen_cls         ; Ende von Zentrierung (Bit 0) / Fett (1) / Farbe (2)?
+        sta HCR2
+        lsr
+        bcc @cl0
+        lda #$1F
+        jsr out_b
+@cl0:   lda HCR2
+        and #2
+        beq @cl1
+        jsr bold_off
+@cl1:   lda HCR2
+        and #4
+        beq @cl2
+        lda HCOL
+        jsr col_out
+@cl2:   jmp h_close
+@open:  lda HHID                ; verborgen (hidden, display:none)?
+        beq @op2
+        JSLF xf_hidok           ; C=1: Behaelter-Tag
+        bcc @op2
+        jmp ho_skip
+@op2:   jsr h_open
+        JSLF xf_cen_chk         ; zentriert? fett? (center, align, style)
+        lda HBLD
+        beq @ob
+        stz HBLD
+        jsr bold_on
+@ob:    lda HCOL                ; Farbe (style color, font color)
+        bmi @oc
+        jsr col_out
+@oc:    lda HALC
+        beq @op3
+        stz HALC
+        cmp #2
+        bne @on
+        lda #$1F                ; vorigen zentrierten Absatz beenden
+        jmp out_b
+@on:    jsr flush
+        lda #$1E
+        jsr out_b
+@op3:   rts
 @lit:   inc HR
         lda #'<'
         jmp vis
@@ -781,6 +919,9 @@ h_tag:  ldy HR
 h_attrs:
         stz HSC
         stz HCHK
+        stz HHID
+        stz HALC
+        stz HBLD
         ldy #WB_HREF
         lda #0
         BWR
@@ -837,7 +978,8 @@ h_attrs:
 @an1:   iny
         bra @an
 @ae:    cpy HE                  ; Leerraum, dann '='?
-        bcs @end
+        bcc *+5
+        jmp @end
         BRD
         cmp #' '+1
         bcs @ae1
@@ -852,10 +994,12 @@ h_attrs:
         ldx #fa_sel             ; oder "selected"
         jsr an_eq
 @ae5:   ply
-        bcs @ae4
+        bcs @ae6
         lda #1
         sta HCHK
 @ae4:   jmp @sw
+@ae6:   JSLF xf_at_bool         ; "hidden"?
+        bra @ae4
 @ae3:
         iny
 @ae2:   cpy HE
@@ -895,6 +1039,7 @@ h_attrs:
 
 ; Ziel fuer den Wert: href bei <a>, alt bei <img>
 at_target:
+        JSLF xf_at_tgt          ; style="display:none", aria-hidden="true"
         stz UTGT
         stz UOVF
         lda HCL
@@ -954,7 +1099,10 @@ at_target:
         rts
 
 ; Zeichen A des Werts anhaengen (&amp; -> &), Y bleibt
-at_put: ldx UTGT
+at_put: ldx HATS
+        beq @p0
+        JSLF xf_at_put          ; (A, Y bleiben)
+@p0:    ldx UTGT
         bne @go
         rts
 @go:    sta HC
@@ -1327,6 +1475,7 @@ ho_title:
 ho_skip:
         lda HSC
         bne @r
+        stz SKDEP
         lda #1
         sta HSKIP
         ldx #10
@@ -1336,7 +1485,7 @@ ho_skip:
         dex
         bpl @c
 @r:     rts
-ho_img: jsr img_gif              ; GIF: in die Seite holen
+ho_img: JSLF xf_img_ok           ; GIF (oder JPEG/PNG ueber wsrv.nl): in die Seite holen
         bcs @ng
         jsr img_reg
         bcs @ng
@@ -1345,7 +1494,7 @@ ho_img: jsr img_gif              ; GIF: in die Seite holen
         rts
 @ng:    lda HLINK                ; GIF ausserhalb eines Links: als Link zum Bild
         bne @nl
-        jsr img_gif
+        JSLF xf_img_ok
         bcs @nl
         jsr ho_a
         lda HLINK

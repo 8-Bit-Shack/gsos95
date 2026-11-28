@@ -188,7 +188,32 @@ about_cmd:
         ora #$20
 @bc:    jmp bbs_cmd
 @nb:    lda FVK
-        cmp #'l'                ; about:lz... Lesezeichen (XCODE4)
+        cmp #'z'                ; about:zweiter - lange Seite weiterlesen
+        bne @nz
+        lda WSKIPT
+        clc
+        adc WPART
+        sta WSKIPT
+        lda #1
+        sta WMORE
+        jsr net_ptr0
+        lda HISN                ; Seite = letzter Verlaufseintrag
+        beq @zb
+        dec a
+        jsr his_addr
+        tax
+        ldy #WB_TURL
+        jsr bs_copy
+@zb:    lda #1                  ; WB_TURL neu laden (wie das Telefonbuch)
+        sta BBSGO
+        clc
+        rts
+@nz:    lda FVK
+        cmp #'e'                ; about:email (Bank X5)
+        bne @ne
+        JSLF xf_mail_cmd
+        rts
+@ne:    cmp #'l'                ; about:lz... Lesezeichen (XCODE4)
         bne @nl
         JSLF xf_lz_cmd
         rts

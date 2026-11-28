@@ -315,6 +315,59 @@ FEATURES
     Build 2.1.46: fix. With 2.1.45 GS/OS95 no longer found the network card
     under real GS/OS (GSSquared showed 0.0.0.0 everywhere). The cause is the
     compact relocation format; the load file is back to the classic form.
+    Build 2.1.59: browser text colours (font color, color=, style color),
+    tabs (Ctrl-T new, Ctrl-N next, Ctrl-W close, up to three), file upload
+    in forms (input type=file). IRC: /nicks shows the people in the channel
+    next to the browser. FTP also with the CoGS and through Marinetti.
+    Build 2.1.58: Sticky Note, Appointments & Alarm (reminders with a beep),
+    scientific calculator (F: sin, cos, tan, ln, log, x^y, X = e^x),
+    picture viewer with arrows and slide show (D).
+    Build 2.1.57: Spider Solitaire, Ski Run (with yeti), 3D maze screen
+    saver. MS-DOS: WIKI, NEWS, TELNET, FTP, TIME /SYNC; CURL does https
+    with a TLS card.
+    Build 2.1.56: MS-DOS CURL (web page as text) and WEATHER/WETTER
+    (wttr.in). Address bar shortcuts "wiki term" (Wikipedia through
+    FrogFind's reader) and "weather place".
+    Build 2.1.55: IRC in mIRC style: timestamps, /me actions, private
+    messages, notices, joins/parts as sentences, names list, mIRC bold
+    (colours filtered), UTF-8, highlight of your nickname, CTCP VERSION/PING.
+    New /me, /query, /part, /names; /join switches channel.
+    irc://nick:password@host logs in with your own nickname.
+    Build 2.1.54: Apple-V pastes into the browser address bar, CSS bold
+    (font-weight:bold/700), gemini:// through the portal.mozz.us gateway.
+    MS-DOS prompt: WHOIS domain and DICT word. Fix: requests to servers that
+    send a greeting first were sent cut short.
+    Build 2.1.53: browser centred text, "Read on" for long pages, percent
+    progress bar, link menu (Option-click: open, save, copy address).
+    Build 2.1.52: browser find on page (Ctrl-F, Ctrl-G), password fields,
+    clickable check boxes and radio buttons, instant Back from memory,
+    hidden elements left out, JPEG/PNG/WebP via wsrv.nl as GIF,
+    Option-click saves a link target.
+    Build 2.1.51: Pinball (dome, launch lane, three bumpers, two slingshots,
+    rollover lanes with bonus multiplier, two flippers, three balls, high
+    score). Space = plunger, Z/Option = left, //Apple = right, Esc = pause.
+    Build 2.1.50: posting to newsgroups ("Reply" under an article, "New
+    article" on a group page, Apple-M posts via NNTP). Sending e-mail
+    attachments: a line "Attach: path" above the empty line.
+    Build 2.1.49: Hearts against three computer players (Windows rules,
+    passing, shooting the moon, game ends at 100). E-mail: "Reply" opens
+    Notepad with To:, Subject: Re: ... and the quoted text; attachments are
+    listed under the text and saved to *:Downloads: with a click. Test plan
+    for real hardware and GSSquared in docs/Testplan.md.
+    Build 2.1.48: Notepad gains selection (mouse, Shift-click, Shift-arrows,
+    Apple-A), clipboard (Apple-C/X/V), find/replace (Apple-F/G/R), undo
+    (Apple-Z), printing (Apple-P) and faster drawing; Apple-E inserts an
+    e-mail template and Apple-M sends it. E-mail: about:email keeps the
+    account in *:System:GSOS95.MAIL; POP3 inbox (pop://, pops:// with CoGS)
+    with quoted-printable, Base64 and multipart decoding; SMTP sending with
+    AUTH LOGIN. Newsgroups over NNTP (news://server/comp.sys.apple2).
+    FTP logins (ftp://user:pw@host/, also FujiNet) and uploads (Uthernet
+    II). ZMODEM upload in the terminal (Apple-Z). New tools: System
+    Monitor, Drives (properties with a 3D pie chart), ScanDisk (reads the
+    real volume bitmap) and Disk Defragmenter (a show only), ProDOS prompt
+    (CAT, PREFIX, -PROGRAM, BYE). FreeCell with Windows' game numbers.
+    Optional simulated crashes (off by default, switch in the System
+    Monitor). The program has a sixth code segment (XCODE5).
     Build 2.1.47: Notepad (Start > Programs > Tools > Notepad, double-click
     on text files): up to 32,000 characters, word wrap, umlauts, Apple-S
     saves, Esc asks if changed. Clicking the clock opens Date/Time with a
@@ -331,6 +384,8 @@ KNOWN LIMITS
   - 5.25" drives are only read when you open them (an empty drive takes
     about 20 seconds to report "no disk").
   - Versions 2.5.3 to 2.5.5 had a crash bug - please do not use them.
+  - E-mail/news passwords are stored in plain text; without a CoGS card
+    they travel unencrypted.
 
 GS/OS95 itself is the file SYSTEM:GSOS95; SYSTEM:START.GS.OS carries the
 new boot screen.

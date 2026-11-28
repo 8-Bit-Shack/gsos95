@@ -550,16 +550,13 @@ tn_pstr:
 
 ; ---------- IRC ----------
 irc_hello:
-        lda #WB_REQ             ; NICK GS95xxxx / USER
-        sta UWR
-        ldx #i_nick
-        jsr rq_m
-        jsr irc_mynick
-        ldx #TNNICK
-        jsr rq_m
+        jsr irc_mynick          ; [PASS] NICK GS95xxxx oder Name aus der Adresse / USER
+        JSLF xf_irc_hi
+        jsr net_ptr0
         ldx #i_user
         jsr rq_m
         jsr tn_out
+        jsr irc_flush
         ldy #WB_PATH            ; Kanal aus dem Pfad ("/kanal" oder "/#kanal")
         BRD
         stz TNCH
@@ -652,375 +649,41 @@ irc_byte:
         stz TNLL
         rts
 
-; Zeichen der Zeile ab TNQ bis TNLL; A = Zeichen (C=1 am Ende)
-il_get: lda TNQ
-        cmp TNLL
-        bcs @e
+; vollstaendige Zeile in TN_IN (TNLL Zeichen): in XCODE4 aufbereiten
+irc_line:
+        JSLF xf_irc_fmt
+        jsr net_ptr0
+; aufbereitete Ausgabe TN_OUT (IRCN Bytes) anzeigen
+irc_flush:
+        stz TNQ
+@l:     lda TNQ
+        cmp IRCN
+        bcs @r
         clc
-        adc #TN_IN
+        adc #TN_OUT
         tay
         BRD
         inc TNQ
-        clc
-        rts
-@e:     sec
-        rts
-; bis zum naechsten Leerzeichen weiterlesen; Anfang -> TNI
-il_skipw:
-        lda TNQ
-        sta TNI
-@l:     jsr il_get
-        bcs @r
-        cmp #' '
-        bne @l
-@r:     rts
-; Zeile TNI..TNQ-1 vergleichen mit Text X (Hauptbank). C=0 gleich
-il_is:  stx TNTMP
-        lda a:0,x
-        and #$00FF
-        sta TNFR
-        ldy #0
-@l:     cpy TNFR
-        bcs @y
-        tya
-        clc
-        adc TNI
-        clc
-        adc #TN_IN
-        phy
-        tay
-        BRD
-        ply
-        sta TNX
-        tyx
-        inx
-        txa
-        clc
-        adc TNTMP
-        tax
-        lda a:0,x
-        and #$00FF
-        cmp TNX
-        bne @n
-        iny
-        bra @l
-@y:     clc
-        rts
-@n:     sec
-        rts
-; Rest der Zeile ab A anzeigen
-il_show:
-        sta TNQ
-@l:     jsr il_get
-        bcs @r
-        cmp #$80
-        bcc @a
+        cmp #$A0
+        bcc @p
         jsr tn_hi
-@a:     cmp #' '
-        bcc @l
-        jsr tn_put
+@p:     jsr tn_put
         bra @l
-@r:     rts
-; Bereich TNI..A-1 anzeigen
-il_rng: sta TNFR
-        lda TNI
-        sta TNQ
-@l:     lda TNQ
-        cmp TNFR
-        bcs @r
-        jsr il_get
-        jsr tn_put
-        bra @l
-@r:     rts
-
-; vollstaendige Zeile in TN_IN (TNLL Zeichen)
-irc_line:
-        stz TNQ
-        jsr il_skipw            ; "PING :x" -> "PONG :x"
-        ldx #i_ping
-        jsr il_is
-        bcs @np
-        jsr tn_qbeg
-        ldx #i_pong
-        jsr rq_m
-@pp:    jsr il_get
-        bcs @pe
-        jsr rq_c
-        bra @pp
-@pe:    lda #13
-        jsr rq_c
-        lda #10
-        jsr rq_c
-        jmp tn_qend
-@np:    stz TNQ                 ; Absender (":nick!...") merken
-        stz TNNE                 ; Ende des Spitznamens
-        stz TNI
-        lda TNLL
-        bne *+5
-        jmp @r0
-        ldy #TN_IN
-        BRD
-        cmp #':'
-        bne @cmd
-        jsr il_skipw
-        ldx #1                  ; Spitzname bis '!' oder Leerzeichen
-@nk:    txa
-        clc
-        adc #TN_IN
-        tay
-        BRD
-        cmp #'!'
-        beq @nke
-        cmp #' '
-        beq @nke
-        inx
-        cpx TNLL
-        bcc @nk
-@nke:   stx TNNE
-@cmd:   jsr il_skipw            ; Befehl
-        lda TNI
-        sta TNCMD
-        lda TNQ
-        sta TNAC                 ; nach dem Befehl
-        ldx #i_001
-        jsr il_is
-        bcs @n1
-        jsr irc_join
-        bra @num
-@n1:    ldx #i_priv
-        jsr il_is
-        bcc @msg
-        ldx #i_note
-        jsr il_is
-        bcc @msg
-        lda TNI                 ; Zahl? dann nur der Text nach " :"
-        clc
-        adc #TN_IN
-        tay
-        BRD
-        cmp #'0'
-        bcc @oth
-        cmp #'9'+1
-        bcs @oth
-@num:   jsr il_colon
-        bcs @r0
-        jsr il_show
-        lda #$0A
-        jmp tn_put
-@r0:    rts
-@msg:   jsr il_skipw            ; Ziel
-        jsr il_colon
-        bcs @r0
-        pha
-        lda #'<'
-        jsr tn_put
-        lda #1
-        sta TNI
-        lda TNNE
-        jsr il_rng
-        lda #'>'
-        jsr tn_put
-        lda #' '
-        jsr tn_put
-        pla
-        jsr il_show
-        lda #$0A
-        jmp tn_put
-@oth:   lda #'*'                ; JOIN, PART, QUIT, NICK ...: "* nick BEFEHL rest"
-        jsr tn_put
-        lda #' '
-        jsr tn_put
-        lda TNNE
-        beq @o2
-        lda #1
-        sta TNI
-        lda TNNE
-        jsr il_rng
-        lda #' '
-        jsr tn_put
-@o2:    lda TNCMD               ; Befehl und Rest
-        jsr il_show
-        lda #$0A
-        jmp tn_put
-; ab TNQ " :" suchen -> A = Anfang des Texts. C=1 wenn keiner
-il_colon:
-        lda TNQ
-        sta TNFR
-@l:     lda TNFR
-        cmp TNLL
-        bcs @n
-        clc
-        adc #TN_IN
-        tay
-        BRD
-        inc TNFR
-        cmp #':'
-        bne @l
-        lda TNFR
-        clc
-        rts
-@n:     sec
-        rts
-irc_join:
-        lda TNCH
-        and #$00FF
-        beq @r
-        jsr tn_qbeg
-        ldx #i_join
-        jsr rq_m
-        ldx #TNCH
-        jsr rq_m
-        lda #13
-        jsr rq_c
-        lda #10
-        jsr rq_c
-        jsr tn_qend
 @r:     rts
 
 ; Eingabe (WB_URL) als IRC-Befehl senden
 irc_cmd:
-        lda #WB_REQ
-        sta UWR
-        ldy #WB_URL
-        BRD
-        bne *+3
-        rts
-        sta TNI
-        ldy #WB_URL+1
-        BRD
-        cmp #'/'
-        beq @sl
-        lda TNCH                ; Text an den Kanal
-        and #$00FF
-        bne *+3
-        rts
-        ldx #i_privs
-        jsr rq_m
-        ldx #TNCH
-        jsr rq_m
-        lda #' '
-        jsr rq_c
-        lda #':'
-        jsr rq_c
-        ldx #WB_URL
-        jsr rq_b
-        jsr @crlf
-        lda #'<'                ; selbst zeigen
-        jsr tn_put
-        ldx #0
-@nn:    lda TNNICK+1,x
-        and #$00FF
-        jsr tn_put
-        inx
-        cpx #8
-        bcc @nn
-        lda #'>'
-        jsr tn_put
-        lda #' '
-        jsr tn_put
-        ldx #WB_URL
-        jsr tn_pstr
-        lda #$0A
-        jmp tn_put
-@sl:    ldx #2                  ; "/befehl rest": Befehl gross
-        stz TNFR                ; 1 = "/msg"
-        ldy #WB_URL+2
-        lda [PSRC],y
-        ora #$2020
-        cmp #$736D              ; "ms"
-        bne @up
-        iny
-        iny
-        BRD
-        ora #$20
-        cmp #'g'
-        bne @up
-        inc TNFR
-        ldx #i_privs
-        jsr rq_m
-        ldx #6                  ; nach "/msg "
-        bra @tg
-@up:    cpx TNI
-        beq @u1
-        bcs @end
-@u1:    txa
-        clc
-        adc #WB_URL
-        tay
-        BRD
-        cmp #' '
-        beq @rest
-        cmp #'a'
-        bcc @u2
-        cmp #'z'+1
-        bcs @u2
-        and #$DF
-@u2:    phx
-        jsr rq_c
-        plx
-        inx
-        bra @up
-@rest:  phx                     ; Rest unveraendert
-@rl:    plx
-        cpx TNI
-        beq @rl1
-        bcs @end
-@rl1:   txa
-        clc
-        adc #WB_URL
-        tay
-        BRD
-        phx
-        jsr rq_c
-        plx
-        inx
-        phx
-        bra @rl
-@end:   jmp @crlf
-@tg:    cpx TNI                 ; /msg: Ziel, dann " :" und Text
-        beq @t1
-        bcs @end
-@t1:    txa
-        clc
-        adc #WB_URL
-        tay
-        BRD
-        cmp #' '
-        beq @tt
-        phx
-        jsr rq_c
-        plx
-        inx
-        bra @tg
-@tt:    phx
-        lda #' '
-        jsr rq_c
-        lda #':'
-        jsr rq_c
-        plx
-        inx
-        phx
-        bra @rl
-@crlf:  lda #13
-        jsr rq_c
-        lda #10
-        jsr rq_c
-        jmp tn_out
+        JSLF xf_irc_cmd
+        jsr net_ptr0
+        jsr irc_flush
+        jmp tn_flush
 
         .pushseg
         .segment "RODATA"
-i_nick:  .byte 5,"NICK "
 i_user:  .byte i_user_e-i_user-1,13,10,"USER gsos95 0 * :GS/OS95 Apple IIgs",13,10
 i_user_e:
 i_gs95:  .byte 8,"GS95"
          .byte 0
-i_ping:  .byte 4,"PING"
-i_pong:  .byte 5,"PONG "
-i_001:   .byte 3,"001"
-i_priv:  .byte 7,"PRIVMSG"
-i_note:  .byte 6,"NOTICE"
-i_privs: .byte 8,"PRIVMSG "
-i_join:  .byte 5,"JOIN "
         .popseg
 
 ; Eingabezeile ist eine Adresse ("xyz://..." oder "about:")? C=0 ja

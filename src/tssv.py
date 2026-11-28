@@ -31,6 +31,19 @@ cpu.events.append((3,160,100,0x20)); settle(); settle()
 check(bytes(cpu.mem[0xE19D00:0xE1A000]) == desk[0x7D00:], 'Taste: Farben und SCBs wie vorher')
 check(bytes(cpu.mem[0xE12000:0xE19D00]) == desk[:0x7D00], 'Schreibtisch wieder da')
 cpu.tickofs += 5000
+run(cpu, 12_000_000)
+pc = cpu.PBR << 16 | cpu.PC
+check(cpu.mem[ADDR+lbl['SSALT']] == 2 and 0x300000 <= pc < 0x310000, 'dann das 3D-Labyrinth (PC %06X)' % pc)
+scr = cpu.mem[0xE12000:0xE19D00]
+cols = set(); [cols.update((b >> 4, b & 15)) for b in scr]
+check({1, 2, 3} <= cols and cpu.mem[0xE19E02] | cpu.mem[0xE19E03] << 8 == 0x0333, 'Decke, Boden und Waende (Farben %s)' % sorted(cols))
+render(cpu, 'tssv_m1.png', 3)
+run(cpu, 20_000_000)
+render(cpu, 'tssv_m2.png', 3)
+check(cpu.rd16(ADDR+lbl['MZX']) + cpu.rd16(ADDR+lbl['MZY']) > 2 or cpu.rd16(ADDR+lbl['MZD']) != 1, 'der Wanderer bewegt sich')
+cpu.events.append((3,160,100,0x20)); settle(); settle()
+check(bytes(cpu.mem[0xE12000:0xE19D00]) == desk[:0x7D00], 'Taste: Schreibtisch wieder da')
+cpu.tickofs += 5000
 run(cpu, 3_000_000)
 pc = cpu.PBR << 16 | cpu.PC
 check(cpu.mem[ADDR+lbl['SSALT']] == 0 and not 0x300000 <= pc < 0x310000 and cpu.PC != ML & 0xFFFF, 'beim naechsten Mal: Sternenfeld (PC %06X)' % pc)

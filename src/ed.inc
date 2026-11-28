@@ -10,7 +10,7 @@ EDKIND  = 28
 ED_MAX  = 32000
 ED_CW   = 6                     ; Zeichenzelle
 ED_LH   = 10
-ED_X0   = WX+5
+ED_X0   = WX+6                  ; gerade Lage: schneller Weg (bei gerader Fensterlage)
 ED_Y0   = WY+18
 
         .pushseg
@@ -55,8 +55,36 @@ EDSA:   .res 2
 EDSB:   .res 2
 EDSC:   .res 2
 WCELL:  .res 2                  ; Zellbreite fuer xf_cells
+WFAST:  .res 2                  ; 1 = xf_cells: schwarz auf weiss direkt
 EDPATH: .res 68                 ; GS/OS-Zeichenkette (Wortlaenge + Pfad)
-EDRB:   .res 100                ; Zeile zum Zeichnen
+EDSEL:  .res 2                  ; Anker der Auswahl ($FFFF keine)
+EDGRP:  .res 2                  ; Aenderungsgruppe (1 tippen, 2 loeschen)
+EDALL:  .res 2
+EDQ2:   .res 2
+EDX:    .res 2
+EDY:    .res 2
+EDA:    .res 2
+EDB:    .res 2
+EDUH:   .res 4                  ; Rueckgaengig
+EDULEN: .res 2
+EDUCUR: .res 2
+EDUOK:  .res 2
+EDCH:   .res 4                  ; Ablage
+EDCLEN: .res 2
+EDFIND: .res 42                 ; Suchbegriff (Wortlaenge + Text)
+EDREPL: .res 42
+EDIN:   .res 68                 ; Eingabe in der Statuszeile
+EDT2:   .res 2
+EDPRW:  .res 2
+EDRCNT: .res 2
+EDLCP:  .res 2                  ; Zeilenzaehler: Stelle
+EDLCN:  .res 2                  ; ... und ihre Zeile
+EDK2:   .res 2
+EDMC:   .res 2
+EDMS:   .res 2
+EDMD:   .res 2
+EDMB:   .res 2
+EDQ3:   .res 2
 EDPB:   .res 16                 ; GS/OS-Parameter
 EDREF:  .res 2
 EDCNT:  .res 2
@@ -73,6 +101,61 @@ xf_ed_new:
         jsr ed_win
 @r:     rtl
 @front: jsr ed_tofront
+        rtl
+
+; Text [PDST] (A Zeichen, Schreibmarke X) in einen neuen Editortext (E-Mail-Antwort).
+; C=1: Editor offen mit ungesicherten Aenderungen (Meldung)
+xf_ed_text:
+        sta EDT2
+        stx EDQ3
+        jsr ed_find
+        bcc @n
+        pha
+        lda EDMOD
+        beq @re
+        pla
+        jsr ed_tofront
+        lda #ed_tbusy
+        ldx #ed_tbusy_en
+        jsr ed_smsg
+        sec
+        rtl
+@re:    pla
+        sta EDK2
+        bra @ok
+@n:     lda #$FFFF
+        sta EDK2
+        jsr ed_mem
+        bcc @ok
+        rtl
+@ok:    jsr ed_clear
+        jsr ed_ptr
+        lda EDT2
+        cmp #ED_MAX
+        bcc @l0
+        lda #ED_MAX
+@l0:    sta EDLEN
+        ldy #0
+@c:     cpy EDLEN
+        bcs @d
+        lda [PDST],y
+        sep #$20
+        sta [PSRC],y
+        rep #$20
+        iny
+        bra @c
+@d:     lda EDQ3
+        sta EDCUR
+        lda #1
+        sta EDMOD
+        lda EDK2
+        cmp #$FFFF
+        beq @w
+        jsr ed_tofront
+        clc
+        rtl
+@w:     jsr ed_win
+        clc
         rtl
 
 ; Explorer: Datei srcpath (GS/OS-Zeichenkette, entry_path) oeffnen
@@ -202,6 +285,17 @@ ed_mem: lda EDH
         rts
 
 ed_free:
+        lda EDUH                ; Rueckgaengig-Speicher
+        ora EDUH+2
+        beq @f
+        lda EDUH+2
+        pha
+        lda EDUH
+        pha
+        TOOL $1002
+        stz EDUH
+        stz EDUH+2
+@f:     stz EDUOK
         lda EDH
         ora EDH+2
         beq @r
@@ -215,8 +309,14 @@ ed_free:
 @r:     rts
 
 ed_clear:
+        stz EDLCP
+        lda #1
+        sta EDLCN
         lda #$FFFF
         sta EDR1
+        sta EDSEL
+        stz EDGRP
+        stz EDUOK
         stz EDLEN
         stz EDCUR
         stz EDTOP
@@ -410,8 +510,6 @@ ed_save:
 
 ; Dateiname eingeben (Statuszeile)
 ed_prompt:
-        lda #1
-        sta EDPR
         lda EDPATH              ; Vorschlag *:TEXT
         bne @s
         lda #6
@@ -424,7 +522,16 @@ ed_prompt:
         inx
         cpx #6
         bcc @c
-@s:     jsr ed_kwin
+@s:     lda #1
+        sta EDPR
+        ldx #0
+@p:     lda EDPATH,x
+        sta EDIN,x
+        inx
+        inx
+        cpx #66
+        bcc @p
+        jsr ed_kwin
         jmp ed_stat
 
 ; ---------- Meldungen ----------
@@ -560,7 +667,7 @@ ed_goal:
 ed_geom:
         lda CW
         sec
-        sbc #10
+        sbc #12
         ldx #ED_CW
         CALL gdiv
         cmp #8
@@ -788,7 +895,7 @@ ed_line:
         and #$00FF
         jsr ed_map
         sep #$20
-        sta EDRB+1,x
+        STALX EDRB+1
         rep #$20
         inx
         iny
@@ -804,7 +911,82 @@ ed_line:
         sta WCELL
         lda #EDRB+1
         sta PDST
-        lda MYBANK
+        phk
+        phk
+        pla
+        and #$00FF
+        sta PDST+2
+        lda #1                  ; schneller Weg (schwarz auf weiss)
+        sta WFAST
+        lda EDK
+        JSLF xf_cells
+        stz WFAST
+@r:     jmp ed_selov
+
+; Auswahl in dieser Zeile weiss auf blau
+ed_selov:
+        lda EDSEL
+        cmp #$FFFF
+        bne *+5
+        jmp @r
+        jsr ed_selr
+        lda EDA
+        cmp EDS
+        bcs @a
+        lda EDS
+@a:     sta EDQ                 ; von
+        lda EDB
+        cmp EDE
+        bcc @b
+        lda EDE
+@b:     sta EDQ2                ; bis
+        cmp EDQ
+        beq @r
+        bcc @r
+        lda SY
+        sta RY
+        lda EDQ
+        sec
+        sbc EDS
+        ldx #ED_CW
+        CALL gmul
+        clc
+        adc #ED_X0
+        sta RX
+        sta SX
+        lda EDQ2
+        sec
+        sbc EDQ
+        ldx #ED_CW
+        CALL gmul
+        sta RW
+        lda #ED_LH
+        sta RH
+        lda #NAVY
+        CALL setcolor
+        CALL fillrect
+        ldy EDQ
+        ldx #0
+@c:     cpy EDQ2
+        bcs @d
+        lda [PSRC],y
+        and #$00FF
+        jsr ed_map
+        sep #$20
+        STALX EDRB+1
+        rep #$20
+        inx
+        iny
+        bra @c
+@d:     stx EDK
+        lda #WHITE
+        CALL setcolor
+        lda #EDRB+1
+        sta PDST
+        phk
+        phk
+        pla
+        and #$00FF
         sta PDST+2
         lda EDK
         JSLF xf_cells
@@ -869,19 +1051,29 @@ ed_stat:
         jsr cb_clr
         lda EDPR
         beq @m
-        lda #ed_tsas
-        ldx #ed_tsas_en
+        dec a
+        asl
+        tax
+        TBL ed_tpr
+        pha
+        lda EDPR
+        dec a
+        asl
+        tax
+        TBL ed_tpr_en
+        tax
+        pla
         jsr cb_sl
-        ldx #0                  ; Pfad (zu lang: Ende zeigen)
-        lda EDPATH
+        ldx #0                  ; Eingabe (zu lang: Ende zeigen)
+        lda EDIN
         cmp #36
         bcc @p
         sec
         sbc #35
         tax
-@p:     cpx EDPATH
+@p:     cpx EDIN
         bcs @pe
-        lda EDPATH+2,x
+        lda EDIN+2,x
         and #$00FF
         jsr cb_ch
         inx
@@ -891,26 +1083,38 @@ ed_stat:
         jmp cb_draw
 @m:     lda EDMSG
         beq @z
-        ldx EDMSGE
+        cmp #ed_trep            ; "n ersetzt": Zahl davor
+        bne @m2
+        lda EDRCNT
+        ldx #0
+        jsr cb_num
+        lda EDMSG
+@m2:    ldx EDMSGE
         jsr cb_sl
         jmp cb_draw
 @z:     lda #ed_tln             ; Zeile, Spalte
         ldx #ed_tln_en
         jsr cb_sl
         jsr ed_ptr
+        lda EDLCP               ; ab dem Merkpunkt zaehlen
+        cmp EDCUR
+        beq @lq
+        bcc @lq
+        stz EDLCP
         lda #1
-        sta EDK
-        ldy #0
+        sta EDLCN
+@lq:    ldy EDLCP
 @lc:    cpy EDCUR
         bcs @le
         lda [PSRC],y
         and #$00FF
         cmp #13
         bne @ln
-        inc EDK
+        inc EDLCN
 @ln:    iny
         bra @lc
-@le:    lda EDK
+@le:    sty EDLCP
+        lda EDLCN
         ldx #0
         jsr cb_num
         lda #ed_tcol
@@ -929,14 +1133,31 @@ ed_stat:
         lda #ed_tmod
         ldx #ed_tmod_en
         jsr cb_sl
-@h:     lda #ed_thelp
+@h:     lda EDSEL              ; Auswahl: Laenge zeigen
+        cmp #$FFFF
+        beq @h2
+        jsr ed_selr
+        lda #ed_tsel
+        ldx #ed_tsel_en
+        jsr cb_sl
+        lda EDB
+        sec
+        sbc EDA
+        ldx #0
+        jsr cb_num
+@h2:    lda #ed_thelp
         ldx #ed_thelp_en
         jsr cb_sl
         jmp cb_draw
 
 ; Fenstertitel (app.s draw_title): "Name - Editor"
 xf_ed_title:
-        jsr cb_clr
+        lda WIN                 ; ab 29: Bank X5
+        cmp #29
+        bcc @ed
+        JSLF xf_x5_title
+        rtl
+@ed:    jsr cb_clr
         lda EDNEW
         bne @u
         ldx EDPATH              ; letzter Teil des Pfades
@@ -964,21 +1185,98 @@ xf_ed_title:
         jsr cb_draw
         rtl
 
-; ---------- Klick: Cursor setzen ----------
+; Puffer in dieser Bank (lange Adressen)
+EDRB:   .res 100
+EDPBUF: .res 132
+
+; ---------- Klick: Cursor setzen, Ziehen markiert, Shift-Klick erweitert ----------
 xf_ed_click:
         lda EDPR
-        bne @r
-        jsr ed_geom
+        beq @g
+        rtl
+@g:     jsr ed_geom
+        jsr ed_ptr
+        stz EDGRP
+        lda EDCUR
+        sta EDOLD
+        CALL lmx
+        sta EDX
         CALL lmy
+        sta EDY
         sec
         sbc #ED_Y0
-        bcc @r
-        ldx #ED_LH
+        bcs @in
+        rtl
+@in:    lda EVREC+14
+        and #$0200              ; Shift: Auswahl erweitern
+        beq @ns
+        lda EDSEL
+        cmp #$FFFF
+        bne @p
+        lda EDOLD
+        sta EDSEL
+        bra @p
+@ns:    jsr ed_pos
+        lda EDCUR
+        sta EDSEL               ; Anker
+@p:     jsr ed_pos
+        stz EDMSG
+        stz EDESC
+        jsr ed_kwin
+        jsr ed_redraw
+        CALL cur_hide
+@drag:  pha                     ; Maus gedrueckt halten: Auswahl ziehen
+        pea $FFFF
+        pea $0000
+        lda EVPTR
+        pha
+        TOOL $0A06              ; GetNextEvent
+        pla
+        lda EVREC
+        cmp #2
+        beq @up
+        lda EVREC+12
+        sec
+        sbc DXO
+        sta EDX
+        lda EVREC+10
+        sec
+        sbc DYO
+        sta EDY
+        lda EDCUR
+        sta EDT
+        jsr ed_pos
+        lda EDCUR
+        cmp EDT
+        beq @drag
+        jsr ed_kwin
+        jsr ed_redraw
+        bra @drag
+@up:    CALL cur_show
+        lda EDSEL
+        cmp EDCUR
+        bne @k
+        lda #$FFFF
+        sta EDSEL
+@k:     jsr ed_kwin
+        jsr ed_redraw
+        jsr ed_stat
+        rtl
+
+; Stelle unter EDX/EDY (Fensterkoordinaten) -> EDCUR, EDGOAL
+ed_pos: lda EDY
+        sec
+        sbc #ED_Y0
+        bcs @y
+        lda #0
+@y:     ldx #ED_LH
         CALL gdiv
         cmp EDROWS
-        bcs @r
-        sta EDI
-        CALL lmx
+        bcc @r0
+        lda EDROWS
+        dec a
+@r0:    sta EDI
+        lda EDX
         sec
         sbc #ED_X0-ED_CW/2
         bpl @x
@@ -986,7 +1284,6 @@ xf_ed_click:
 @x:     ldx #ED_CW
         CALL gdiv
         sta EDGOAL
-        jsr ed_ptr
         lda EDTOP
 @l:     sta EDS
         ldx EDI
@@ -999,18 +1296,17 @@ xf_ed_click:
         lda EDN
         bra @l
 @at:    lda EDS
-        jsr ed_col
-        bra @rd
+        jmp ed_col
 @end:   lda EDLEN
         sta EDCUR
-        jsr ed_goal
-@rd:    stz EDMSG
-        stz EDESC
-        jsr ed_kwin
+        rts
+
+; alle Zeilen neu (ohne Statuszeile)
+ed_redraw:
         stz EDR0
-        jsr ed_rows
-        jsr ed_stat
-@r:     rtl
+        lda #$FFFF
+        sta EDR1
+        jmp ed_rows
 
 ; ---------- Tasten ----------
 xf_ed_key:
@@ -1026,6 +1322,7 @@ xf_ed_key:
         sta EDOLD
         lda EDTOP
         sta EDT
+        stz EDALL
         lda KEYC
         cmp #$1B
         bne @ne
@@ -1034,57 +1331,8 @@ xf_ed_key:
         stz EDMSG
         lda EVREC+14
         and #$0100              ; Apfel
-        bne *+5
-        jmp @na
-        lda KEYC
-        and #$005F
-        cmp #'S'
-        bne @an
-        jsr ed_save
-        rtl
-@an:    cmp #'N'
-        bne @aa
-        lda EDMOD
-        beq @nw
-        lda #ed_tbusy
-        ldx #ed_tbusy_en
-        jsr ed_smsg
-        rtl
-@nw:    jsr ed_clear
-        CALL redraw_win
-        rtl
-@aa:    lda KEYC
-        cmp #$08
-        bne @a1
-        lda EDCUR               ; Zeilenanfang
-        jsr ed_vof
-        lda EDVS
-        sta EDCUR
-        jmp @mvh
-@a1:    cmp #$15
-        bne @a2
-        lda EDCUR               ; Zeilenende
-        jsr ed_vof
-        jsr ed_maxp
-        sta EDCUR
-        jmp @mvh
-@a2:    cmp #$0B
-        bne @a3
-        lda EDROWS              ; Seite hoch
-        sta EDI
-@pu:    jsr ed_up
-        dec EDI
-        bne @pu
-        jmp @mv
-@a3:    cmp #$0A
-        bne @rr
-        lda EDROWS              ; Seite runter
-        sta EDI
-@pd:    jsr ed_down
-        dec EDI
-        bne @pd
-        jmp @mv
-@rr:    rtl
+        beq @na
+        jmp ed_akey
 @na:    lda EDK                 ; Umlaut (Mac Roman, oberes Bit)
         cmp #$80
         bcc @na2
@@ -1092,71 +1340,22 @@ xf_ed_key:
         bcs @umi
         rtl
 @umi:   lda EDK
-        jmp @ins
+        jmp ed_typ
 @na2:   lda KEYC
         cmp #$08
-        bne @k1
-        lda EVREC+14
-        and #$0800              ; Wahl: Wort
-        beq @l1
-        jsr ed_wleft
-        jmp @mvh
-@l1:    lda EDCUR
-        bne *+5
-        jmp @mvh
-        dec EDCUR
-        jmp @mvh
-@k1:    cmp #$15
-        bne @k2
-        lda EVREC+14
-        and #$0800
-        beq @r1
-        jsr ed_wright
-        jmp @mvh
-@r1:    lda EDCUR
-        cmp EDLEN
-        bcc *+5
-        jmp @mvh
-        inc EDCUR
-        jmp @mvh
-@k2:    cmp #$0B
-        bne @k3
-        jsr ed_up
-        jmp @mv
-@k3:    cmp #$0A
-        bne @k4
-        jsr ed_down
-        jmp @mv
-@k4:    cmp #$7F
-        beq @ro
-        cmp #$04
-        bne @k6
-@ro:    ldx EDRO
-        beq @k4b
-        lda #ed_tro
-        ldx #ed_tro_en
-        jsr ed_smsg
-        rtl
-@k4b:   cmp #$7F
-        bne @k5
-        lda EDCUR               ; Delete: links loeschen
-        beq @nop
-        dec EDCUR
-        lda #$FFFF
-        jsr ed_pre
-        jsr ed_del
-        jmp @ed
-@k5:    cmp #$04                ; Strg-D: rechts loeschen
-        bne @k6
-        lda EDCUR
-        cmp EDLEN
-        bcs @nop
-        lda #$FFFF
-        jsr ed_pre
-        jsr ed_del
-        jmp @ed
-@k6:    cmp #$0D
-        beq @ins
+        beq @mv
+        cmp #$15
+        beq @mv
+        cmp #$0B
+        beq @mv
+        cmp #$0A
+        beq @mv
+        cmp #$7F
+        beq @dl
+        cmp #$04                ; Strg-D: rechts loeschen
+        beq @dl
+        cmp #$0D
+        beq @ty
         lda EVREC+14
         and #$1000              ; Strg
         bne @nop
@@ -1165,38 +1364,81 @@ xf_ed_key:
         bcc @nop
         cmp #$7F
         bcs @nop
-@ins:   pha
+@ty:    jmp ed_typ
+@dl:    jmp ed_kdel
+@mv:    jmp ed_kmov
+@nop:   rtl
+
+; Zeichen A tippen (ersetzt eine Auswahl)
+ed_typ: sta EDQ2
+        jsr ed_rochk
+        bcc @w
+        rtl
+@w:     lda EDSEL
+        cmp #$FFFF
+        beq @t1
+        jsr ed_snap
+        lda #1                  ; Weitertippen gehoert zur selben Gruppe
+        sta EDGRP
+        jsr ed_delsel
+        lda EDQ2
+        jsr ed_ins
+        jmp ed_fulled
+@t1:    lda EDGRP               ; neue Tipp-Gruppe: Rueckgaengig-Stand merken
+        cmp #1
+        beq @t2
+        jsr ed_snap
         lda #1
+        sta EDGRP
+@t2:    lda #1
         jsr ed_pre
-        pla
+        lda EDQ2
         cmp #13
-        bne @in2
+        bne @t3
         lda #$FFFF              ; neue Zeile: alles darunter
         sta EDNL
         lda #13
-@in2:   jsr ed_ins
-        bcc @ed
-@nop:   rtl
-@mvh:   jsr ed_goal
-@mv:    jsr ed_show
-        jsr ed_kwin
-        lda EDTOP
-        cmp EDT
-        beq @mv1
-        jsr ed_scroll           ; um eine Zeile: Bild verschieben
-        bcs @all
-        jsr ed_rowof
-        jsr ed_one
-        jsr ed_old
-        jsr ed_stat
+@t3:    jsr ed_ins
+        bcc ed_edit
         rtl
-@mv1:
-        jsr ed_rowof            ; nur alte und neue Cursorzeile
-        jsr ed_one
-        jsr ed_old
-        jsr ed_stat
+
+; Delete / Strg-D
+ed_kdel:
+        jsr ed_rochk
+        bcc @w
         rtl
-@ed:    lda #1
+@w:     lda EDSEL
+        cmp #$FFFF
+        beq @d1
+        jsr ed_snap
+        stz EDGRP
+        jsr ed_delsel
+        jmp ed_fulled
+@d1:    lda EDGRP
+        cmp #2
+        beq @d2
+        jsr ed_snap
+        lda #2
+        sta EDGRP
+@d2:    lda KEYC
+        cmp #$7F
+        bne @d3
+        lda EDCUR
+        beq @no
+        dec EDCUR
+        bra @d4
+@d3:    lda EDCUR
+        cmp EDLEN
+        bcs @no
+@d4:    lda #$FFFF
+        jsr ed_pre
+        jsr ed_del
+        bra ed_edit
+@no:    rtl
+
+; nach Einfuegen/Loeschen eines Zeichens: nur betroffene Zeilen
+ed_edit:
+        lda #1
         sta EDMOD
         jsr ed_goal
         jsr ed_show
@@ -1229,8 +1471,833 @@ xf_ed_key:
         sta EDR1
         jsr ed_stat
         rtl
-@all:   stz EDR0
-        jsr ed_rows
+@all:   jsr ed_redraw
+        jsr ed_stat
+        rtl
+
+; groessere Aenderung: alles neu
+ed_fulled:
+        lda #1
+        sta EDMOD
+        jsr ed_goal
+        jsr ed_show
+        jsr ed_kwin
+        jsr ed_redraw
+        jsr ed_stat
+        rtl
+
+; Pfeile (mit Apfel, Wahl, Shift)
+ed_kmov:
+        stz EDGRP
+        lda EVREC+14
+        and #$0200              ; Shift: Auswahl
+        beq @m0
+        lda EDSEL
+        cmp #$FFFF
+        bne @m1
+        lda EDCUR
+        sta EDSEL
+        bra @m1
+@m0:    lda EDSEL
+        cmp #$FFFF
+        beq @m1
+        lda #$FFFF
+        sta EDSEL
+        inc EDALL
+@m1:    jsr ed_move
+        bcc @v
+        jsr ed_goal
+@v:     jsr ed_show
+        jsr ed_kwin
+        lda EDSEL
+        cmp #$FFFF
+        bne @all
+        lda EDALL
+        bne @all
+        lda EDTOP
+        cmp EDT
+        beq @mv1
+        jsr ed_scroll           ; um eine Zeile: Bild verschieben
+        bcs @all
+        jsr ed_rowof
+        jsr ed_one
+        jsr ed_old
+        jsr ed_stat
+        rtl
+@mv1:   jsr ed_rowof            ; nur alte und neue Cursorzeile
+        jsr ed_one
+        jsr ed_old
+        jsr ed_stat
+        rtl
+@all:   jsr ed_redraw
+        jsr ed_stat
+        rtl
+
+; Cursor bewegen (KEYC, EVREC+14). C=1 waagrecht (Spalte merken)
+ed_move:
+        lda EVREC+14
+        and #$0100
+        bne @ap
+        lda KEYC
+        cmp #$08
+        bne @r
+        lda EVREC+14
+        and #$0800              ; Wahl: Wort
+        beq @l1
+        jsr ed_wleft
+        brl @h
+@l1:    lda EDCUR
+        beq @h
+        dec EDCUR
+        bra @h
+@r:     cmp #$15
+        bne @u
+        lda EVREC+14
+        and #$0800
+        beq @r1
+        jsr ed_wright
+        bra @h
+@r1:    lda EDCUR
+        cmp EDLEN
+        bcs @h
+        inc EDCUR
+        bra @h
+@u:     cmp #$0B
+        bne @d
+        jsr ed_up
+        clc
+        rts
+@d:     jsr ed_down
+        clc
+        rts
+@ap:    lda KEYC
+        cmp #$08
+        bne @a1
+        lda EDCUR               ; Zeilenanfang
+        jsr ed_vof
+        lda EDVS
+        sta EDCUR
+        bra @h
+@a1:    cmp #$15
+        bne @a2
+        lda EDCUR               ; Zeilenende
+        jsr ed_vof
+        jsr ed_maxp
+        sta EDCUR
+        bra @h
+@a2:    cmp #$0B
+        bne @a3
+        lda EDROWS              ; Seite hoch
+        sta EDI
+@pu:    jsr ed_up
+        dec EDI
+        bne @pu
+        clc
+        rts
+@a3:    lda EDROWS              ; Seite runter
+        sta EDI
+@pd:    jsr ed_down
+        dec EDI
+        bne @pd
+        clc
+        rts
+@h:     sec
+        rts
+
+; nur lesen? C=1 (Meldung)
+ed_rochk:
+        lda EDRO
+        bne @y
+        clc
+        rts
+@y:     lda #ed_tro
+        ldx #ed_tro_en
+        jsr ed_smsg
+        sec
+        rts
+
+; Apfel-Tasten
+ed_akey:
+        lda KEYC
+        cmp #$08
+        beq @mv
+        cmp #$15
+        beq @mv
+        cmp #$0B
+        beq @mv
+        cmp #$0A
+        bne @l
+@mv:    jmp ed_kmov
+@l:     and #$005F
+        sta EDQ
+        ldx #0
+@f:     TBL ed_acmd
+        and #$00FF
+        beq @no
+        cmp EDQ
+        beq @hit
+        inx
+        inx
+        inx
+        bra @f
+@hit:   inx
+        TBL ed_acmd
+        pha                     ; rts-Sprung (Adresse - 1)
+        rts
+@no:    rtl
+ed_acmd:
+        .byte 'S'
+        .addr ed_cs-1
+        .byte 'N'
+        .addr ed_cn-1
+        .byte 'A'
+        .addr ed_ca-1
+        .byte 'C'
+        .addr ed_cc-1
+        .byte 'X'
+        .addr ed_cx-1
+        .byte 'V'
+        .addr ed_cv-1
+        .byte 'Z'
+        .addr ed_cz-1
+        .byte 'F'
+        .addr ed_cf-1
+        .byte 'G'
+        .addr ed_cg-1
+        .byte 'R'
+        .addr ed_cr-1
+        .byte 'P'
+        .addr ed_cp-1
+        .byte 'E'
+        .addr ed_ce-1
+        .byte 'M'
+        .addr ed_cm-1
+        .byte 0
+
+; Apfel-E: Vorlage fuer eine E-Mail einfuegen (Schreibmarke hinter "An: ")
+ed_ce:  jsr ed_rochk
+        bcs @r
+        jsr ed_snap
+        stz EDGRP
+        lda EDSEL
+        cmp #$FFFF
+        beq @i
+        jsr ed_delsel
+@i:     lda EDCUR
+        pha
+        ldx #0
+@l:     phx
+        lda LANG
+        beq @d
+        TBL ed_tmple
+        bra @c
+@d:     TBL ed_tmpl
+@c:     and #$00FF
+        beq @e
+        pha
+        jsr ed_ptr
+        pla
+        jsr ed_ins
+        plx
+        inx
+        bra @l
+@e:     plx
+        pla
+        clc
+        adc #4
+        sta EDCUR
+        jmp ed_fulled
+@r:     rtl
+; Apfel-M: Text als E-Mail senden (Konto aus about:email)
+ed_cm:  lda #ed_tsend
+        ldx #ed_tsend_en
+        jsr ed_smsg
+        JSLF xf_mail_send
+        asl
+        tax
+        TBL ed_mres
+        pha
+        TBL ed_mrese
+        tax
+        pla
+        jsr ed_smsg
+        rtl
+
+ed_cs:  jsr ed_save
+        rtl
+ed_cn:  lda EDMOD               ; neu
+        beq @nw
+        lda #ed_tbusy
+        ldx #ed_tbusy_en
+        jsr ed_smsg
+        rtl
+@nw:    jsr ed_clear
+        CALL redraw_win
+        rtl
+ed_ca:  stz EDSEL               ; alles markieren
+        lda EDLEN
+        sta EDCUR
+        stz EDGRP
+        jsr ed_show
+        jsr ed_kwin
+        jsr ed_redraw
+        jsr ed_stat
+        rtl
+ed_cc:  jsr ed_copy             ; kopieren
+        rtl
+ed_cx:  jsr ed_rochk            ; ausschneiden
+        bcs @r
+        lda EDSEL
+        cmp #$FFFF
+        beq @r
+        jsr ed_copy
+        jsr ed_snap
+        stz EDGRP
+        jsr ed_delsel
+        jmp ed_fulled
+@r:     rtl
+ed_cv:  jsr ed_rochk            ; einfuegen
+        bcs @r
+        lda EDCLEN
+        beq @r
+        jsr ed_snap
+        stz EDGRP
+        lda EDSEL
+        cmp #$FFFF
+        beq @i
+        jsr ed_delsel
+@i:     jsr ed_paste
+        jmp ed_fulled
+@r:     rtl
+ed_cz:  lda EDUOK               ; rueckgaengig (nochmal = wiederholen)
+        beq @r
+        jsr ed_swap
+        lda #$FFFF
+        sta EDSEL
+        stz EDGRP
+        jmp ed_fulled
+@r:     lda #ed_tnoun
+        ldx #ed_tnoun_en
+        jsr ed_smsg
+        rtl
+ed_cf:  lda #2                  ; suchen
+        jmp ed_prstart
+ed_cg:  lda EDFIND              ; weitersuchen
+        beq ed_cf
+        jsr ed_findn
+        rtl
+ed_cr:  jsr ed_rochk            ; ersetzen
+        bcs @r
+        lda #3
+        jmp ed_prstart
+@r:     rtl
+ed_cp:  jsr ed_print            ; drucken
+        rtl
+
+; Auswahl -> EDA (Anfang) / EDB (Ende)
+ed_selr:
+        lda EDSEL
+        cmp EDCUR
+        bcc @a
+        lda EDCUR
+        sta EDA
+        lda EDSEL
+        sta EDB
+        rts
+@a:     sta EDA
+        lda EDCUR
+        sta EDB
+        rts
+
+; Auswahl loeschen
+ed_delsel:
+        jsr ed_selr
+        jsr ed_ptr
+        lda EDB
+        sec
+        sbc EDA
+        sta EDQ3
+        ldx EDB
+        ldy EDA
+        lda EDLEN
+        sec
+        sbc EDB
+        jsr ed_mmove
+        lda EDLEN
+        sec
+        sbc EDQ3
+        sta EDLEN
+        lda EDA
+        sta EDCUR
+        lda #$FFFF
+        sta EDSEL
+        stz EDLCP               ; Zeilenzaehler neu
+        lda #1
+        sta EDLCN
+        rts
+
+; Auswahl in die Ablage (eigener Griff)
+ed_copy:
+        lda EDSEL
+        cmp #$FFFF
+        bne @g
+        rts
+@g:     jsr ed_selr
+        lda EDCH
+        ora EDCH+2
+        beq @n
+        lda EDCH+2
+        pha
+        lda EDCH
+        pha
+        TOOL $1002              ; DisposeHandle
+        stz EDCH
+        stz EDCH+2
+@n:     stz EDCLEN
+        lda EDB
+        sec
+        sbc EDA
+        bne *+5
+        jmp @r
+        sta EDQ
+        pha
+        pha
+        pea $0000
+        lda EDQ
+        pha
+        lda USERID
+        pha
+        pea $C018
+        pea $0000
+        pea $0000
+        TOOL $0902              ; NewHandle
+        pla
+        sta EDCH
+        pla
+        sta EDCH+2
+        bcc @ok
+        stz EDCH
+        stz EDCH+2
+        rts
+@ok:    lda EDCH
+        sta PDST
+        lda EDCH+2
+        sta PDST+2
+        ldy #2
+        lda [PDST],y
+        tax
+        lda [PDST]
+        sta PDST
+        stx PDST+2
+        jsr ed_ptr
+        ldx #0
+        ldy EDA
+@c:     cpy EDB
+        bcs @d
+        lda [PSRC],y
+        phy
+        txy
+        sep #$20
+        sta [PDST],y
+        rep #$20
+        ply
+        inx
+        iny
+        bra @c
+@d:     lda EDQ
+        sta EDCLEN
+        lda #ed_tcopy
+        ldx #ed_tcopy_en
+        jsr ed_smsg
+@r:     rts
+
+; Ablage an der Cursorstelle einfuegen
+ed_paste:
+        jsr ed_ptr
+        lda EDLEN
+        clc
+        adc EDCLEN
+        bcs @full
+        cmp #ED_MAX+1
+        bcc @ok
+@full:  lda #ed_tfull
+        ldx #ed_tfull_en
+        jmp ed_smsg
+@ok:    lda EDCH
+        sta PDST
+        lda EDCH+2
+        sta PDST+2
+        ldy #2
+        lda [PDST],y
+        tax
+        lda [PDST]
+        sta PDST
+        stx PDST+2
+        lda EDCLEN
+        jsr ed_gap
+        ldy #0
+@c:     cpy EDCLEN
+        bcs @d
+        lda [PDST],y
+        tax
+        phy
+        tya
+        clc
+        adc EDCUR
+        tay
+        txa
+        sep #$20
+        sta [PSRC],y
+        rep #$20
+        ply
+        iny
+        bra @c
+@d:     lda EDCUR
+        clc
+        adc EDCLEN
+        sta EDCUR
+        stz EDLCP
+        lda #1
+        sta EDLCN
+        rts
+
+; Luecke von A Zeichen an EDCUR (EDLEN waechst)
+ed_gap: sta EDQ3
+        lda EDCUR
+        tax
+        clc
+        adc EDQ3
+        tay
+        lda EDLEN
+        sec
+        sbc EDCUR
+        jsr ed_mmove
+        lda EDQ3
+        sta EDQ
+        lda EDLEN
+        clc
+        adc EDQ
+        sta EDLEN
+        rts
+
+; ---------- Rueckgaengig: Stand vor der Aenderungsgruppe ----------
+ed_umem:
+        lda EDUH
+        ora EDUH+2
+        bne @p
+        pha
+        pha
+        pea $0000
+        pea $8000
+        lda USERID
+        pha
+        pea $C018
+        pea $0000
+        pea $0000
+        TOOL $0902
+        pla
+        sta EDUH
+        pla
+        sta EDUH+2
+        bcc @p
+        stz EDUH
+        stz EDUH+2
+        sec
+        rts
+@p:     lda EDUH
+        sta PDST
+        lda EDUH+2
+        sta PDST+2
+        ldy #2
+        lda [PDST],y
+        tax
+        lda [PDST]
+        sta PDST
+        stx PDST+2
+        clc
+        rts
+ed_snap:
+        jsr ed_umem
+        bcs @r
+        jsr ed_ptr
+        ldy #0
+@c:     cpy EDLEN
+        bcs @d
+        lda [PSRC],y
+        sta [PDST],y
+        iny
+        iny
+        bra @c
+@d:     lda EDLEN
+        sta EDULEN
+        lda EDCUR
+        sta EDUCUR
+        lda #1
+        sta EDUOK
+@r:     rts
+ed_swap:
+        jsr ed_umem
+        bcs @r
+        jsr ed_ptr
+        lda EDLEN
+        cmp EDULEN
+        bcs @m
+        lda EDULEN
+@m:     sta EDQ
+        ldy #0
+@c:     cpy EDQ
+        bcs @d
+        lda [PSRC],y
+        tax
+        lda [PDST],y
+        sta [PSRC],y
+        txa
+        sta [PDST],y
+        iny
+        iny
+        bra @c
+@d:     stz EDLCP
+        lda #1
+        sta EDLCN
+        lda EDLEN
+        ldx EDULEN
+        stx EDLEN
+        sta EDULEN
+        lda EDCUR
+        ldx EDUCUR
+        stx EDCUR
+        sta EDUCUR
+        lda EDCUR
+        cmp EDLEN
+        bcc @r
+        lda EDLEN
+        sta EDCUR
+@r:     rts
+
+; ---------- Suchen ----------
+; naechste Fundstelle von EDFIND ab dem Cursor (Gross/klein egal), sonst von vorn
+ed_findn:
+        jsr ed_ptr
+        lda EDCUR
+        jsr ed_fpos
+        bcc @hit
+        lda #0
+        jsr ed_fpos
+        bcc @hit
+        lda #ed_tnf
+        ldx #ed_tnf_en
+        jmp ed_smsg
+@hit:   sta EDSEL
+        clc
+        adc EDFIND
+        sta EDCUR
+        jsr ed_goal
+        jsr ed_show
+        jsr ed_kwin
+        jsr ed_redraw
+        jmp ed_stat
+; ab A suchen: C=0 gefunden (A = Stelle)
+ed_fpos:
+        sta EDI
+@l:     lda EDI
+        clc
+        adc EDFIND
+        bcs @no
+        cmp EDLEN
+        beq @t
+        bcs @no
+@t:     ldx #0
+        ldy EDI
+@c:     cpx EDFIND
+        bcs @y
+        lda [PSRC],y
+        jsr ed_low
+        sta EDQ
+        lda EDFIND+2,x
+        jsr ed_low
+        cmp EDQ
+        bne @n
+        inx
+        iny
+        bra @c
+@n:     inc EDI
+        bra @l
+@y:     lda EDI
+        clc
+        rts
+@no:    sec
+        rts
+ed_low: and #$00FF
+        cmp #'A'
+        bcc @r
+        cmp #'Z'+1
+        bcs @r
+        ora #$20
+@r:     rts
+
+; alle Fundstellen ersetzen
+ed_repall:
+        lda EDFIND
+        bne @g
+        rts
+@g:     jsr ed_snap
+        stz EDGRP
+        stz EDK
+        stz EDT2
+@l:     jsr ed_ptr
+        lda EDT2
+        jsr ed_fpos
+        bcs @e
+        sta EDCUR               ; Fundstelle weg, Ersatz hinein
+        sta EDSEL
+        clc
+        adc EDFIND
+        sta EDCUR
+        jsr ed_delsel
+        lda EDLEN
+        clc
+        adc EDREPL
+        cmp #ED_MAX+1
+        bcs @e
+        lda EDREPL
+        jsr ed_gap
+        ldx #0
+        ldy EDCUR
+@c:     cpx EDREPL
+        bcs @d
+        lda EDREPL+2,x
+        sep #$20
+        sta [PSRC],y
+        rep #$20
+        inx
+        iny
+        bra @c
+@d:     tya
+        sta EDCUR
+        sta EDT2
+        inc EDK
+        bra @l
+@e:     lda #$FFFF
+        sta EDSEL
+        lda #1
+        sta EDMOD
+        jsr ed_show
+        jsr ed_kwin
+        jsr ed_redraw
+        lda EDK
+        sta EDRCNT
+        lda #ed_trep
+        ldx #ed_trep_en
+        jmp ed_smsg
+
+; ---------- Drucken (.PRINTER, CR LF, Seitenvorschub am Ende) ----------
+ed_print:
+        lda #3                  ; Open .PRINTER (schreiben)
+        sta EDPB
+        lda #ed_tprn
+        sta EDPB+4
+        phk
+        phk
+        pla
+        and #$00FF
+        sta EDPB+6
+        lda #2
+        sta EDPB+8
+        lda #$2010
+        jsr ed_gs
+        bcc @o
+        lda #ed_tnoprn
+        ldx #ed_tnoprn_en
+        jmp ed_smsg
+@o:     lda EDPB+2
+        sta EDREF
+        jsr ed_ptr
+        ldy #0
+        ldx #0
+@c:     cpy EDLEN
+        bcs @e
+        lda [PSRC],y
+        and #$00FF
+        cmp #13
+        bne @p
+        jsr ed_pb
+        lda #10
+@p:     jsr ed_pb
+        iny
+        bra @c
+@e:     lda #13
+        jsr ed_pb
+        lda #10
+        jsr ed_pb
+        lda #12                 ; Seitenvorschub
+        jsr ed_pb
+        jsr ed_pflush
+        jsr ed_close
+        lda #ed_tprinted
+        ldx #ed_tprinted_en
+        jmp ed_smsg
+; Byte A in den Druckpuffer (X = Fuellstand)
+ed_pb:  sep #$20
+        STALX EDPBUF
+        rep #$20
+        inx
+        cpx #128
+        bcc @r
+        jsr ed_pflush
+@r:     rts
+ed_pflush:
+        phy
+        stx EDQ
+        lda #4
+        sta EDPB
+        lda EDREF
+        sta EDPB+2
+        lda #EDPBUF
+        sta EDPB+4
+        phk
+        phk
+        pla
+        and #$00FF
+        sta EDPB+6
+        lda EDQ
+        sta EDPB+8
+        stz EDPB+10
+        lda #$2013
+        jsr ed_gs
+        ldx #0
+        ply
+        rts
+
+; ---------- Eingabe in der Statuszeile ----------
+; A = Art: 1 Dateiname, 2 Suchen, 3 Ersetzen (was), 4 Ersetzen (durch)
+ed_prstart:
+        sta EDPR
+        ldx #0                  ; Vorgabe in EDIN
+        cmp #1
+        bne @n1
+@p1:    lda EDPATH,x
+        sta EDIN,x
+        inx
+        inx
+        cpx #66
+        bcc @p1
+        bra @s
+@n1:    cmp #4
+        beq @n4
+@p2:    lda EDFIND,x
+        sta EDIN,x
+        inx
+        inx
+        cpx #42
+        bcc @p2
+        bra @s
+@n4:    lda EDREPL,x
+        sta EDIN,x
+        inx
+        inx
+        cpx #42
+        bcc @n4
+@s:     jsr ed_kwin
         jsr ed_stat
         rtl
 
@@ -1464,23 +2531,30 @@ ed_ins: sta EDQ
         lda EDLEN
         cmp #ED_MAX
         bcs @full
-        ldy EDLEN               ; nach hinten schieben
-@m:     cpy EDCUR
-        beq @put
-        dey
-        lda [PSRC],y
-        iny
+        lda EDQ
+        pha
+        lda #1                  ; Platz schaffen (Blockverschiebung)
+        jsr ed_gap
+        ldy EDCUR
+        pla
+        sta EDQ
         sep #$20
         sta [PSRC],y
         rep #$20
-        dey
-        bra @m
-@put:   lda EDQ
-        sep #$20
-        sta [PSRC],y
-        rep #$20
-        inc EDLEN
-        inc EDCUR
+        and #$00FF
+        cmp #13                 ; Zeilenzaehler der Statuszeile
+        bne @n
+        lda EDLCP
+        cmp EDCUR
+        bcc @n
+        beq @n
+        inc EDLCN
+@n:     lda EDLCP
+        cmp EDCUR
+        bcc @n2
+        beq @n2
+        inc EDLCP
+@n2:    inc EDCUR
         clc
         rts
 @full:  lda #ed_tfull
@@ -1492,19 +2566,102 @@ ed_ins: sta EDQ
 ; Zeichen an der Cursorstelle entfernen
 ed_del: lda EDRO
         bne @r
-        ldy EDCUR
-@m:     iny
-        cpy EDLEN
-        bcs @e
+        ldy EDCUR               ; Zeilenzaehler: geloeschtes CR vor dem Merkpunkt?
         lda [PSRC],y
-        dey
-        sep #$20
-        sta [PSRC],y
-        rep #$20
-        iny
-        bra @m
-@e:     dec EDLEN
+        and #$00FF
+        cmp #13
+        bne @n
+        lda EDCUR
+        cmp EDLCP
+        bcs @n
+        dec EDLCN
+@n:     lda EDCUR
+        cmp EDLCP
+        bcs @n2
+        dec EDLCP
+@n2:    lda EDCUR               ; Rest eins nach vorn
+        inc a
+        tax
+        lda EDLEN
+        sec
+        sbc EDCUR
+        dec a
+        ldy EDCUR
+        jsr ed_mmove
+        dec EDLEN
 @r:     rts
+
+; Text verschieben: X = Quelle, Y = Ziel (Stellen im Text), A = Anzahl
+ed_mmove:
+        sta EDMC
+        cmp #0
+        beq @r
+        stx EDMS
+        sty EDMD
+        lda EDP+2
+        xba
+        ora EDP+2
+        jsr ed_mpatch
+        lda EDMD
+        cmp EDMS
+        bcc @dn
+        lda EDMS                ; nach hinten: von oben (MVP)
+        clc
+        adc EDMC
+        dec a
+        clc
+        adc EDP
+        tax
+        lda EDMD
+        clc
+        adc EDMC
+        dec a
+        clc
+        adc EDP
+        tay
+        lda EDMC
+        dec a
+        phb
+        jsr ed_mvp
+        plb
+        rts
+@dn:    lda EDMS                ; nach vorn: von unten (MVN)
+        clc
+        adc EDP
+        tax
+        lda EDMD
+        clc
+        adc EDP
+        tay
+        lda EDMC
+        dec a
+        phb
+        jsr ed_mvn
+        plb
+@r:     rts
+; Bankbytes A (hoch: Ziel, tief: Quelle) in MVN/MVP eintragen
+ed_mpatch:
+        sta EDMB
+        phk
+        phk
+        pla
+        and #$00FF
+        sta LP2+2
+        lda #ed_mvn+1
+        sta LP2
+        lda EDMB
+        xba                     ; Befehl: Ziel, Quelle
+        sta [LP2]
+        lda #ed_mvp+1
+        sta LP2
+        lda EDMB
+        xba
+        sta [LP2]
+        rts
+ed_mvn: .byte $54,0,0
+        rts
+ed_mvp: .byte $44,0,0
+        rts
 
 ; Umlaut der Tastatur (Mac Roman)? C=1 ja
 ed_isum:
@@ -1605,36 +2762,119 @@ ed_pkey:
         bra @st
 @k1:    cmp #$0D
         bne @k2
+        jmp ed_pdone
+@k2:    cmp #$7F
+        bne @k3
+        lda EDIN
+        beq @st
+        dec EDIN
+        bra @st
+@k3:    lda EDK                 ; Umlaute erlaubt (Suchen)
+        cmp #$80
+        bcc @k4
+        jsr ed_isum
+        bcc @st
+        lda EDK
+        bra @k5
+@k4:    cmp #' '
+        bcc @st
+        cmp #$7F
+        bcs @st
+@k5:    ldx EDIN
+        ldy #63
+        pha
+        lda EDPR
+        cmp #1
+        beq @mx
+        ldy #40
+@mx:    pla
+        sty EDQ
+        cpx EDQ
+        bcs @st
+        sep #$20
+        sta EDIN+2,x
+        rep #$20
+        inc EDIN
+@st:    jsr ed_kwin
+        jsr ed_stat
+        rtl
+; Return in der Eingabe
+ed_pdone:
+        lda EDPR
+        sta EDPRW
         stz EDPR
+        cmp #1
+        bne @n1
+        ldx #0                  ; Dateiname
+@c1:    lda EDIN,x
+        sta EDPATH,x
+        inx
+        inx
+        cpx #66
+        bcc @c1
         lda EDPATH
         beq @st
         stz EDNEW
         jsr ed_save
-        CALL redraw_win
+        CALL redraw_all
         rtl
-@k2:    cmp #$7F
-        bne @k3
-        lda EDPATH
+@n1:    cmp #4
+        beq @n4
+        ldx #0                  ; Suchbegriff
+@c2:    lda EDIN,x
+        sta EDFIND,x
+        inx
+        inx
+        cpx #42
+        bcc @c2
+        lda EDFIND
         beq @st
-        dec EDPATH
-        bra @st
-@k3:    cmp #' '
-        bcc @st
-        cmp #$7F
-        bcs @st
-        ldx EDPATH
-        cpx #63
-        bcs @st
-        sep #$20
-        sta EDPATH+2,x
-        rep #$20
-        inc EDPATH
+        lda EDPRW
+        cmp #3
+        beq @rw
+        jsr ed_findn
+        rtl
+@rw:    lda #4                  ; Ersetzen: jetzt "durch"
+        jmp ed_prstart
+@n4:    ldx #0
+@c4:    lda EDIN,x
+        sta EDREPL,x
+        inx
+        inx
+        cpx #42
+        bcc @c4
+        jsr ed_repall
+        rtl
 @st:    jsr ed_kwin
         jsr ed_stat
         rtl
 
 ; ---------- Texte ----------
 ed_tdef:     .byte "*:TEXT"
+ed_tprn:     .word 8
+             .byte ".PRINTER"
+ed_tpr:      .addr ed_tsas, ed_tfnd, ed_trw1, ed_trw2
+ed_tpr_en:   .addr ed_tsas_en, ed_tfnd_en, ed_trw1_en, ed_trw2_en
+ed_tfnd:     .byte 8,"Suchen: "
+ed_tfnd_en:  .byte 6,"Find: "
+ed_trw1:     .byte 10,"Ersetzen: "
+ed_trw1_en:  .byte 9,"Replace: "
+ed_trw2:     .byte 7,"durch: "
+ed_trw2_en:  .byte 6,"with: "
+ed_trep:     .byte 11," x ersetzt."
+ed_trep_en:  .byte 10," replaced."
+ed_tnf:      .byte 15,"Nicht gefunden."
+ed_tnf_en:   .byte 10,"Not found."
+ed_tnoun:    .byte 28,"Nichts zum R",$82,"ckg",$80,"ngigmachen."
+ed_tnoun_en: .byte 16,"Nothing to undo."
+ed_tcopy:    .byte 22,"In die Ablage kopiert."
+ed_tcopy_en: .byte 20,"Copied to clipboard."
+ed_tnoprn:   .byte 33,"Kein Drucker (.PRINTER) gefunden."
+ed_tnoprn_en: .byte 28,"No printer (.PRINTER) found."
+ed_tprinted: .byte 25,"An den Drucker geschickt."
+ed_tprinted_en: .byte 20,"Sent to the printer."
+ed_tsel:     .byte 12,"  markiert: "
+ed_tsel_en:  .byte 12,"  selected: "
 ed_ttl:      .byte 9," - Editor"
 ed_ttl_en:   .byte 10," - Notepad"
 ed_tun:      .byte 9,"Unbenannt"
@@ -1645,8 +2885,8 @@ ed_tcol:     .byte 9,", Spalte "
 ed_tcol_en:  .byte 6,", Col "
 ed_tmod:     .byte 12,"  (ge",$80,"ndert)"
 ed_tmod_en:  .byte 11,"  (changed)"
-ed_thelp:    .byte 30,"   Apfel-S Speichern, Esc Ende"
-ed_thelp_en: .byte 26,"   Apple-S save, Esc close"
+ed_thelp:    .byte 30,"  Apfel-S speichern, F suchen"
+ed_thelp_en: .byte 22,"  Apple-S save, F find"
 ed_tsas:     .byte 15,"Speichern als: "
 ed_tsas_en:  .byte 9,"Save as: "
 ed_tsaved:   .byte 12,"Gespeichert."
@@ -1659,6 +2899,34 @@ ed_tbig:     .byte 37,"Datei zu gro",$86,": nur Anfang, nur lesen."
 ed_tbig_en:  .byte 38,"File too large: start only, read only."
 ed_tro:      .byte 30,"Nur lesen (Datei war zu gro",$86,")."
 ed_tro_en:   .byte 31,"Read only (file was too large)."
+ed_tsend: .byte 16,83,101,110,100,101,32,69,45,77,97,105,108,32,46,46,46
+ed_tsend_en: .byte 18,83,101,110,100,105,110,103,32,101,45,109,97,105,108,32,46,46,46
+ed_tm0: .byte 16,69,45,77,97,105,108,32,103,101,115,101,110,100,101,116,46
+ed_tm0_en: .byte 12,69,45,109,97,105,108,32,115,101,110,116,46
+ed_tm1: .byte 49,75,101,105,110,32,83,77,84,80,45,83,101,114,118,101,114,32,45,32,105,109,32,66,114,111,119,115,101,114,32,97,98,111,117,116,58,101,109,97,105,108,32,129,102,102,110,101,110,46
+ed_tm1_en: .byte 49,78,111,32,83,77,84,80,32,115,101,114,118,101,114,32,45,32,111,112,101,110,32,97,98,111,117,116,58,101,109,97,105,108,32,105,110,32,116,104,101,32,98,114,111,119,115,101,114,46
+ed_tm2: .byte 38,75,101,105,110,32,69,109,112,102,128,110,103,101,114,32,40,90,101,105,108,101,32,34,65,110,58,32,46,46,46,34,32,111,98,101,110,41,46
+ed_tm2_en: .byte 41,78,111,32,114,101,99,105,112,105,101,110,116,32,40,108,105,110,101,32,34,84,111,58,32,46,46,46,34,32,97,116,32,116,104,101,32,116,111,112,41,46
+ed_tm3: .byte 27,78,101,116,122,119,101,114,107,102,101,104,108,101,114,32,98,101,105,109,32,83,101,110,100,101,110,46
+ed_tm3_en: .byte 28,78,101,116,119,111,114,107,32,101,114,114,111,114,32,119,104,105,108,101,32,115,101,110,100,105,110,103,46
+ed_tm4: .byte 39,68,101,114,32,83,101,114,118,101,114,32,104,97,116,32,100,105,101,32,78,97,99,104,114,105,99,104,116,32,97,98,103,101,108,101,104,110,116,46
+ed_tm4_en: .byte 31,84,104,101,32,115,101,114,118,101,114,32,114,101,102,117,115,101,100,32,116,104,101,32,109,101,115,115,97,103,101,46
+ed_tm5: .byte 36,65,110,109,101,108,100,117,110,103,32,97,98,103,101,108,101,104,110,116,32,40,78,97,109,101,47,80,97,115,115,119,111,114,116,41,46
+ed_tm5_en: .byte 30,76,111,103,105,110,32,114,101,102,117,115,101,100,32,40,110,97,109,101,47,112,97,115,115,119,111,114,100,41,46
+ed_tm6: .byte 39,80,111,114,116,32,52,54,53,32,98,114,97,117,99,104,116,32,101,105,110,101,32,84,76,83,45,75,97,114,116,101,32,40,67,111,71,83,41,46
+ed_tm6_en: .byte 33,80,111,114,116,32,52,54,53,32,110,101,101,100,115,32,97,32,84,76,83,32,99,97,114,100,32,40,67,111,71,83,41,46
+ed_tm7: .byte 17,66,101,105,116,114,97,103,32,103,101,115,101,110,100,101,116,46
+ed_tm7_en: .byte 15,65,114,116,105,99,108,101,32,112,111,115,116,101,100,46
+ed_tm8: .byte 34,68,101,114,32,83,101,114,118,101,114,32,101,114,108,97,117,98,116,32,107,101,105,110,32,83,99,104,114,101,105,98,101,110,46
+ed_tm8_en: .byte 34,84,104,101,32,115,101,114,118,101,114,32,100,111,101,115,32,110,111,116,32,97,108,108,111,119,32,112,111,115,116,105,110,103,46
+ed_tm9: .byte 49,75,101,105,110,32,78,101,119,115,45,83,101,114,118,101,114,32,45,32,105,109,32,66,114,111,119,115,101,114,32,97,98,111,117,116,58,101,109,97,105,108,32,129,102,102,110,101,110,46
+ed_tm9_en: .byte 49,78,111,32,110,101,119,115,32,115,101,114,118,101,114,32,45,32,111,112,101,110,32,97,98,111,117,116,58,101,109,97,105,108,32,105,110,32,116,104,101,32,98,114,111,119,115,101,114,46
+ed_tm10: .byte 45,65,110,104,97,110,103,32,110,105,99,104,116,32,103,101,102,117,110,100,101,110,32,40,90,101,105,108,101,32,34,65,110,104,97,110,103,58,32,80,102,97,100,34,41,46
+ed_tm10_en: .byte 43,65,116,116,97,99,104,109,101,110,116,32,110,111,116,32,102,111,117,110,100,32,40,108,105,110,101,32,34,65,116,116,97,99,104,58,32,112,97,116,104,34,41,46
+ed_mres:  .addr ed_tm0, ed_tm1, ed_tm2, ed_tm3, ed_tm4, ed_tm5, ed_tm6, ed_tm7, ed_tm8, ed_tm9, ed_tm10
+ed_mrese: .addr ed_tm0_en, ed_tm1_en, ed_tm2_en, ed_tm3_en, ed_tm4_en, ed_tm5_en, ed_tm6_en, ed_tm7_en, ed_tm8_en, ed_tm9_en, ed_tm10_en
+ed_tmpl:  .byte "An: ",13,"Betreff: ",13,13,0
+ed_tmple: .byte "To: ",13,"Subject: ",13,13,0
 ed_tfull:    .byte 30,"Text ist voll (32000 Zeichen)."
 ed_tfull_en: .byte 27,"Text is full (32000 chars)."
 ed_tbusy:    .byte 40,"Erst speichern (Apfel-S) oder schlie",$86,"en."

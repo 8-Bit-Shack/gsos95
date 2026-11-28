@@ -72,6 +72,8 @@ class BBS:
             s.mode = 'x'; s.data = Y2; s.blk = 1; s.k = 1024; return b'1K\r\n'
         if c == 'y':
             s.mode = 'y'; s.files = [(b'hallo.txt', Y1), (b'bytes.bin', Y2)]; s.fi = 0; s.state = 'h'; return b'YMODEM\r\n'
+        if c == 'r':
+            s.mode = 'r'; s.rbuf = b''; s.rfile = None; s.rdata = bytearray(); s.rlog = []; return b'Bereit (rz).\r\n'
         if c == 'u':
             s.mode = 'u'; s.up = bytearray(); s.exp = 1; return b'Bereit zum Empfang.\r\n'
         return b'?\r\n> '
@@ -102,6 +104,65 @@ class BBS:
                 s.zi += 1
             elif t == 8:                   # ZFIN
                 out += b'OO'; s.mode = None; s.done = True
+        return out
+    # ---- ZMODEM empfangen (rz): wertet aus, was GS/OS95 sendet
+    def unz(s, b, i):
+        if b[i] == 0x18:
+            c = b[i + 1]
+            if c in b'hijk': return None, i + 2, c
+            return c ^ 0x40, i + 2, None
+        return b[i], i + 1, None
+    def m_r(s, d):
+        s.rbuf += d; out = b''
+        b = s.rbuf
+        while True:
+            hx = b.find(b'**\x18B'); bi = b.find(b'*\x18A')
+            cands = [x for x in (hx, bi) if x >= 0]
+            if not cands: break
+            k = min(cands)
+            if k == hx:
+                if len(b) < k + 18: break
+                h = bytes.fromhex(b[k + 4:k + 18].decode()); t = h[0]
+                assert crc16(h[:5]) == int.from_bytes(h[5:7], 'big'), 'Hex-CRC'
+                s.rlog.append(('hex', t)); b = b[k + 18:]
+                if t == 0: out += zhex(1)
+                elif t == 8: out += zhex(8); s.rfin = True
+                continue
+            i = k + 3; h = bytearray()
+            try:
+                while len(h) < 7:
+                    c, i, e = s.unz(b, i); h.append(c)
+            except IndexError: break
+            assert crc16(bytes(h[:5])) == int.from_bytes(h[5:7], 'big'), 'Kopf-CRC'
+            t = h[0]; pos = int.from_bytes(h[1:5], 'little')
+            if t in (4, 10):
+                acc = bytearray()
+                try:
+                    while True:
+                        data = bytearray()
+                        while True:
+                            c, i, e = s.unz(b, i)
+                            if e is not None: break
+                            data.append(c)
+                        cr = bytearray()
+                        while len(cr) < 2:
+                            c, i, e2 = s.unz(b, i); cr.append(c)
+                        assert crc16(bytes(data) + bytes([e])) == int.from_bytes(cr, 'big'), 'Daten-CRC'
+                        acc += data
+                        if e in b'hk': break
+                except IndexError:
+                    break
+                if t == 4: s.rfile = bytes(acc)
+                else: s.rdata += acc
+                s.rlog.append(('bin', t, pos))
+                b = b[i:]
+                if t == 4: out += zhex(9, le4(0))
+                continue
+            s.rlog.append(('bin', t, pos))
+            b = b[i:]
+            if t == 11: s.rsize = pos; out += zhex(1)
+        s.rbuf = b
+        if getattr(s, 'rfin', False) and b.endswith(b'OO'): s.mode = None; s.rok = True
         return out
     # ---- XMODEM senden (Bloecke 128 oder 1K, CRC)
     def m_x(s, d):
@@ -207,6 +268,15 @@ c.out += b'C'; idle(30)
 check(bytes(bbs.up[:700]) == UPL and all(ok for _, ok in bbs.upblk) and len(bbs.upblk) == 6, 'XMODEM gesendet: 6 Bloecke, CRC ok')
 check(bytes(bbs.up[700:]) == b'\x1a' * (768 - 700) and getattr(bbs, 'upok', False) and w('XMON') == 0, 'aufgefuellt, EOT quittiert')
 check('gesendet' in screen(), 'Meldung')
+# ---- ZMODEM senden (Apfel-Z)
+FILES[':SYSTEM.DISK:DOWNLOADS:HOCH2.BIN'] = UPZ = bytes(range(256)) * 6 + b'\x18\x11\x13\xff\x90 Ende'
+FS.setdefault(':SYSTEM.DISK:DOWNLOADS', []).append(('HOCH2.BIN', 6))
+bbscmd('r')
+key(ord('z'), 0x0100); typ('hoch2.bin'); key(0x0D); idle(30)
+print(bbs.rlog, bbs.rfile)
+check(bbs.rfile is not None and bbs.rfile.upper().startswith(b'HOCH2.BIN\0' + str(len(UPZ)).encode()), 'ZMODEM: ZFILE mit Name und Groesse')
+check(bytes(bbs.rdata) == UPZ, 'ZMODEM: Daten vollstaendig, CRC ok (%d von %d)' % (len(bbs.rdata), len(UPZ)))
+check(getattr(bbs, 'rok', False) and w('XMON') == 0 and 'gesendet' in screen(), 'ZMODEM: ZEOF, ZFIN, OO, Meldung')
 # ---- Abbruch mit Esc
 bbscmd('x')
 key(ord('d'), 0x0100); key(0x1B); idle(2)

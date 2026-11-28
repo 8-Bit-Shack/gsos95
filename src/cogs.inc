@@ -23,6 +23,7 @@ CGBUF:  .res 34
 CGFW:   .res 2                  ; Firmware: Haupt-/Nebennummer
 CGLNK:  .res 2                  ; 2 = verbunden
 CGWIFI: .res 2                  ; 1 = WLAN, 0 = Kabel
+CGSMALL: .res 2                 ; FTP-Steuerung: kleiner Puffer reicht (Antwortzeilen)
         .popseg
 
 ; CoGS im Slot NCSLOT? C=0 ja (nur Lesezugriffe)
@@ -179,6 +180,7 @@ cg_wait:
         bne @f
         lda CGBUF
         and #$00FF
+        cmp NSOCK
         beq @err
         cmp #$FF
         bne @f
@@ -314,7 +316,7 @@ cg_open:
         tax
         lda #$10                ; CONNECT
         jsr cg_hdr_out
-        lda #0                  ; Socket
+        lda NSOCK                  ; Socket
         jsr cg_put
         lda NTLS                ; Bit 0: TLS (mit Zertifikatspruefung)
         and #1
@@ -350,7 +352,7 @@ cg_write:
         tax
         lda #$11                ; SEND
         jsr cg_hdr_out
-        lda #0
+        lda NSOCK
         jsr cg_put
         jsr net_ptr
         ldy WPTR
@@ -394,6 +396,7 @@ cg_readall:
         bne @e
         lda CGBUF
         and #$00FF
+        cmp NSOCK
         bne @f
         clc
         rts
@@ -401,6 +404,7 @@ cg_readall:
         bne @f
         lda CGBUF
         and #$00FF
+        cmp NSOCK
         beq @er
         cmp #$FF
         bne @f
@@ -423,6 +427,7 @@ cg_readall:
         bcc *+3
         rts
         ldx CGWANT              ; fremder Socket: verwerfen
+        cpx NSOCK
         bne @nx
         ldy WPTR
         cpy NLIM
@@ -450,15 +455,26 @@ cg_readall:
         JSLF xf_web_prog
         jmp @f
 
-; ---------- Verbindung schliessen ----------
+; ---------- Verbindung schliessen (FTP-Daten: danach auch Socket 0) ----------
 cg_close:
+        jsr cg_close1
+        lda NSOCK
+        beq @r
+        stz NSOCK
+        bra cg_close
+@r:     clc
+        rts
+; nur Socket NSOCK schliessen
+cg_close1:
         lda #60
         sta CGTMO
         lda #$12
         ldx #1
         jsr cg_hdr_out
-        lda #0
+        lda NSOCK
         jsr cg_put
+        lda NSOCK               ; FTP-Daten: nicht warten (226 kommt auf Socket 0)
+        bne @r
 @f:     jsr cg_hdr              ; kurz auf CLOSED warten
         bcs @r
         jsr cg_buf
@@ -480,8 +496,14 @@ cg_poll:
         sec
         sbc WPTR
         cmp #1025
-        bcc @ok
-        ldx NSLOTX
+        bcs @rm
+        ldx CGSMALL             ; FTP-Antworten: was nicht passt, faellt weg
+        bne *+5
+        jmp @ok
+        cmp #16
+        bcs *+5
+        jmp @ok
+@rm:    ldx NSLOTX
         sep #$20
         lda f:CIO+C_STAT,x
         rep #$20
@@ -499,6 +521,7 @@ cg_poll:
         bne @er
         lda CGBUF
         and #$00FF
+        cmp NSOCK
         bne @f
 @x:     sec
         rts
@@ -506,6 +529,7 @@ cg_poll:
         bne @f
         lda CGBUF
         and #$00FF
+        cmp NSOCK
         beq @x
         cmp #$FF
         beq @x
@@ -518,12 +542,16 @@ cg_poll:
         dec CGLEN
         jsr net_ptr
 @b:     lda CGLEN
-        beq @f
+        bne *+5
+        jmp @f
         jsr cg_get
         bcs @x
         ldx CGWANT
+        cpx NSOCK
         bne @nx
         ldy WPTR
+        cpy NLIM
+        bcs @nx
         sep #$20
         sta [PSRC],y
         rep #$20

@@ -7,11 +7,15 @@ CFG = """MEMORY {
   CMEM: start=$%X, size=$10000, file="%s";
   DMEM: start=$%X, size=$10000, file="%s";
   EMEM: start=$%X, size=$10000, file="%s";
+  GMEM: start=$%X, size=$10000, file="%s";
+  HMEM: start=$%X, size=$10000, file="%s";
   FXAM: start=$0, size=$4000, file="%s";
   FXBM: start=$0, size=$4000, file="%s";
   FXCM: start=$0, size=$4000, file="%s";
   FXDM: start=$0, size=$4000, file="%s";
   FXEM: start=$0, size=$4000, file="%s";
+  FXFM: start=$0, size=$4000, file="%s";
+  FXGM: start=$0, size=$4000, file="%s";
 }
 SEGMENTS {
   CODE: load=RAM, type=ro;
@@ -22,29 +26,35 @@ SEGMENTS {
   XCODE2: load=CMEM, type=ro, optional=yes;
   XCODE3: load=DMEM, type=ro, optional=yes;
   XCODE4: load=EMEM, type=ro, optional=yes;
+  XCODE5: load=GMEM, type=ro, optional=yes;
+  XCODE6: load=HMEM, type=ro, optional=yes;
   FXA: load=FXAM, type=ro, optional=yes;
   FXB: load=FXBM, type=ro, optional=yes;
   FXC: load=FXCM, type=ro, optional=yes;
   FXD: load=FXDM, type=ro, optional=yes;
   FXE: load=FXEM, type=ro, optional=yes;
+  FXF: load=FXFM, type=ro, optional=yes;
+  FXG: load=FXGM, type=ro, optional=yes;
 }
 """
-NSEG = 5      # Code-Segmente: 1 Code, 2 Grafik+XCODE, 3 XCODE2, 4 XCODE3, 5 XCODE4
-def link(b1, b2, b3, b4, b5, tag, extra=()):
+NSEG = 7      # Code-Segmente: 1 Code, 2 Grafik+XCODE, 3 XCODE2, 4 XCODE3, 5 XCODE4, 6 XCODE5, 7 XCODE6
+def link(b1, b2, b3, b4, b5, b6, b7, tag, extra=()):
     open('lk_%s.cfg' % tag, 'w').write(CFG % (b1, b2, 'a2_%s.bin' % tag, b3, 'a3_%s.bin' % tag,
-                                              b4, 'a4_%s.bin' % tag, b5, 'a5_%s.bin' % tag,
+                                              b4, 'a4_%s.bin' % tag, b5, 'a5_%s.bin' % tag, b6, 'a6_%s.bin' % tag,
+                                              b7, 'a7_%s.bin' % tag,
                                               'fxa_%s.bin' % tag, 'fxb_%s.bin' % tag, 'fxc_%s.bin' % tag,
-                                              'fxd_%s.bin' % tag, 'fxe_%s.bin' % tag))
-    for f in ('a3_%s.bin', 'a4_%s.bin', 'a5_%s.bin', 'fxc_%s.bin', 'fxd_%s.bin', 'fxe_%s.bin'):
+                                              'fxd_%s.bin' % tag, 'fxe_%s.bin' % tag, 'fxf_%s.bin' % tag, 'fxg_%s.bin' % tag))
+    for f in ('a3_%s.bin', 'a4_%s.bin', 'a5_%s.bin', 'a6_%s.bin', 'a7_%s.bin', 'fxc_%s.bin', 'fxd_%s.bin', 'fxe_%s.bin', 'fxf_%s.bin', 'fxg_%s.bin'):
         open(f % tag, 'wb').close()
     subprocess.check_call([CC + 'ld65', '-C', 'lk_%s.cfg' % tag, 'app.o', '-o', 'a1_%s.bin' % tag] + list(extra))
-    return [open(f % tag, 'rb').read() for f in ('a1_%s.bin', 'a2_%s.bin', 'a3_%s.bin', 'a4_%s.bin', 'a5_%s.bin')]
+    return [open(f % tag, 'rb').read() for f in ('a1_%s.bin', 'a2_%s.bin', 'a3_%s.bin', 'a4_%s.bin', 'a5_%s.bin', 'a6_%s.bin', 'a7_%s.bin')]
 
 SHIFT = 0x0100   # Verschiebung der Probelinks (klein, damit fast die ganze Bank nutzbar ist)
-BASE = link(0, 0, 0, 0, 0, 'A', ['-Ln', 'app.lbl', '-m', 'app.map'])
-SH = {1: link(SHIFT, 0, 0, 0, 0, 'B'), 2: link(0, SHIFT, 0, 0, 0, 'C'), 3: link(0, 0, SHIFT, 0, 0, 'D'),
-      4: link(0, 0, 0, SHIFT, 0, 'E'), 5: link(0, 0, 0, 0, SHIFT, 'F')}
-A1, A2, A3, A4, A5 = BASE
+BASE = link(0, 0, 0, 0, 0, 0, 0, 'A', ['-Ln', 'app.lbl', '-m', 'app.map'])
+SH = {1: link(SHIFT, 0, 0, 0, 0, 0, 0, 'B'), 2: link(0, SHIFT, 0, 0, 0, 0, 0, 'C'), 3: link(0, 0, SHIFT, 0, 0, 0, 0, 'D'),
+      4: link(0, 0, 0, SHIFT, 0, 0, 0, 'E'), 5: link(0, 0, 0, 0, SHIFT, 0, 0, 'F'), 6: link(0, 0, 0, 0, 0, SHIFT, 0, 'G'),
+      7: link(0, 0, 0, 0, 0, 0, SHIFT, 'H')}
+A1, A2, A3, A4, A5, A6, A7 = BASE
 
 def diffs(x, y):
     out = []
@@ -65,7 +75,7 @@ def fxlist(fn):
     except FileNotFoundError: return set()
     return {struct.unpack_from('<H', d, i)[0] + 1 for i in range(0, len(d), 2)}
 FX = {1: fxlist('fxa_A.bin'), 2: fxlist('fxb_A.bin'), 3: fxlist('fxc_A.bin'), 4: fxlist('fxd_A.bin'),
-      5: fxlist('fxe_A.bin')}
+      5: fxlist('fxe_A.bin'), 6: fxlist('fxf_A.bin'), 7: fxlist('fxg_A.bin')}
 m = open('app.map').read()
 bss = int(re.search(r'^BSS\s+\S+\s+\S+\s+([0-9A-F]+)', m, re.M).group(1), 16)
 
@@ -106,7 +116,7 @@ nrel = {}
 def relocs(s, data=None):
     """Relocations des Segments s (1..4) gegen alle Segmente"""
     out = bytearray(); seen = set(); sup = {}
-    for t in (1, 2, 3, 4, 5):
+    for t in (1, 2, 3, 4, 5, 6, 7):
         for off, val in diffs(BASE[s - 1], SH[t][s - 1]):
             assert off not in seen, 'doppelte Relocation %d:%X' % (s, off)
             seen.add(off)
@@ -129,13 +139,15 @@ def relocs(s, data=None):
             nrel[(s, t)] = nrel.get((s, t), 0) + 1
     for typ in sorted(sup): out += super_rec(typ, sup[typ])
     return out
-A1, A2, A3, A4, A5 = [bytearray(x) for x in (A1, A2, A3, A4, A5)]
-r1 = relocs(1, A1); r2 = relocs(2, A2); r3 = relocs(3, A3) if A3 else b''; r4 = relocs(4, A4) if A4 else b''; r5 = relocs(5, A5) if A5 else b''
+A1, A2, A3, A4, A5, A6, A7 = [bytearray(x) for x in (A1, A2, A3, A4, A5, A6, A7)]
+r1 = relocs(1, A1); r2 = relocs(2, A2); r3 = relocs(3, A3) if A3 else b''; r4 = relocs(4, A4) if A4 else b''; r5 = relocs(5, A5) if A5 else b''; r6 = relocs(6, A6) if A6 else b''; r7 = relocs(7, A7) if A7 else b''
 seg1 = segment(bytes(A1), bss, 0x0000, 1, b'GSOS95', r1)
 seg2 = segment(bytes(A2), 0, 0x0001, 2, b'GFX', r2)
 seg3 = segment(bytes(A3) if A3 else b'\x00', 0, 0x0000, 3, b'CODE2', r3)
 seg3b = segment(bytes(A4) if A4 else b'\x00', 0, 0x0000, 4, b'CODE3', r4)
 seg3c = segment(bytes(A5) if A5 else b'\x00', 0, 0x0000, 5, b'CODE4', r5)
+seg3d = segment(bytes(A6) if A6 else b'\x00', 0, 0x0000, 6, b'CODE5', r6)
+seg3e = segment(bytes(A7) if A7 else b'\x00', 0, 0x0000, 7, b'CODE6', r7)
 # Segment 3: Direct Page / Stack, 16 KB (statt der 4 KB, die GS/OS sonst vergibt)
 STK = 0x4000
 def dpstack(segnum, size):
@@ -149,12 +161,12 @@ def dpstack(segnum, size):
     hdr = struct.pack('<IIIBBBBI', total, 0, size, 0, 0, 4, 2, 0x10000)
     hdr += struct.pack('<HHIIBBHIHH', 0x0012, 0, 0, 0, 0, 0, segnum, 0, dispname, dispdata)
     return hdr + loadname + segname + body
-seg4 = dpstack(6, STK)
-open('GSOS95.S16', 'wb').write(seg1 + seg2 + seg3 + seg3b + seg3c + seg4)
-print('OMF %d Bytes: Code %d (+BSS %d), Grafik %d, Code2 %d, Code3 %d, Code4 %d; Reloc %s, Fern %d/%d/%d/%d/%d' % (
-    len(seg1) + len(seg2) + len(seg3) + len(seg3b) + len(seg3c), len(A1), bss, len(A2), len(A3), len(A4), len(A5),
-    ' '.join('%d>%d:%d' % (s, t, n) for (s, t), n in sorted(nrel.items())), len(FX[1]), len(FX[2]), len(FX[3]), len(FX[4]), len(FX[5])))
+seg4 = dpstack(8, STK)
+open('GSOS95.S16', 'wb').write(seg1 + seg2 + seg3 + seg3b + seg3c + seg3d + seg3e + seg4)
+print('OMF %d Bytes: Code %d (+BSS %d), Grafik %d, Code2 %d, Code3 %d, Code4 %d, Code5 %d, Code6 %d; Reloc %s, Fern %d/%d/%d/%d/%d/%d/%d' % (
+    len(seg1) + len(seg2) + len(seg3) + len(seg3b) + len(seg3c) + len(seg3d) + len(seg3e), len(A1), bss, len(A2), len(A3), len(A4), len(A5), len(A6), len(A7),
+    ' '.join('%d>%d:%d' % (s, t, n) for (s, t), n in sorted(nrel.items())), len(FX[1]), len(FX[2]), len(FX[3]), len(FX[4]), len(FX[5]), len(FX[6]), len(FX[7])))
 if len(A1) + bss > 0x10000 - 0x400:
     raise SystemExit('FEHLER: Hauptbank voll (Code+BSS %d > %d)' % (len(A1) + bss, 0x10000 - 0x400))
-if max(len(A2), len(A3), len(A4), len(A5)) > 0x10000:
+if max(len(A2), len(A3), len(A4), len(A5), len(A6), len(A7)) > 0x10000:
     raise SystemExit('FEHLER: Grafikbank voll')

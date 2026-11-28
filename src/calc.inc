@@ -718,7 +718,11 @@ cl_doop:
         bne @3
         jsr n_mul
         bra @e
-@3:     jsr n_div
+@3:     cmp #'y'
+        bne @4
+        jsr n_pow
+        bra @e
+@4:     jsr n_div
 @e:     jsr n_chk
         ldx #CLR
         ldy #CLX
@@ -778,6 +782,8 @@ cl_key: sta CLKY
         cmp #'*'
         beq @op
         cmp #'/'
+        beq @op
+        cmp #'y'                ; x hoch y
         bne @n4
 @op:    jsr cl_take
         lda CLOP
@@ -890,7 +896,7 @@ cl_key: sta CLKY
         ldy #CLB
         jsr n_cp
         jsr n_mul
-@pe:    bra cl_res
+@pe:    brl cl_res
 @n11:   pha                     ; einstellige Rechenarten auf CLX
         jsr cl_take
         ldx #CLX
@@ -903,23 +909,50 @@ cl_key: sta CLKY
         cmp #'w'
         bne @u1
         jsr n_sqrt
-        bra cl_res
+        brl cl_res
 @u1:    cmp #'q'
         bne @u2
         jsr n_mul
-        bra cl_res
+        brl cl_res
 @u2:    cmp #'r'
         bne @u3
         ldx #cl_one
         ldy #CLA
         jsr n_cp
         jsr n_div
-        bra cl_res
+        brl cl_res
 @u3:    cmp #'!'
         bne @u4
         jsr n_fact
-        bra cl_res
-@u4:    rts
+        brl cl_res
+@u4:    sta CSQ                 ; wissenschaftlich
+        ldx #0
+@ul:    lda cs_ftab,x
+        and #$00FF
+        cmp CSQ
+        beq @uf
+        inx
+        inx
+        inx
+        cpx #cs_ftabe-cs_ftab
+        bcc @ul
+        rts
+@uf:    jsr (cs_ftab+1,x)
+        jmp cl_res
+cs_ftab: .byte 's'
+        .addr n_sin
+        .byte 'o'
+        .addr n_cos
+        .byte 't'
+        .addr n_tan
+        .byte 'l'
+        .addr n_ln
+        .byte 'g'
+        .addr n_log
+        .byte 'x'
+        .addr n_exp
+cs_ftabe:
+        .include "calcsci.inc"
 cl_res: jsr n_chk
         lda CLERR
         bne @r
@@ -1245,6 +1278,7 @@ cs_err_en: .byte 5,"Error"
 CAW:    .res 2
 CAW2:   .res 2
 CAW3:   .res 2
+CASCI:  .res 2                  ; 1 = obere Reihe wissenschaftlich
         .popseg
 
 ca_find:
@@ -1314,6 +1348,15 @@ ca_col: .byte C_RED,C_RED,C_RED,NAVY,NAVY,NAVY
         .byte C_RED,C_BLUE,C_BLUE,C_BLUE,C_RED,NAVY
         .byte C_RED,C_BLUE,C_BLUE,C_BLUE,C_RED,NAVY
         .byte C_RED,C_BLUE,C_BLUE,C_BLUE,C_RED,C_RED
+ca_slab: .addr cb_sin, cb_cos, cb_tan, cb_ln, cb_log, cb_pow
+ca_scmd: .byte 's','o','t','l','g','y'
+cb_sin: .byte 3,"sin"
+cb_cos: .byte 3,"cos"
+cb_tan: .byte 3,"tan"
+cb_ln:  .byte 2,"ln"
+cb_log: .byte 3,"log"
+cb_pow: .byte 3,"x^y"
+cb_deg: .byte 3,"Grd"
 cb_bs:  .byte 2,"<-"
 cb_ce:  .byte 2,"CE"
 cb_c:   .byte 1,"C"
@@ -1408,7 +1451,15 @@ ca_draw:
         sta SY
         lda #cb_m
         jsr cd_str
-@nm:    stz CAW
+@nm:    lda CASCI               ; wissenschaftlich: "Grd"
+        beq @nd
+        lda #CA_DX+14
+        sta SX
+        lda #CA_DY+7
+        sta SY
+        lda #cb_deg
+        jsr cd_str
+@nd:    stz CAW
 @k:     lda CAW
         jsr ca_brect
         lda #0
@@ -1429,7 +1480,22 @@ ca_draw:
         plb
         lda a:0,x
         plb
-        cmp #cb_cm              ; Dezimaltrenner nach Sprache
+        ldx CASCI               ; wissenschaftlich: obere Reihe
+        beq @ns
+        ldx CAW
+        cpx #6
+        bcs @ns
+        pha
+        txa
+        asl
+        tax
+        phb
+        phk
+        plb
+        lda ca_slab,x
+        plb
+        plx
+@ns:    cmp #cb_cm              ; Dezimaltrenner nach Sprache
         bne @l
         ldx LANG
         beq @l
@@ -1455,7 +1521,8 @@ ca_draw:
         inc CAW
         lda CAW
         cmp #30
-        bcc @k
+        bcs *+5
+        jmp @k
         ; Wurzelzeichen (Taste 11) und hochgestellte 2 (Taste 17)
         lda #NAVY
         CALL setcolor
@@ -1526,7 +1593,17 @@ ca_click:
         adc #ca_cmd
         tax
         jsr ca_tb
-        jmp ca_do
+        ldx CASCI
+        beq @d
+        ldx CAW
+        cpx #6
+        bcs @d
+        txa
+        clc
+        adc #ca_scmd
+        tax
+        jsr ca_tb
+@d:     jmp ca_do
 
 ; Taste der Tastatur
 ca_key: lda KEYC
@@ -1539,11 +1616,11 @@ ca_key: lda KEYC
         CALL close_win
         rts
 @c:     lda #'c'
-        bra ca_do
+        brl ca_do
 @k1:    cmp #$0D
         bne @k2
         lda #'='
-        bra ca_do
+        brl ca_do
 @k2:    cmp #$7F                ; Delete: Zurueck
         beq @bs
         cmp #$08
@@ -1562,7 +1639,17 @@ ca_key: lda KEYC
         bcc @s
         cmp #'9'+1
         bcc ca_do
-@s:     sta CAW2
+@s:     ora #$20                ; F: obere Reihe umschalten
+        cmp #'f'
+        bne @s0
+        lda CASCI
+        eor #1
+        sta CASCI
+        CALL redraw_win
+        rts
+@s0:    lda KEYC
+        and #$00FF
+        sta CAW2
         ldx #0
 @sl:    lda ca_kc,x
         and #$00FF
@@ -1590,7 +1677,7 @@ ca_key: lda KEYC
         .segment "RODATA"
 ca_kc:  .byte "+-*/=%!,"
 ca_kce:
-ca_kl:  .byte "wqrpnc"
+ca_kl:  .byte "wqrpncsotlgxy"
 ca_kle:
         .popseg
 

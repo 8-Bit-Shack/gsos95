@@ -152,6 +152,7 @@ img_one:
 @j:     jsr url_join
         bcc *+3
         rts
+        JSLF xf_img_px          ; JPEG/PNG: ueber wsrv.nl als GIF
         jsr url_parse
         bcc *+3
         rts

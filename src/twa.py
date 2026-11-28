@@ -106,6 +106,7 @@ check(any(n.upper() == 'ULTIMA.IV.Q.ZIP' and t == 0xE0 for n, t in ty), 'Typ $E0
 # grosse Liste
 typ('mirrors.apple2.org.za/ftp.apple.asimov.net/unsorted/'); key(0x0D)
 lk = links(); print(len(lk), lk[:3], lk[-2:])
+if lk and lk[-1][0] == 'about:zweiter': lk = lk[:-1]       # 2.1.53: Link "Weiterlesen" am Ende
 check(len(lk) > 500 and lk[1][0] == 'file0000.shk' and all(lk[i][0] == 'file%04d.shk' % (i - 1) for i in range(1, len(lk))), 'grosse Liste stueckweise, lueckenlos (%d)' % len(lk))
 check(len(lk) == BIGN + 1 or any('gek' in l for l in lines()[-4:]), 'vollstaendig oder "gekuerzt" am Ende')
 # andere Seiten bleiben unveraendert
