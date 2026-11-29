@@ -46,6 +46,10 @@ pb_title:
 pb_new: lda #1
         STAL PBON
         lda #0
+        STAL PBDT
+        STAL PBDTC
+        STAL PBDTN
+        STAL PBXB
         STAL PBSC
         STAL PBSC+2
         STAL PBLIT
@@ -65,6 +69,7 @@ pb_ball:                        ; neue Kugel auf den Abzug
         STAL PBPOW
         STAL PBLF
         STAL PBRF
+        STAL PBXB
         lda #2
         STAL PBSD
         rts
@@ -238,7 +243,16 @@ pb_pix: LDAL PBX
         rts
 
 ; Wandstueck X pruefen
-pb_seg: LDALX pb_segs+8
+pb_seg: LDALX pb_segs+22        ; gefallenes Ziel: nicht da
+        cmp #3
+        bne @w
+        phx
+        jsr pb_dti
+        plx
+        ANDL PBDT
+        beq @w
+        rts
+@w:     LDALX pb_segs+8
         STAL PBT
         LDAL PBX
         sec
@@ -263,12 +277,24 @@ pb_seg: LDALX pb_segs+8
         LDALX pb_segs+22
         STAL PBKD
         lda #0
+        STAL PBDK
+        LDAL PBKD
+        cmp #3
+        bne @k
+        lda #1                  ; Fallziel prallt wie eine Wand
+        STAL PBDK
+        lda #0
+        STAL PBKD
+@k:     lda #0
         STAL PBFRC
         jsr pb_coll
         bcc @r
         LDAL PBHIT
         beq @r
-        LDAL PBKD
+        LDAL PBDK
+        beq @nd
+        jmp pb_drop
+@nd:    LDAL PBKD
         cmp #1
         bne @b
         lda #10                 ; Schleuder
@@ -291,6 +317,75 @@ pb_seg: LDALX pb_segs+8
         lda #100
         jmp pb_add
 @r:     rts
+
+; Fallziel X -> A = Bit (1, 2, 4)
+pb_dti: LDALX pb_segs+30
+        xba
+        lsr
+        lsr
+        lsr
+        lsr
+        and #$0003
+        tax
+        lda #1
+@s:     cpx #0
+        beq @r
+        asl
+        dex
+        bra @s
+@r:     rts
+; Fallziel getroffen: faellt, 750 Punkte; alle drei: 5000, wieder aufstellen,
+; jedes zweite Mal eine Extrakugel
+pb_drop:
+        LDAL PBSEG
+        tax
+        jsr pb_dti
+        ORAL PBDT
+        STAL PBDT
+        lda #1
+        STAL PBDTN
+        lda #750
+        jsr pb_add
+        LDAL PBDT
+        cmp #7
+        bne @r
+        lda #0
+        STAL PBDT
+        lda #5000
+        jsr pb_add
+        INCL PBDTC
+        and #1
+        bne @r
+        INCL PBBALL
+        lda #1
+        STAL PBXB
+        lda #2
+        STAL PBSD
+@r:     rts
+; Fallziele zeichnen (stehende orange, gefallene in Tischfarbe)
+pb_dtdraw:
+        lda #0
+        STAL PBI
+@l:     LDAL PBI
+        tax
+        LDALX pb_segs+22
+        cmp #3
+        bne @n
+        jsr pb_dti
+        ANDL PBDT
+        beq @up
+        lda #PB_BG
+        bra @c
+@up:    lda #6
+@c:     CALL setcolor
+        jsr pb_slin2
+@n:     LDAL PBI
+        clc
+        adc #PB_SEGSZ
+        STAL PBI
+        cmp #PB_NSEG*PB_SEGSZ
+        bcc @l
+        rts
 
 ; Zusammenstoss mit Strecke (PBDX/PBDY relativ zum Anfang, PBUX.. PBL PBKD)
 ; C=1 beruehrt; PBHIT=1 wenn die Kugel abprallte; PBTT = Abstand vom Anfang
@@ -726,7 +821,12 @@ pb_play:
 @st:    STAL PBNS
         INCL PBFRM
         jsr pb_input
-        LDAL PBKE
+        jsr pb_mouse            ; Klick: Pause, der Klick geht an die Fenster
+        bcc @nm
+        lda #2
+        STAL PBST
+        brl @end
+@nm:    LDAL PBKE
         beq @nk
         lda #2                  ; Pause
         STAL PBST
@@ -800,6 +900,84 @@ pb_play:
         CALL clip_full
         CALL redraw_win
         rts
+; Maus waehrend des Spiels: Zeiger ausserhalb des Fensters sichtbar und
+; beweglich, ueber dem Tisch versteckt. C=1: Mausklick wartet (nicht abgeholt)
+pb_mouse:
+        LDAL PBTIN
+        bpl @hw
+        clc
+        rts
+@hw:    pha                     ; EventAvail(Maustaste, EVREC)
+        pea $0002
+        pea $0000
+        lda EVPTR
+        pha
+        TOOL $0B06
+        pla
+        beq @mv
+        sec
+        rts
+@mv:    lda EVREC+12
+        cmp #320
+        bcc @h
+        lda #319
+@h:     sta TMP
+        lda EVREC+10
+        cmp #200
+        bcc @v
+        lda #199
+@v:     sta TMP2
+        lda TMP                 ; ueber dem Fenster (mit Zeigergroesse)?
+        clc
+        adc #12
+        cmp KL
+        bcc @out
+        lda TMP
+        cmp KR
+        bcs @out
+        lda TMP2
+        clc
+        adc #16
+        cmp KT
+        bcc @out
+        lda TMP2
+        cmp KB
+        bcs @out
+        lda CURVIS
+        beq @r
+        CALL cur_hide
+@r:     clc
+        rts
+@out:   lda CURVIS
+        beq @go
+        lda TMP2
+        cmp MY
+        bne @go
+        lda TMP
+        cmp MX
+        beq @r
+@go:    lda KL                  ; Zeiger nicht am Tisch abschneiden
+        pha
+        lda KR
+        pha
+        lda KT
+        pha
+        lda KB
+        pha
+        CALL clip_full
+        lda TMP2
+        CALL move_to
+        pla
+        sta KB
+        pla
+        sta KT
+        pla
+        sta KR
+        pla
+        sta KL
+        clc
+        rts
+
 ; Ausschnitt = Tisch und Anzeige des Fensters, auf dem Schirm, ueber der Taskleiste
 pb_clip:
         lda #PB_TX
@@ -879,6 +1057,8 @@ pb_frame:
         jsr pb_pix
         lda #0
         STAL PBNEED
+        LDAL PBDTN              ; Fallziele geaendert
+        bne @nd
         LDAL PBPX
         CMPL PBBX
         bne @nd
@@ -914,6 +1094,11 @@ pb_frame:
         lda #1
         STAL PBFI
         jsr pb_fupd
+        LDAL PBDTN
+        beq @tick
+        lda #0
+        STAL PBDTN
+        jsr pb_dtdraw
 @tick:  ldx #0                  ; Bumper aufleuchten lassen
 @b:     LDALX PBFL
         beq @bn
@@ -1245,6 +1430,7 @@ pb_sline:
         xba
         and #$000F
         CALL setcolor
+pb_slin2:
         LDAL PBI
         tax
         LDALX pb_segs+24
@@ -1256,7 +1442,25 @@ pb_sline:
         LDALX pb_segs+30
         and #$00FF
         STAL PLY1
+        jsr pb_line
+        LDAL PBI                ; Fallziel: zwei Punkte breit
+        tax
+        LDALX pb_segs+22
+        cmp #3
+        bne @r
+        LDALX pb_segs+24
+        inc a
+        STAL PLX0
+        LDALX pb_segs+26
+        STAL PLY0
+        LDALX pb_segs+28
+        inc a
+        STAL PLX1
+        LDALX pb_segs+30
+        and #$00FF
+        STAL PLY1
         jmp pb_line
+@r:     rts
 
 ; Linie PLX0/PLY0 - PLX1/PLY1 (Tischpunkte) in der aktuellen Farbe
 pb_line:
@@ -1529,7 +1733,12 @@ pb_draw:
         LDALX pb_segs+22
         cmp #2
         beq @n
-        jsr pb_sline
+        cmp #3
+        bne @dw
+        jsr pb_dti
+        ANDL PBDT
+        bne @n
+@dw:    jsr pb_sline
 @n:     LDAL PBI
         clc
         adc #PB_SEGSZ
@@ -1629,17 +1838,24 @@ pb_st2: lda #PB_PX+4            ; Kugel n
         lda #pb_tball
         ldx #pb_tball_en
         jsr t5_sl
-        lda #PB_BALLS+1
+        LDAL PBDTC              ; Kugeln insgesamt: 3 + Extrakugeln
+        lsr
+        clc
+        adc #PB_BALLS
+        STAL PBT3
+        inc a
         sec
         SBCL PBBALL
-        cmp #PB_BALLS+1
+        beq @b0
+        CMPL PBT3
         bcc @b
-        lda #PB_BALLS
+        beq @b
+@b0:    LDAL PBT3
 @b:     ldx #1
         jsr t5_num
         lda #'/'
         jsr t5_ch
-        lda #PB_BALLS
+        LDAL PBT3
         ldx #1
         jsr t5_num
         lda #BLACK
@@ -1676,7 +1892,10 @@ pb_st2: lda #PB_PX+4            ; Kugel n
         LDAL PBST
         asl
         tax
-        lda LANG
+        LDAL PBXB               ; gerade eine Extrakugel gewonnen
+        beq @x
+        ldx #8
+@x:     lda LANG
         beq @d
         LDALX pb_tste
         bra @e
@@ -1723,7 +1942,7 @@ pb_st2: lda #PB_PX+4            ; Kugel n
         plx
         inx
         inx
-        cpx #10
+        cpx #12
         bcc @h
         rts
 ; Text zeichnen, SX bleibt stehen
@@ -1733,10 +1952,10 @@ pb_td:  lda SX
         pla
         sta SX
         rts
-pb_tst:  .addr pb_ts0, pb_ts1, pb_ts2, pb_ts3
-pb_tste: .addr pb_ts0_en, pb_ts1_en, pb_ts2_en, pb_ts3_en
-pb_thl:  .addr pb_th0, pb_th1, pb_th2, pb_th3, pb_th4
-pb_thle: .addr pb_th0_en, pb_th1_en, pb_th2_en, pb_th3_en, pb_th4_en
+pb_tst:  .addr pb_ts0, pb_ts1, pb_ts2, pb_ts3, pb_ts4
+pb_tste: .addr pb_ts0_en, pb_ts1_en, pb_ts2_en, pb_ts3_en, pb_ts4_en
+pb_thl:  .addr pb_th0, pb_th1, pb_th2, pb_th3, pb_th4, pb_th5
+pb_thle: .addr pb_th0_en, pb_th1_en, pb_th2_en, pb_th3_en, pb_th4_en, pb_th5_en
 
 ; 32-Bit-Zahl PBN als Text in T5 (mit Tausenderpunkten)
 pb_n32: jsr t5_clr
@@ -1904,3 +2123,8 @@ PBNS:   .res 2
 PBFRC:  .res 2
 PBND:   .res 2
 PBNZ:   .res 2
+PBDT:   .res 2                  ; gefallene Ziele (Bits)
+PBDTN:  .res 2                  ; neu zeichnen
+PBDTC:  .res 2                  ; alle drei so oft
+PBDK:   .res 2
+PBXB:   .res 2                  ; Extrakugel gewonnen (Anzeige)

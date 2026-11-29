@@ -79,7 +79,7 @@ class AppCPU(CPU):
             s.dio = getattr(s, 'dio', 0) + 1
             return 0
         if num == 0x2016:
-            s.opened[s.rd16(pb + 2)][1] = s.rd16(pb + 6); return 0
+            s.opened[s.rd16(pb + 2)][1] = s.rd16(pb + 6) | s.rd16(pb + 8) << 16; return 0
         if num == 0x2020:                                     # GetDevNumber
             nm = s.rdstr(s.ptr(pb + 2)).upper().rstrip(':')
             for d, (n, v) in DEVS.items():
@@ -346,6 +346,15 @@ class AppCPU(CPU):
             s.timeset = (s.rd16(sp + 4), s.rd16(sp + 2), s.rd16(sp)); n = 6
         elif x == 0x1B02: n = res(0, list(struct.pack('<I', 1234567)))
         elif x == 0x2C03: s.beeps = getattr(s, 'beeps', 0) + 1; n = 0
+        elif x == 0x0B06:                    # EventAvail: wie GetNextEvent, ohne abzuholen
+            evp = s.rd16(sp) | (s.mem[sp + 2] << 16)
+            mask = s.rd16(sp + 4)
+            if s.events and (mask >> s.events[0][0]) & 1:
+                what, h, v, msg = s.events[0][:4]
+            else:
+                what, (h, v), msg = 0, s.mouse, 0
+            s.mem[evp:evp + 16] = struct.pack('<HIIhhH', what, msg, s.icount // 40000, v, h, 0)
+            n = res(6, [1 if what else 0, 0])
         elif x == 0x0A06:
             evp = s.rd16(sp) | (s.mem[sp + 2] << 16)
             mask = s.rd16(sp + 4)

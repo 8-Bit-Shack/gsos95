@@ -831,6 +831,13 @@ v2.18.0 - Software-Archiv, Dateiuebertragung, Nachrichten
   Programmdatei SYSTEM:GSOS95 ist von 428 KB auf 278 KB geschrumpft: die
   rund 23.000 Verschiebe-Eintraege stehen jetzt gepackt (SUPER-Datensaetze,
   gut 1 Byte statt 7-8 Bytes je Eintrag). Am Programm aendert sich nichts.
+- Build v2.1.60, GSOS95_v2160_System.hdv:
+  * Explorer: Doppelklick auf ein ShrinkIt-Archiv (.shk, .sdk, .bxy) entpackt
+    es in einen Ordner daneben (LZW/1, LZW/2, Ressourcenzweige, Unterordner,
+    Diskimages als NAME.PO).
+  * Flipper: drei Fallziele mit Bonus und Extrakugel, Auslaeufe neben den
+    Rueckleitungen (schwerer), Mauszeiger bleibt sichtbar, Klick aufs X
+    schliesst den Flipper auch waehrend des Spiels.
 - Build v2.1.59, GSOS95_v2159_System.hdv:
   * Browser: Textfarben aus HTML/CSS (font color, color=, style="color:"),
     Reiter (Strg-T neu, Strg-N weiter, Strg-W zu, bis zu drei), Dateien in

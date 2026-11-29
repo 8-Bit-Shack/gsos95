@@ -62,7 +62,16 @@ open_doc:
         JSLF xf_snd_file
         sec
         rts
-@nsd:   clc
+@nsd:   cmp #$00E0              ; Archiv? (ShrinkIt erkennt X6 am Inhalt)
+        beq @sx
+        cmp #$0006
+        beq @sx
+        cmp #$0000
+        bne @nsx
+@sx:    JSLF xf_sx_try
+        bcc @nsx
+        rts
+@nsx:   clc
         rts
 @txt:   CALL entry_path         ; Text: im Editor oeffnen
         JSLF xf_ed_file

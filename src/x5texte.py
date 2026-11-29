@@ -88,6 +88,7 @@ T = [
  ('pb_thi', 'Rekord', 'High score'),
  ('pb_ts0', 'Leertaste!', 'Press Space!'), ('pb_ts1', 'Viel Glück!', 'Good luck!'),
  ('pb_ts2', 'Pause', 'Paused'), ('pb_ts3', 'Spiel vorbei', 'Game over'),
+ ('pb_ts4', 'Extrakugel!', 'Extra ball!'), ('pb_th5', 'Ziele links: Bonus', 'Left targets: bonus'),
  ('pb_th0', 'Leertaste: Abzug', 'Space: plunger'), ('pb_th1', 'Y, Wahl: links', 'Z, Option: left'),
  ('pb_th2', '-, Apfel: rechts', '/, Apple: right'), ('pb_th3', 'Esc: Pause', 'Esc: pause'),
  ('pb_th4', 'N: neues Spiel', 'N: new game'),

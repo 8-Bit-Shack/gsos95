@@ -315,6 +315,10 @@ FEATURES
     Build 2.1.46: fix. With 2.1.45 GS/OS95 no longer found the network card
     under real GS/OS (GSSquared showed 0.0.0.0 everywhere). The cause is the
     compact relocation format; the load file is back to the classic form.
+    Build 2.1.60: double-click a ShrinkIt archive (.shk, .sdk, .bxy) in
+    Explorer to extract it (LZW/1, LZW/2, resource forks, disk images as
+    NAME.PO). Pinball: drop targets with bonus and extra ball, outlanes,
+    mouse pointer stays visible, the X closes it during play.
     Build 2.1.59: browser text colours (font color, color=, style color),
     tabs (Ctrl-T new, Ctrl-N next, Ctrl-W close, up to three), file upload
     in forms (input type=file). IRC: /nicks shows the people in the channel

@@ -135,6 +135,13 @@ six Explorer windows can be open at once.
 
 GS/OS95 remembers the view and sort order.
 
+**Extracting ShrinkIt archives:** double-click an archive (`.shk`, `.sdk`, `.bxy`, even without the matching
+file type; GS/OS95 recognises it by its content). A folder with the archive's name appears next to it,
+holding the files with subfolders, file type and aux type, including resource forks. Disk images become
+a file `NAME.PO`. A window shows the progress; afterwards a key or click opens the new folder. Esc
+cancels. Names are made ProDOS-safe (15 characters, starting with a letter). Supported: uncompressed,
+LZW/1 and LZW/2 (ShrinkIt, GS/ShrinkIt); old Squeeze archives are skipped.
+
 **Selecting:** click to select. Shift-click or Apple-click adds items. Ctrl-A selects everything.
 
 **Editing**
@@ -501,7 +508,7 @@ To open a picture, press B in the picture viewer. In the browser, Ctrl-P opens a
 | **Picture viewer** | Double-click a picture ($C0/$C1) in Explorer. Right/down arrow or Space: next picture in the folder, left/up: previous, D: slide show (every 5 seconds), B: edit in Paint, Esc or click: back |
 | **FreeCell** | Start > Programs > Games > FreeCell. Game numbers 1–32000 deal exactly as in Windows. Click a card, then its destination; a double-click puts it in a free cell. Several cards move at once as far as free cells and empty columns allow; safe cards go to the foundations by themselves. N new game, R restart, U undo |
 | **Hearts** | Start > Programs > Games > Hearts. You against West, North and East with the Windows rules: pass three cards (left, right, across, none), the 2 of clubs leads, follow suit, no hearts led until hearts are broken, no points in the first trick. Hearts 1 point, queen of spades 13; taking all 26 shoots the moon and everybody else gets 26. The game ends at 100 points, lowest score wins. N new game |
-| **Pinball** | Start > Programs > Games > Pinball. One table with a dome, launch lane, three bumpers (100 points), two slingshots and three rollover lanes at the top (500 points each; all three: 2000 bonus and a higher multiplier up to x5). Hold and release Space = plunger (longer is stronger), Z or Option = left flipper, / or Apple = right flipper, Esc = pause, N = new game. Three balls; the high score stays until you switch off. |
+| **Pinball** | Start > Programs > Games > Pinball. One table with a dome, launch lane, three bumpers (100 points), two slingshots and three rollover lanes at the top (500 points each; all three: 2000 bonus and a higher multiplier up to x5). Three drop targets on the left (750 each; all three: 5000 points and they pop up again; every second time an extra ball). An outlane beside each return lane drains the ball. During play the mouse pointer stays visible outside the table; a click pauses the game and goes to the window you clicked (the X closes Pinball). Hold and release Space = plunger (longer is stronger), Z or Option = left flipper, / or Apple = right flipper, Esc = pause, N = new game. Three balls; the high score stays until you switch off. |
 | **Spider Solitaire** | Start > Programs > Games > Spider Solitaire. 104 cards in ten columns; same-suit descending runs move as a whole, any card goes on one rank higher. A complete king-to-ace run leaves by itself; eight of them win. Click a card (the run from there), then the target column. *Deal* (bottom right) or Space puts one card on every column (none may be empty). 1, 2 or 4 picks the number of suits, U undoes, N starts over. |
 | **Ski Run** | Start > Programs > Games > Ski Run. A SkiFree-style game: left/right arrows steer in five steps, down arrow goes straight (fastest). Avoid trees and rocks; falls cost time. After 2000 m the yeti comes – go straight to escape. Space or click starts, Esc pauses, N new game. |
 | **Solitaire** | Klondike as in Windows. Drag cards, double-click sends a card to a foundation, click the stock to draw. N new game, U undo, D draw one/three, A move everything possible |

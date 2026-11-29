@@ -134,6 +134,13 @@ Doppelklick auf **Arbeitsplatz** zeigt die Laufwerke, Doppelklick auf ein Laufwe
 
 Ansicht und Sortierung werden gemerkt.
 
+**ShrinkIt-Archive entpacken:** Doppelklick auf ein Archiv (`.shk`, `.sdk`, `.bxy`, auch ohne passenden
+Dateityp, GS/OS95 erkennt es am Inhalt). Neben dem Archiv entsteht ein Ordner mit seinem Namen, darin
+die Dateien mit Unterordnern, Dateityp und Hilfstyp, auch mit Ressourcenzweig. Diskimages werden zu einer
+Datei `NAME.PO`. Ein Fenster zeigt den Fortschritt; danach öffnet eine Taste oder ein Klick den neuen
+Ordner. Esc bricht ab. Namen werden ProDOS-tauglich gemacht (15 Zeichen, Buchstabe vorn).
+Unterstützt: unkomprimiert, LZW/1 und LZW/2 (ShrinkIt, GS/ShrinkIt); alte Squeeze-Archive werden übersprungen.
+
 **Markieren:** Klick, Shift- oder Apfel-Klick für mehrere Objekte, Strg-A für alles.
 
 **Bearbeiten**
@@ -506,7 +513,7 @@ Bilder öffnen: im Bildbetrachter die Taste B drücken, oder im Browser Strg-P f
 | **Bildbetrachter** | Doppelklick auf ein Bild ($C0/$C1) im Explorer. Pfeil rechts/runter oder Leertaste: nächstes Bild im Ordner, Pfeil links/hoch: voriges, D: Diashow (alle 5 Sekunden), B: in Paint bearbeiten, Esc oder Klick: zurück |
 | **FreeCell** | Start > Programme > Spiele > FreeCell. Die Spielnummern 1–32000 verteilen genau wie unter Windows. Karte anklicken, dann das Ziel; Doppelklick legt in eine freie Zelle. Mehrere Karten wandern auf einmal, soweit Zellen und leere Spalten reichen; sichere Karten gehen von selbst auf die Ablagen. N neues Spiel, R von vorn, U rückgängig |
 | **Hearts** | Start > Programme > Spiele > Hearts. Du gegen Westen, Norden und Osten, Regeln wie unter Windows: drei Karten weitergeben (links, rechts, gegenüber, keine), Kreuz 2 spielt aus, Farbe bedienen, Herz erst ausspielen, wenn Herz gefallen ist, im ersten Stich keine Punkte. Herz 1 Punkt, Pik-Dame 13; wer alle 26 holt, „schießt den Mond“ und die anderen bekommen 26. Bei 100 Punkten ist Schluss, Sieger hat die wenigsten. N neues Spiel |
-| **Flipper** | Start > Programme > Spiele > Flipper. Ein Tisch mit Kuppel, Abschussrinne, drei Bumpern (100 Punkte), zwei Schleudern und drei Rollbahnen oben (je 500 Punkte; alle drei: 2000 Punkte Bonus und höherer Multiplikator bis x5). Leertaste halten und loslassen = Abzug (je länger, desto kräftiger), Y oder Wahltaste = linker Flipper, - oder Apfeltaste = rechter Flipper, Esc = Pause, N = neues Spiel. Drei Kugeln, der Rekord bleibt bis zum Ausschalten. |
+| **Flipper** | Start > Programme > Spiele > Flipper. Ein Tisch mit Kuppel, Abschussrinne, drei Bumpern (100 Punkte), zwei Schleudern und drei Rollbahnen oben (je 500 Punkte; alle drei: 2000 Punkte Bonus und höherer Multiplikator bis x5). Links drei Fallziele (je 750 Punkte; alle drei: 5000 Punkte, sie stehen wieder auf; jedes zweite Mal eine Extrakugel). Außen neben den Rückleitungen liegt je ein Auslauf: Dort geht die Kugel verloren. Während des Spiels bleibt der Mauszeiger außerhalb des Tisches sichtbar; ein Klick hält das Spiel an und geht an das angeklickte Fenster (das X schließt den Flipper). Leertaste halten und loslassen = Abzug (je länger, desto kräftiger), Y oder Wahltaste = linker Flipper, - oder Apfeltaste = rechter Flipper, Esc = Pause, N = neues Spiel. Drei Kugeln, der Rekord bleibt bis zum Ausschalten. |
 | **Spider-Solitär** | Start > Programme > Spiele > Spider-Solitär. 104 Karten in zehn Spalten; absteigende Folgen einer Farbe ziehen als Ganzes, jede Karte darf auf eine um eins höhere. Eine fertige Folge König bis As geht von selbst weg, nach acht ist das Spiel gewonnen. Karte anklicken (die Folge ab dort), dann die Zielspalte. „Austeilen“ unten rechts oder Leertaste legt auf jede Spalte eine Karte (keine Spalte darf leer sein). 1, 2 oder 4 wählt die Zahl der Farben, U nimmt den letzten Zug zurück, N startet neu. |
 | **Abfahrt** | Start > Programme > Spiele > Abfahrt. Ein Skispiel: Pfeil links/rechts lenkt in fünf Stufen, Pfeil runter fährt gerade (am schnellsten). Bäumen und Steinen ausweichen, Stürze kosten Zeit. Ab 2000 m kommt der Yeti – wer gerade fährt, entkommt ihm. Leertaste oder Klick startet, Esc hält an, N neues Spiel. |
 | **Solitär** | Klondike wie unter Windows. Karten ziehen, Doppelklick legt ab, Klick auf den Talon zieht. N neues Spiel, U rückgängig, D eine/drei Karten, A alles ablegen |

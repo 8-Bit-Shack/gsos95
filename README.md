@@ -9,7 +9,7 @@
 ![Platform](https://img.shields.io/badge/platform-Apple%20IIgs-6e5494)
 ![CPU](https://img.shields.io/badge/CPU-WDC%2065C816-blue)
 ![OS](https://img.shields.io/badge/runs%20on-GS%2FOS-informational)
-![Build](https://img.shields.io/badge/build-2.1.59-brightgreen)
+![Build](https://img.shields.io/badge/build-2.1.60-brightgreen)
 ![Assembler](https://img.shields.io/badge/assembler-ca65-orange)
 ![UI](https://img.shields.io/badge/UI-English%20%7C%20Deutsch-lightgrey)
 ![Network](https://img.shields.io/badge/network-Uthernet%20II%20%7C%20CoGS%20%7C%20FujiNet%20%7C%20Marinetti%20%7C%20Wi--Fi%20modem-9cf)
@@ -864,6 +864,7 @@ Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all O
 | **2.14** | Text cursor editing, sound playback, help page, update check, new boot screen by Daniel |
 | **2.15–2.16** | CD Player with CDDB track names |
 | **2.17** | System 6.1 bug fixes integrated, instant boot picture |
+| **2.1.60** | Extract ShrinkIt archives (.shk/.sdk/.bxy) by double-click; Pinball with drop targets, extra ball and outlanes, pointer and close box work during play |
 | **2.1.59** | Browser text colours, tabs (Ctrl-T/N/W) and file upload in forms; IRC nick list window (`/nicks`); FTP over CoGS and Marinetti |
 | **2.1.58** | Sticky Note, Appointments & Alarm with reminders, scientific calculator (sin, cos, tan, ln, log, e^x, x^y), picture viewer with slide show; seventh code bank (XCODE6) |
 | **2.1.57** | Spider Solitaire, Ski Run, 3D maze screen saver; MS-DOS `WIKI`, `NEWS`, `TELNET`, `FTP`, `TIME /SYNC`; `CURL https://` with a TLS card |

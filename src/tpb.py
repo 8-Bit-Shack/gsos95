@@ -109,6 +109,55 @@ check(hi == score() and hi > 0, 'Rekord gemerkt (%d)' % hi)
 render(cpu, 'tpb_6.png', 3)
 key(ord('n'))
 check(w6('PBST') == 0 and score() == 0 and w6('PBBALL') == 3, 'N: neues Spiel')
-key(0x1B)
-check(w('NWIN') == 0, 'Esc schliesst')
+
+# 2.1.60: Fallziele links (Kugel von rechts gegen das Ziel werfen)
+def throw(x, y, vx, vy, n=0):
+    s6('PBX', x * 256); s6('PBY', y * 256); s6('PBVX', vx); s6('PBVY', vy)
+    if n:
+        for k in range(n): chunk(60_000)
+        return
+    d0, c0 = w6('PBDT'), w6('PBDTC')
+    for k in range(20):
+        chunk(20_000)
+        if w6('PBDT') != d0 or w6('PBDTC') != c0 or w6('PBPX') > 30: break
+    s6('PBX', 75 * 256); s6('PBY', 30 * 256); s6('PBVX', 0); s6('PBVY', 0)   # parken
+    chunk(100_000)
+s6('PBTIN', 0xC000)
+cpu.events.append((3, 300, 20, 0x20, 0)); chunk(1_000_000)
+check(w6('PBST') == 1, 'laeuft wieder')
+sc0 = score()
+throw(20, 46, -500, 0)
+print('Ziele', w6('PBDT'), score() - sc0)
+check(w6('PBDT') == 1 and score() - sc0 >= 750, 'Ziel 1 faellt, 750 Punkte')
+render(cpu, 'tpb_7.png', 3)
+throw(20, 46, -500, 0)
+check(w6('PBDT') == 1, 'gefallenes Ziel: Kugel trifft die Wand dahinter')
+throw(20, 58, -500, 0); throw(20, 70, -500, 0)
+check(w6('PBDT') == 0 and w6('PBDTC') == 1, 'alle drei: Bonus, wieder aufgestellt')
+s6('PBBALL', 2); b0 = 2
+for y in (46, 58, 70): throw(20, y, -500, 0)
+check(w6('PBDTC') == 2 and w6('PBBALL') == b0 + 1 and w6('PBXB') == 1, 'zweites Mal: Extrakugel (%d -> %d)' % (b0, w6('PBBALL')))
+render(cpu, 'tpb_8.png', 3)
+# Auslauf links neben der Rueckleitung: Kugel geht verloren
+b0 = w6('PBBALL')
+throw(5, 112, 0, 150, 40)
+check(w6('PBBALL') == b0 - 1, 'Auslauf aussen: Kugel verloren')
+# im Spiel: Zeiger und Klick (ohne Test-Eingabe, Maus ueber EventAvail)
+s6('PBBALL', 3)
+s6('PBX', 75 * 256); s6('PBY', 40 * 256); s6('PBVX', 0); s6('PBVY', 0)
+s6('PBTIN', 0)
+chunk(300_000)
+check(w6('PBST') == 1, 'Spiel laeuft mit Hardware-Eingabe')
+cpu.mouse = [10, 190]
+chunk(400_000)
+mx, my = cpu.rd16(cpu.D + 0xAA), cpu.rd16(cpu.D + 0xAC)
+print('Zeiger', mx, my)
+check(mx == 10 and my == 190, 'Zeiger folgt der Maus ausserhalb des Fensters')
+render(cpu, 'tpb_9.png', 3)
+cpu.events += [(1, 282, 5, 0), (2, 282, 5, 0)]
+for k in range(10):
+    chunk(400_000)
+settle()
+print('nach Klick', w6('PBST'), w('NWIN'), w('WIN'))
+check(w('NWIN') == 0, 'Klick aufs X schliesst den Flipper waehrend des Spiels')
 print('ALLES OK' if twbase.ok else 'FEHLER')

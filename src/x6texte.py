@@ -9,6 +9,17 @@ T = [
  ('tm_thint', 'Je Zeile: TT.MM. [HH:MM] Text', 'One per line: DD.MM. [HH:MM] text'),
  ('nl_ttl', 'Leute', 'Users'),
  ('nl_off', 'Kein IRC-Kanal offen', 'No IRC channel open'),
+ ('sx_ttl', 'Entpacken', 'Extract'),
+ ('sx_tarc', 'Archiv: ', 'Archive: '),
+ ('sx_tok', 'Fertig: ', 'Done: '),
+ ('sx_tfil', ' Dateien entpackt', ' files extracted'),
+ ('sx_tskp', ' \u00fcbersprungen (Format)', ' skipped (format)'),
+ ('sx_tkey', 'Taste oder Klick: Ordner \u00f6ffnen', 'Key or click: open folder'),
+ ('sx_te1', 'Fehler beim Entpacken', 'Error while extracting'),
+ ('sx_te2', 'Zu wenig Speicher', 'Not enough memory'),
+ ('sx_te3', 'Zielordner geht nicht', 'Cannot create folder'),
+ ('sx_te4', 'Abgebrochen', 'Cancelled'),
+ ('sx_te5', 'Archiv ist besch\u00e4digt', 'Archive is damaged'),
  ('tr_tok', 'Taste oder Klick: OK', 'Key or click: OK'),
 ]
 R = []

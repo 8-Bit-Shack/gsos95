@@ -3,15 +3,17 @@
 # Koordinaten in Tischpunkten (0..159 x 0..166), Vektoren 8.8 Festkomma.
 import math
 
-# Arten: 0 Wand, 1 Schleuder (Kick, 10 Punkte), 2 Bumper (Kick, 100 Punkte, nicht als Linie gezeichnet)
-WALL, SLING, BUMP = 0, 1, 2
+# Arten: 0 Wand, 1 Schleuder (Kick, 10 Punkte), 2 Bumper (Kick, 100 Punkte, nicht als Linie gezeichnet),
+# 3 Fallziel (Wand, faellt beim Treffer, Nummer im Bumper-Feld)
+WALL, SLING, BUMP, DROP = 0, 1, 2, 3
+C_DROP = 6
 C_WALL, C_SLING, C_POST = 11, 9, 14
 segs = []
 def seg(x0, y0, x1, y1, kind=WALL, col=C_WALL, bump=0):
     segs.append((x0, y0, x1, y1, kind, col, bump))
 
 # Aussenwand mit abgerundeter Kuppel
-seg(2, 124, 2, 32)
+seg(2, 166, 2, 32)              # links bis unten: Auslauf neben der Rueckleitung
 seg(2, 32, 12, 14)
 seg(12, 14, 32, 4)
 seg(32, 4, 124, 4)
@@ -20,16 +22,21 @@ seg(146, 12, 157, 26)
 seg(157, 26, 157, 166)          # Abschussrinne aussen
 seg(147, 46, 147, 166)          # Abschussrinne innen / rechte Wand
 seg(148, 164, 156, 164, col=C_POST)   # Abzug (Kugel liegt darauf)
-# Rueckleitungen zu den Flippern
-seg(2, 124, 40, 146)
-seg(147, 124, 109, 146)
+# Rueckleitungen zu den Flippern; aussen daneben je ein Auslauf (Kugel verloren)
+seg(9, 121, 40, 146)
+seg(9, 110, 9, 121, col=C_POST)
+seg(140, 121, 109, 146)
+seg(140, 110, 140, 121, col=C_POST)
 # Schleudern ueber den Flippern
-seg(14, 98, 14, 116, col=C_POST)
-seg(14, 116, 32, 128, col=C_POST)
-seg(32, 128, 14, 98, SLING, C_SLING)
-seg(135, 98, 135, 116, col=C_POST)
-seg(135, 116, 117, 128, col=C_POST)
-seg(117, 128, 135, 98, SLING, C_SLING)
+seg(17, 98, 17, 116, col=C_POST)
+seg(17, 116, 34, 128, col=C_POST)
+seg(34, 128, 17, 98, SLING, C_SLING)
+seg(132, 98, 132, 116, col=C_POST)
+seg(132, 116, 115, 128, col=C_POST)
+seg(115, 128, 132, 98, SLING, C_SLING)
+# drei Fallziele links oben
+for i, y in enumerate((42, 54, 66)):
+    seg(8, y, 8, y + 9, DROP, C_DROP, i)
 # Pfosten der drei Rollbahnen oben
 for x in (51, 67, 83, 99):
     seg(x, 9, x, 19, col=C_POST)
