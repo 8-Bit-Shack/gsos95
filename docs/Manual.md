@@ -1,6 +1,6 @@
 # GS/OS95 – User Manual
 
-*Version 2.18 · Build 2.1.47 · Created by Marc Golombeck*
+*Version 2.18 · Build 2.1.63 · Created by Marc Golombeck · License: GPLv3*
 *Deutsche Fassung: [Handbuch.md](Handbuch.md)*
 
 GS/OS95 is a Windows 95 style desktop for the Apple IIgs. It replaces the GS/OS Finder and brings a
@@ -9,6 +9,19 @@ Start menu, taskbar, Explorer, Recycle Bin, a web browser, a terminal and a hand
 ![Boot screen](screenshots/boot.png)
 
 > The screenshots show the German user interface. Switch to English in Settings (the "Deutsch"/"English" icon).
+
+> **New since build 2.1.47 (selection)**
+> - **2.1.63:** Start > Run with a text field, close a window by double-clicking the left end of its title
+>   bar, "fast mouse" takes effect at once, boot picture without stripes on real hardware, buttons in
+>   control panels work again (fixes by Rob Perissi)
+> - **2.1.62:** [Web server](#web-server) – the IIgs serves pages from `*:WEB` to your network
+> - **2.1.61:** [JavaScript](#6-internet-web-browser) in the browser (`document.write`, `alert`, `onclick`, `onsubmit` …)
+> - **2.1.60:** unpack ShrinkIt archives by double-click, Pinball with drop targets and extra ball
+> - **2.1.59:** tabs, text colours and file upload in the browser, IRC nick list, FTP over CoGS and Marinetti
+> - **2.1.57–2.1.58:** Spider, Ski Run, 3D maze, Sticky Note, Appointments & Alarm, scientific calculator,
+>   picture viewer with slide show
+> - **2.1.48–2.1.56:** FreeCell, Hearts, Pinball, System Monitor, ScanDisk, e-mail, newsgroups, IRC in mIRC style,
+>   MS-DOS `CURL`, `WIKI`, `WEATHER` and more
 
 ---
 
@@ -37,7 +50,8 @@ Start menu, taskbar, Explorer, Recycle Bin, a web browser, a terminal and a hand
 
 - An Apple IIgs, or an emulator such as GSSquared, KEGS, GSplus or MAME. Development and testing used
   GSSquared with ROM 3.
-- The hard disk image `GSOS95_v2147_System.hdv` (32 MB, ProDOS) from the `image/` folder.
+- The hard disk image `GSOS95_v2163_System.hdv` (32 MB, ProDOS) from the `image/` folder.
+  With a CoGS card you can also boot Rob Perissi's CoGS port of GS/OS95 straight from the card's catalog.
 
 **Setting up**
 
@@ -653,10 +667,10 @@ Start > Help shows the complete list.
 
 ## 14. Known limits and tips
 
-- **Browser:** no JavaScript, CSS only for bold, centring and text colour, JPEG/PNG only through wsrv.nl. Sites made for vintage computers (FrogFind,
+- **Browser:** only small 90s-style JavaScript (no `onmouseover`, timers or `<script src>`), CSS only for bold, centring and text colour, JPEG/PNG only through wsrv.nl. Sites made for vintage computers (FrogFind,
   68k.news, wiby.me) work best.
 - **https** needs a CoGS or FujiNet, or else a proxy. **SSH** needs a FujiNet.
-- **FTP** does not work with the Wi-Fi modem; uploads do not work with the FujiNet.
+- **FTP** does not work with the Wi-Fi modem; uploads do not work with the FujiNet. The **web server** needs the Uthernet II.
 - **E-mail/news:** passwords are stored in plain text in `*:System:GSOS95.MAIL` and travel
   unencrypted without a CoGS card.
 - **ScanDisk and the Defragmenter** only look; they never repair or move anything.

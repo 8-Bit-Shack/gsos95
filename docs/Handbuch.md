@@ -1,6 +1,6 @@
 # GS/OS95 – Benutzerhandbuch
 
-*Version 2.18 · Build 2.1.47 · Erstellt von Marc Golombeck*
+*Version 2.18 · Build 2.1.63 · Erstellt von Marc Golombeck · Lizenz: GPLv3*
 *English version: [Manual.md](Manual.md)*
 
 GS/OS95 ist eine Oberfläche im Stil von Windows 95 für den Apple IIgs. Sie ersetzt den Finder von GS/OS
@@ -8,6 +8,19 @@ und bringt Startmenü, Taskleiste, Explorer, Papierkorb, einen Webbrowser, ein T
 kleiner Programme mit.
 
 ![Startbild](screenshots/boot.png)
+
+> **Neu seit Build 2.1.47 (Auswahl)**
+> - **2.1.63:** Start > Ausführen mit Eingabefeld, Fenster schließen per Doppelklick auf das linke Ende der
+>   Titelleiste, „schnelle Maus“ wirkt sofort, Startbild ohne Streifen auf echter Hardware, Knöpfe in
+>   Kontrollfeldern gehen wieder (Fehlerbehebungen von Rob Perissi)
+> - **2.1.62:** [Webserver](#webserver) – der IIgs liefert Seiten aus `*:WEB` ins Netz
+> - **2.1.61:** [JavaScript](#6-internet-browser) im Browser (`document.write`, `alert`, `onclick`, `onsubmit` …)
+> - **2.1.60:** ShrinkIt-Archive per Doppelklick entpacken, Flipper mit Fallzielen und Extrakugel
+> - **2.1.59:** Reiter, Textfarben und Datei-Hochladen im Browser, IRC-Namensliste, FTP über CoGS und Marinetti
+> - **2.1.57–2.1.58:** Spider, Abfahrt, 3D-Labyrinth, Notizzettel, Termine & Wecker, wissenschaftlicher Rechner,
+>   Bildbetrachter mit Diashow
+> - **2.1.48–2.1.56:** FreeCell, Hearts, Flipper, Systemmonitor, ScanDisk, E-Mail, Newsgroups, IRC im mIRC-Stil,
+>   MS-DOS `CURL`, `WIKI`, `WETTER` und mehr
 
 ---
 
@@ -35,7 +48,8 @@ kleiner Programme mit.
 **Was man braucht**
 
 - einen Apple IIgs (getestet im Emulator GSSquared mit ROM 3) oder einen Emulator wie GSSquared, KEGS, GSplus oder MAME;
-- das Festplatten-Image `GSOS95_v2147_System.hdv` (32 MB, ProDOS) aus dem Ordner `image/`.
+- das Festplatten-Image `GSOS95_v2163_System.hdv` (32 MB, ProDOS) aus dem Ordner `image/`.
+  Wer eine CoGS-Karte hat, kann Rob Perissis CoGS-Port von GS/OS95 auch direkt aus dem Katalog der Karte starten.
 
 **Einrichten**
 
@@ -659,10 +673,10 @@ Die vollständige Liste zeigt Start > Hilfe.
 
 ## 14. Bekannte Grenzen und Tipps
 
-- **Browser:** kein JavaScript, CSS nur für Fett, Zentrieren und Textfarbe, JPEG/PNG nur über wsrv.nl. Seiten für alte Rechner
+- **Browser:** nur kleines JavaScript im Stil der 90er (kein `onmouseover`, keine Zeitgeber, kein `<script src>`), CSS nur für Fett, Zentrieren und Textfarbe, JPEG/PNG nur über wsrv.nl. Seiten für alte Rechner
   (FrogFind, 68k.news, wiby.me) funktionieren am besten.
 - **https** braucht eine CoGS oder FujiNet, sonst einen Proxy. **SSH** gibt es nur mit der FujiNet.
-- **FTP** geht nicht mit dem WLAN-Modem; Hochladen nicht mit der FujiNet.
+- **FTP** geht nicht mit dem WLAN-Modem; Hochladen nicht mit der FujiNet. Der **Webserver** braucht die Uthernet II.
 - **E-Mail/News:** Passwörter stehen im Klartext in `*:System:GSOS95.MAIL` und gehen ohne CoGS
   unverschlüsselt übers Netz.
 - **ScanDisk und Defragmentierung** schauen nur; sie reparieren und verschieben nichts.
