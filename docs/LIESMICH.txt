@@ -6,6 +6,9 @@ GSOS95_Games.hdv   Volume GAMES mit der Spielesammlung
 
 Einhaengen: System in Laufwerk 7/1 (Startlaufwerk), Games in 7/2.
 
+Lizenz: GS/OS95 ist freie Software unter der GNU GPL Version 3 (LICENSE).
+Die Apple-Dateien auf dem Image (GS/OS, ProDOS, Treiber) gehoeren nicht dazu.
+
 Neu in v2.0
 - Zubehoer: Start > Zubehoer listet alle Schreibtischzubehoere (NDAs) aus
   *:System:Desk.Accs; ein Klick oeffnet sie. Kontrollfelder (CDevs) ueber
@@ -831,6 +834,134 @@ v2.18.0 - Software-Archiv, Dateiuebertragung, Nachrichten
   Programmdatei SYSTEM:GSOS95 ist von 428 KB auf 278 KB geschrumpft: die
   rund 23.000 Verschiebe-Eintraege stehen jetzt gepackt (SUPER-Datensaetze,
   gut 1 Byte statt 7-8 Bytes je Eintrag). Am Programm aendert sich nichts.
+- Build v2.1.63, GSOS95_v2163_System.hdv (Fehlerbehebungen von Rob Perissi,
+  aus seinem CoGS-Port uebernommen, danke!):
+  * Startbild auf echter Hardware ohne bunte Streifen (Bildspeicher wird vor
+    dem Kopieren auf lineare Anordnung gestellt).
+  * Einstellungen > Maus: "schnelle Maus" wirkt sofort (richtige Werte fuer
+    ROM 01 und ROM 3, Firmware wird benachrichtigt).
+  * GSOS95.INIT: umgestaltete Knoepfe und Ankreuzfelder behalten ihre
+    Control-IDs (Knoepfe im Kontrollfeld gehen wieder), Ankreuzfelder unter
+    TaskMaster schalten um, Standardknopf mit Return wird richtig gezeichnet.
+  * Start > Ausfuehren hat ein Eingabefeld: Pfad oder Programmname.
+  * CoGS-Karte wird in jedem Slot ausser 6 gefunden.
+  * Mr.Apple und DeskMaker sind im Image inaktiv (sie veraenderten Farben
+    bzw. den Schreibtisch auch in anderen Programmen).
+  * Doppelklick auf das linke Ende der Titelleiste schliesst das Fenster.
+  * Verknuepfungen auf dem Schreibtisch zeigen das Finder-Symbol des
+    Programms, wenn es eines in *:Icons gibt.
+- Build v2.1.62, GSOS95_v2162_System.hdv:
+  * Webserver (Start > Programme > Internet > Webserver, nur Uthernet II):
+    der IIgs liefert Seiten aus *:WEB ueber Port 80 aus (INDEX.HTML,
+    Ordnerlisten, Bilder, Texte). Beim ersten Start wird *:WEB mit einer
+    Beispielseite angelegt. Das Fenster zeigt Adresse, Abrufe und die
+    letzten fuenf Anfragen.
+- Build v2.1.61, GSOS95_v2161_System.hdv:
+  * Browser: kleines JavaScript wie in den 90ern. <script> mit
+    document.write, alert/confirm/prompt, onclick bei Links und Knoepfen,
+    onsubmit (Eingaben pruefen), onload, javascript:-Links, Formularfelder
+    lesen und setzen, location.href, history.back(), Math, Datum, Texte
+    und Felder. Zahlen mit drei Nachkommastellen. <noscript> wird dann
+    weggelassen, <script src=...> nicht geladen.
+  * Startbild zeigt wieder die richtige Build-Nummer (im Image 2.1.60
+    stand dort noch 2.1.59).
+- Build v2.1.60, GSOS95_v2160_System.hdv:
+  * Explorer: Doppelklick auf ein ShrinkIt-Archiv (.shk, .sdk, .bxy) entpackt
+    es in einen Ordner daneben (LZW/1, LZW/2, Ressourcenzweige, Unterordner,
+    Diskimages als NAME.PO).
+  * Flipper: drei Fallziele mit Bonus und Extrakugel, Auslaeufe neben den
+    Rueckleitungen (schwerer), Mauszeiger bleibt sichtbar, Klick aufs X
+    schliesst den Flipper auch waehrend des Spiels.
+- Build v2.1.59, GSOS95_v2159_System.hdv:
+  * Browser: Textfarben aus HTML/CSS (font color, color=, style="color:"),
+    Reiter (Strg-T neu, Strg-N weiter, Strg-W zu, bis zu drei), Dateien in
+    Formularen hochladen (input type=file, Pfad auf dem IIgs).
+  * IRC: /leute (oder /nicks) zeigt die Leute im Kanal in einem Fenster
+    neben dem Browser (@ und + zuerst, folgt Betreten/Verlassen/Namen).
+  * FTP jetzt auch mit der CoGS und ueber Marinetti (Liste, Laden,
+    Hochladen).
+- Build v2.1.58, GSOS95_v2158_System.hdv:
+  * Werkzeuge: Notizzettel, Termine & Wecker (Erinnerungen mit Piepton,
+    auch bei geschlossenem Fenster).
+  * Rechner: F schaltet auf wissenschaftlich (sin, cos, tan in Grad, ln,
+    log, x^y; X = e hoch x).
+  * Bildbetrachter: Pfeile blaettern durch die Bilder des Ordners, D startet
+    eine Diashow.
+- Build v2.1.57, GSOS95_v2157_System.hdv:
+  * Spiele: Spider-Solitaer (1, 2 oder 4 Farben) und Abfahrt (Skispiel mit
+    Yeti). Neuer Bildschirmschoner 3D-Labyrinth.
+  * MS-DOS-Eingabe: WIKI begriff, NEWS [feed], TELNET rechner [port],
+    FTP rechner, TIME /SYNC. CURL kann https mit einer TLS-Karte.
+- Build v2.1.56, GSOS95_v2156_System.hdv:
+  * MS-DOS-Eingabe: CURL adresse zeigt eine Webseite als Text (http, HTML
+    ohne Tags, Umlaute, Weiterleitungsziel), WETTER ort holt den
+    Wetterbericht von wttr.in.
+  * Browser: "wiki Begriff" in der Adresszeile oeffnet den Wikipedia-Artikel
+    ueber den Lesemodus von FrogFind, "wetter Ort" den Wetterbericht.
+- Build v2.1.55, GSOS95_v2155_System.hdv:
+  * IRC wie mIRC: Uhrzeit vor jeder Zeile, * Aktionen (/me), *privat*,
+    -Hinweise-, <name:#kanal> aus anderen Kanaelen, Betreten/Verlassen als
+    Satz, Namensliste, mIRC-Fett (Farben ausgefiltert), UTF-8-Umlaute, eigener
+    Name in einer Zeile macht sie fett, CTCP VERSION/PING. Neue Befehle /me,
+    /query, /part, /names; /join wechselt den Kanal. irc://name:pw@rechner
+    meldet mit eigenem Namen (und Passwort) an, belegter Name bekommt ein _.
+- Build v2.1.54, GSOS95_v2154_System.hdv:
+  * Browser: Apfel-V fuegt in die Adresszeile ein, font-weight:bold/700 aus
+    style wird fett, gemini://-Adressen ueber den Zugang portal.mozz.us.
+  * MS-DOS-Eingabe: WHOIS domain (whois.iana.org, dann der zustaendige
+    Server) und DICT wort (dict.org).
+  * Netzwerk: Bei Servern, die zuerst gruessen, wurde die Anfrage gekuerzt
+    gesendet. Behoben.
+- Build v2.1.53, GSOS95_v2153_System.hdv:
+  * Browser: zentrierter Text (<center>, align, text-align), "Weiterlesen"
+    bei langen Seiten, Ladeanzeige in Prozent mit Balken, Menue fuer Links
+    (Wahltaste + Klick: oeffnen, speichern, Adresse kopieren).
+- Build v2.1.52, GSOS95_v2152_System.hdv:
+  * Browser: Strg-F sucht auf der Seite, Strg-G weiter. Passwortfelder mit
+    Sternchen, Ankreuz- und Optionsfelder zum Anklicken. Zurueck kommt sofort
+    aus dem Speicher. Verborgene Teile (hidden, display:none, aria-hidden)
+    werden weggelassen. JPEG/PNG/WebP ueber wsrv.nl als GIF. Wahltaste +
+    Klick auf einen Link speichert das Ziel.
+- Build v2.1.51, GSOS95_v2151_System.hdv:
+  * Spiele: Flipper. Kuppel, Abschussrinne, drei Bumper, zwei Schleudern,
+    drei Rollbahnen mit Bonus-Multiplikator, zwei Flipper, drei Kugeln,
+    Rekord. Leertaste = Abzug, Y/Wahl = links, -/Apfel = rechts, Esc = Pause.
+- Build v2.1.50, GSOS95_v2150_System.hdv:
+  * Newsgroups: "Antworten" unter einem Beitrag und "Neuer Beitrag" auf
+    der Gruppenseite oeffnen den Editor (Newsgroups:, Betreff:,
+    References:, Zitat). Apfel-M schickt den Beitrag per NNTP.
+  * E-Mail: Anhaenge senden mit einer Zeile "Anhang: *:Pfad:DATEI" ueber
+    der Leerzeile (Base64, zweiter MIME-Teil).
+- Build v2.1.49, GSOS95_v2149_System.hdv:
+  * Spiele: Hearts gegen drei Computergegner (Regeln wie unter Windows,
+    Weitergeben, Mond schiessen, Ende bei 100 Punkten).
+  * E-Mail: "Antworten" oeffnet den Editor mit An:, Betreff: Re: ... und
+    zitiertem Text ("> "). Anhaenge werden unter dem Text gelistet, ein
+    Klick speichert sie nach *:Downloads:.
+  * Hauptbank aufgeraeumt (Puffer von MS-DOS, ProDOS und Editor in XCODE4).
+  * Testplan fuer echte Hardware und GSSquared: docs/Testplan.md.
+- Build v2.1.48, GSOS95_v2148_System.hdv:
+  * Editor: Markieren (Maus ziehen, Shift-Klick, Shift-Pfeile, Apfel-A),
+    Apfel-C/X/V (Ablage), Apfel-F/G suchen, Apfel-R ersetzen, Apfel-Z
+    rueckgaengig/wiederherstellen, Apfel-P drucken (.PRINTER), schnellere
+    Textausgabe. Apfel-E fuegt eine E-Mail-Vorlage ein, Apfel-M sendet.
+  * E-Mail: about:email (Start > Programme > Internet > E-Mail) speichert das
+    Konto in *:System:GSOS95.MAIL. Posteingang per POP3 (pop://, pops:// mit
+    CoGS), Nachrichten mit quoted-printable, Base64 und Anhaengen. Senden
+    per SMTP mit AUTH LOGIN aus dem Editor.
+  * Newsgroups (NNTP): news://server/comp.sys.apple2, letzte 30 Beitraege,
+    aeltere, Beitraege lesen, AUTHINFO; Start > Programme > Internet.
+  * FTP: Anmeldung ftp://name:passwort@server/ (auch FujiNet), Hochladen
+    ueber das Feld unter jeder Verzeichnisliste (Uthernet II).
+  * Terminal: Apfel-Z sendet eine Datei mit ZMODEM.
+  * Neue Werkzeuge: Systemmonitor (Speicher je Bank, Karten in den Slots,
+    Versionen), Laufwerke (Eigenschaften mit 3D-Torte), ScanDisk (liest die
+    echte Belegungstabelle) und Defragmentierung (nur Vorfuehrung), ProDOS-
+    Eingabe mit ] (CAT, PREFIX, -PROGRAMM, BYE).
+  * Spiele: FreeCell mit den Spielnummern von Windows (1-32000).
+  * Simulierte Abstuerze ("Programm reagiert nicht", selten Bluescreen):
+    Schalter im Systemmonitor, Standard aus.
+  * Programm hat ein sechstes Codesegment (XCODE5).
 - Build v2.1.47, GSOS95_v2147_System.hdv:
   * Editor (Start > Programme > Werkzeuge > Editor, Doppelklick auf
     Textdateien): Texte bis 32000 Zeichen, Umbruch am Fensterrand, Umlaute,

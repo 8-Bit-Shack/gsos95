@@ -102,6 +102,7 @@ cal_find:
 
 ; jede Minute (poll_frame): Kalender oben -> neu zeichnen
 xf_cal_tick:
+        JSLF xf_x5_tick         ; simulierte Abstuerze
         lda NWIN
         beq @r
         dec a

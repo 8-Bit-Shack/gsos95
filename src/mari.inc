@@ -9,6 +9,7 @@
         .pushseg
         .segment "BSS"
 MRIPID: .res 2                  ; ipid der offenen Verbindung (0 = keine)
+MRIP1:  .res 2                  ; FTP-Daten (NSOCK = 1)
 MRSTART:.res 2                  ; 1 = TCPIPStartUp von uns
 MRWANT: .res 2                  ; 1 = notfalls verbinden (TCPIPConnect)
 MRSR:   .res 22                 ; srBuff von TCPIPStatusTCP
@@ -366,3 +367,55 @@ mr_close:
         TOOL $2436              ; TCPIPLogout
         stz MRIPID
 @r:     rts
+
+; ---------- zweite Verbindung (FTP-Daten, NSOCK = 1) ----------
+; Die mr_*-Routinen arbeiten mit MRIPID; bei NSOCK = 1 wird MRIP1 dafuer
+; eingetauscht.
+mr_sw:  pha
+        lda NSOCK
+        beq @r
+        lda MRIPID
+        ldx MRIP1
+        sta MRIP1
+        stx MRIPID
+@r:     pla
+        rts
+mrx_open:
+        jsr mr_sw
+        jsr mr_open
+        php
+        jsr mr_sw
+        plp
+        bcc @r
+        lda NSOCK               ; Daten gehen nicht: Steuerverbindung auch zu
+        beq @e
+        stz NSOCK
+        jsr mr_close
+@e:     sec
+@r:     rts
+mrx_write:
+        jsr mr_sw
+        jsr mr_write
+        bra mrx_back
+mrx_readall:
+        jsr mr_sw
+        jsr mr_readall
+        bra mrx_back
+mrx_poll:
+        jsr mr_sw
+        jsr mr_poll
+mrx_back:
+        php
+        jsr mr_sw
+        plp
+        rts
+mrx_close:
+        lda NSOCK
+        beq @c
+        jsr mr_close1
+        stz NSOCK
+@c:     jmp mr_close
+mr_close1:
+        jsr mr_sw
+        jsr mr_close
+        jmp mr_sw

@@ -79,13 +79,27 @@ class AppCPU(CPU):
             s.dio = getattr(s, 'dio', 0) + 1
             return 0
         if num == 0x2016:
-            s.opened[s.rd16(pb + 2)][1] = s.rd16(pb + 6); return 0
+            s.opened[s.rd16(pb + 2)][1] = s.rd16(pb + 6) | s.rd16(pb + 8) << 16; return 0
+        if num == 0x2020:                                     # GetDevNumber
+            nm = s.rdstr(s.ptr(pb + 2)).upper().rstrip(':')
+            for d, (n, v) in DEVS.items():
+                if n.upper() == nm or (v and v.upper().rstrip(':') == nm):
+                    s.wr16(pb + 6, d); return 0
+            return 0x11
+        if num == 0x202A:
+            s.wr16(pb + 2, 0x0601); return 0
         if num == 0x2008:
             dev = s.rdstr(s.ptr(pb + 2))
             for d, (n, v) in DEVS.items():
                 if n == dev:
                     if v is None: return 0x2F
                     if v == 'UNF': return 0x52
+                    pc = s.rd16(pb)
+                    ch, blk, did = DEVINFO.get(d, (0x0004, 1600, 4))
+                    if pc >= 3: s.wr16(pb + 10, blk & 0xFFFF); s.wr16(pb + 12, blk >> 16)
+                    if pc >= 4: fr = VOLFREE.get(d, blk * 5 // 8); s.wr16(pb + 14, fr & 0xFFFF); s.wr16(pb + 16, fr >> 16)
+                    if pc >= 5: s.wr16(pb + 18, VOLFS.get(d, 1))
+                    if pc >= 6: s.wr16(pb + 20, 512)
                     return s.wrres(s.ptr(pb + 6), v)
             return 0x10
         if num == 0x200E:
@@ -234,6 +248,13 @@ class AppCPU(CPU):
         if x == 0x9004: s.qdcur = False; n = 0
         elif x in (0x0201, 0x0203, 0x0306, 0x0304, 0x0303): n = 0
         elif x == 0x0202: n = res(0, [0x34, 0x12])
+        elif x == 0x1D02: n = res(0, [0, 0, 0x40, 0])            # TotalMem 4 MB
+        elif x == 0x1C02: n = res(0, [0, 0, 0x12, 0])            # MaxBlock
+        elif x == 0x0401: n = res(0, [0x03, 0x03])               # TLVersion
+        elif x == 0x1A02:                                        # FindHandle
+            bank = s.mem[sp + 2]
+            h = 0x1234 if bank < 6 or bank in (0x20, 0x30, 0x31, 0x33) else 0
+            n = res(4, [h & 0xFF, h >> 8, 0, 0])
         elif x == 0x0902:
             h = s.heap; s.heap += 0x10
             n = (h - 0x6000) // 0x10
@@ -243,6 +264,7 @@ class AppCPU(CPU):
             else:
                 nxt = getattr(s, 'hnext', 0x064000)
                 if (nxt & 0xFFFF) + size > 0x10000: nxt = (nxt & 0xFF0000) + 0x10000
+                while (nxt >> 16) in (0x20, 0x30, 0x31, 0x32, 0x33, 0xE0, 0xE1): nxt = (nxt & 0xFF0000) + 0x10000   # geladene Segmente
                 ptr = nxt; s.hnext = (nxt + max(size, 0x100) + 0xFF) & ~0xFF
             s.wr16(h, ptr & 0xFFFF); s.mem[h + 2] = ptr >> 16
             s.allocs = getattr(s, 'allocs', []) + [(ptr, size)]
@@ -325,6 +347,15 @@ class AppCPU(CPU):
             s.timeset = (s.rd16(sp + 4), s.rd16(sp + 2), s.rd16(sp)); n = 6
         elif x == 0x1B02: n = res(0, list(struct.pack('<I', 1234567)))
         elif x == 0x2C03: s.beeps = getattr(s, 'beeps', 0) + 1; n = 0
+        elif x == 0x0B06:                    # EventAvail: wie GetNextEvent, ohne abzuholen
+            evp = s.rd16(sp) | (s.mem[sp + 2] << 16)
+            mask = s.rd16(sp + 4)
+            if s.events and (mask >> s.events[0][0]) & 1:
+                what, h, v, msg = s.events[0][:4]
+            else:
+                what, (h, v), msg = 0, s.mouse, 0
+            s.mem[evp:evp + 16] = struct.pack('<HIIhhH', what, msg, s.icount // 40000, v, h, 0)
+            n = res(6, [1 if what else 0, 0])
         elif x == 0x0A06:
             evp = s.rd16(sp) | (s.mem[sp + 2] << 16)
             mask = s.rd16(sp + 4)
@@ -354,6 +385,12 @@ class AppCPU(CPU):
         full = (s.PBR << 16) | s.PC
         if full == 0xE10000:
             s.icount += 1; return s.tool(s.X)
+        if full == 0xE10094:   # ToBRAMSetup: mode, carry and data bank at the call are kept
+            s.icount += 1
+            s.bramsetup = getattr(s, 'bramsetup', []) + [(s.M, s.XF, s.C, s.DBR, BRAM.get(0x33))]
+            lo = s.pull(); hi = s.pull(); bank = s.pull()
+            s.PC = ((hi << 8 | lo) + 1) & 0xFFFF; s.PBR = bank
+            return
         if full == 0xE100B0:
             s.icount += 1
             lo = s.pull(); hi = s.pull(); bank = s.pull()
@@ -365,6 +402,8 @@ class AppCPU(CPU):
         return super().step()
 
 AUX = {}
+VOLFREE = {}
+VOLFS = {}
 ACCESS = {}
 # Tests: Sortierung aus (Modus 3), damit feste Positionen stimmen
 BRAM = {0x2E: 2, 0x1E: 8, 0x1F: 5, 0x1C: 6}
@@ -452,7 +491,7 @@ def load_omf(cpu, data, addrs):
 def boot_app(addr=0x052340):
     cpu = AppCPU()
     data = open('GSOS95.S16', 'rb').read()
-    load_omf(cpu, data, {1: addr, 2: 0x040000, 3: 0x050000, 4: 0x200000, 5: 0x300000})
+    load_omf(cpu, data, {1: addr, 2: 0x040000, 3: 0x050000, 4: 0x200000, 5: 0x300000, 6: 0x311000, 7: 0x330000})
     cpu.E = 0; cpu.M = cpu.XF = 0
     cpu.PBR = addr >> 16; cpu.PC = addr & 0xFFFF; cpu.DBR = 0
     cpu.D = 0x0800; cpu.S = 0x0BFF; cpu.A = 0x1234

@@ -1,6 +1,7 @@
 # Nachgebildete CoGS-Karte (Register + Rahmenprotokoll laut CoGS Technical Reference)
 # Nutzt dieselbe Net-Klasse wie w5100sim (dns, pages, requests, log).
 import struct
+from netconn import Conn
 
 class CoGS:
     def __init__(s, net, link=2, wifi=True):
@@ -16,7 +17,9 @@ class CoGS:
         if r == 0:
             if not s.rx: return 0
             b = s.rx[0]; del s.rx[0]; return b
-        if r == 1: return (0x80 if s.rx else 0) | 0x40 | (0x10 if s.link == 2 else 0)
+        if r == 1:
+            s.pump()
+            return (0x80 if s.rx else 0) | 0x40 | (0x10 if s.link == 2 else 0)
         if r == 5: return 0xA2
         if r == 6: return 0x04
         return 0
@@ -28,6 +31,15 @@ class CoGS:
             return
         if r == 0:
             s.inb.append(v); s.parse()
+    def pump(s):
+        # Gegenstellen mit Datenstrom (FTP, Telnet): Ausgabe als DATA, Ende als CLOSED
+        for sock, so in list(s.socks.items()):
+            c = so.get('conn')
+            if c is None: continue
+            d = c.take(1000)
+            if d: s.frame(0x91, bytes([sock]) + d)
+            if c.done():
+                s.frame(0x92, bytes([sock, 0])); del s.socks[sock]
     def parse(s):
         while len(s.inb) >= 3:
             op = s.inb[0]; n = s.inb[1] | s.inb[2] << 8
@@ -57,10 +69,13 @@ class CoGS:
             else: res = 4
             if res == 0: s.socks[sock] = dict(ip=ip, port=port, req=b'', tls=flags & 1)
             s.frame(0x90, bytes([sock, res]))
+            if res == 0 and callable(s.net.pages.get((ip, port, '*'))):
+                s.socks[sock]['conn'] = Conn(s.net, ip, port)
         elif op == 0x11:
             sock = p[0]; so = s.socks.get(sock)
             if so is None: s.frame(0x93, bytes([0xFF, 8, 0])); return
             s.frame(0x9A, bytes([sock, 0]))
+            if 'conn' in so: so['conn'].send(p[1:]); return
             so['req'] += p[1:]
             if b'\r\n\r\n' in so['req']:
                 req = so['req']; path = req.split(b'\r\n')[0].decode().split(' ')[1]

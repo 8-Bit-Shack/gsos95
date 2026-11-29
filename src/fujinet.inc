@@ -536,6 +536,7 @@ fn_open:
         sta FNI
         lda #fn_s_ftp
         jsr fn_kpay
+        jsr fn_fauth            ; name:pw@ aus der Adresse
         jsr fn_host
         jsr net_ptr
         ldy #WB_PATH
@@ -993,6 +994,25 @@ fn_close:
 
 fn_s_tcp:   .byte 8,"N:TCP://"
 fn_s_ssh:   .byte 8,"N:SSH://"
+fn_fauth:
+        jsr net_ptr
+        ldy #WB_AUTH
+        lda [PSRC],y
+        and #$00FF
+        beq @r
+        sta FNK
+@l:     iny
+        lda [PSRC],y
+        ldx FNI
+        jsr fn_put0
+        inc FNI
+        dec FNK
+        bne @l
+        lda #'@'
+        ldx FNI
+        jsr fn_put0
+        inc FNI
+@r:     rts
 fn_s_ftp:   .byte 8,"N:FTP://"
 fn_s_https: .byte 10,"N:HTTPS://"
 fn_s_ctyp:  .byte 12,"Content-Type"

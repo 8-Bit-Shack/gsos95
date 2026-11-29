@@ -24,6 +24,34 @@ xf_tcp_close:   jsr tcp_close
         rtl
 xf_tcp_poll:    jsr tcp_poll
         rtl
+xf_tcp_fin1:                    ; FTP-Daten (Socket 1) beenden: FIN, warten, schliessen
+        lda #1
+        sta NSOCK
+        lda NCARD
+        cmp #NC_COGS
+        bcc @u
+        bne @m
+        jsr cg_close1
+        bra @z
+@m:     jsr mr_close1
+@z:     stz NSOCK
+        rtl
+@u:     jsr tcp_sel
+        lda #$08                ; DISCON
+        jsr s_cmd
+        jsr tm_start
+@w:     jsr tcp_sel
+        lda #SN_SR
+        jsr s_rd8
+        cmp #0
+        beq @c
+        jsr t_elapsed
+        cmp #300                ; 5 s
+        bcc @w
+@c:     lda #$10                ; CLOSE
+        jsr s_cmd
+        stz NSOCK
+        rtl
 xf_net_mem:     jsr net_mem
         rtl
 xf_wc_ndlg:     lda WIN             ; Fensterart 22 Netzwerk, 23 CD-Wiedergabe, 24 Rechner
@@ -97,10 +125,113 @@ xf_ui_s2:       jsr ui_s2           ; Text an [PDST] (Laenge + Zeichen)
         rtl
 xf_ui_w2:       jsr ui_wid2         ; Breite von [PDST] -> A
         rtl
+; schneller Weg: je Glyphenzeile die 3 Bytes der Zelle direkt schreiben.
+; C=1: geht nicht (Clip, ungerade Lage) -> normaler Weg
+cells_fast:
+        lda SX
+        clc
+        adc DXO
+        sta XS
+        lsr
+        bcc *+5
+        jmp @no
+        lda XS
+        cmp KL
+        bcs *+5
+        jmp @no
+        lda WDN
+        ldx WCELL
+        CALL gmul
+        clc
+        adc XS
+        cmp KR
+        beq @x
+        bcc *+5
+        jmp @no
+@x:     lda SY
+        clc
+        adc DYO
+        sta YC
+        cmp KT
+        bcs *+5
+        jmp @no
+        clc
+        adc #10
+        cmp KB
+        beq @c0
+        bcs @no
+@c0:    lda WCELL
+        cmp #6
+        bne @no
+@c:     lda WDI
+        cmp WDN
+        bcs @ok
+        tay
+        lda [PDST],y
+        and #$00FF
+        cmp #' '
+        beq @nx
+        jsr gl_ptr
+        sta LP
+        lda ABANK
+        sta LP+2
+        lda [LP]
+        xba
+        and #$00FF
+        sta H
+        inc LP
+        inc LP
+        stz ROW
+@r:     lda ROW
+        cmp H
+        bcs @nx
+        clc
+        adc YC
+        asl
+        tax
+        lda linetab,x
+        sta PTR
+        ldy ROW
+        lda [LP],y
+        and #$00FF
+        asl
+        asl
+        tax
+        lda XS
+        lsr
+        tay
+        lda gmask,x
+        eor #$FFFF
+        sta [PTR],y
+        iny
+        iny
+        lda gmask+2,x
+        eor #$FFFF
+        sep #$20
+        sta [PTR],y
+        rep #$20
+        inc ROW
+        bra @r
+@nx:    lda XS
+        clc
+        adc WCELL
+        sta XS
+        inc WDI
+        bra @c
+@ok:    clc
+        rts
+@no:    sec
+        rts
+
 ; A Zeichen ab [PDST] in festen Zellen (Breite WCELL) ab SX/SY zeichnen
 xf_cells:
         sta WDN
         stz WDI
+        lda WFAST               ; Editor: schwarz auf weiss, ganz sichtbar, gerade x
+        beq @l
+        jsr cells_fast
+        bcs @l
+        rtl
 @l:     lda WDI
         cmp WDN
         bcs @r
@@ -161,7 +292,7 @@ RX1 = $7000
 ; ---------- Aufteilung der Pufferbank ----------
 WB_RAW  = $0000                 ; Antwort des Servers (bis 32 KB)
 WB_TXT  = $8000                 ; aufbereiteter Text
-WB_TXTE = $BFE0                 ; dahinter Formulare/Felder ($C000..$C7FF)
+WB_TXTE = $BFB0                 ; dahinter Formulare/Felder ($C000..$C7FF)
 WB_LIN  = $C800                 ; Zeilentabelle, 6 Bytes je Zeile
 WB_LINE = $EFF0
 WB_UDPH = $EFF0                 ; UDP-Kopf (8 Bytes)
@@ -169,6 +300,7 @@ WB_UDP  = $F000                 ; UDP-Paket (DHCP/DNS)
 WB_REQ  = $F600                 ; HTTP-Anfrage
 WB_URL  = $F800                 ; Adresszeile (Laenge + Text)
 WB_HOST = $F900                 ; Rechnername
+WB_AUTH = $F9A0                 ; Anmeldung aus der Adresse "name:pw@" (Laenge + bis 95)
 WB_PATH = $FA00                 ; Pfad mit Abfrage
 WB_TURL = $FB00                 ; Ziel-Adresse beim Laden
 WB_TITLE= $FC00                 ; Seitentitel (Laenge + 62)
@@ -736,7 +868,7 @@ net_start:
         tax
         jmp (@tb-2,x)
 @tb:    .addr ns_w5, ns_cg, ns_fn, ns_mr, ns_md
-@auto:  jsr cg_probe            ; 1. CoGS (nur lesend)
+@auto:  jsr cg_find             ; 1. CoGS (nur lesend, jeder Slot ausser 6)
         bcs @a2
         jmp ns_cg1
 @a2:    jsr fn_probe            ; 2. FujiNet am SmartPort
@@ -758,7 +890,7 @@ net_start:
         sec
         rts
 
-ns_cg:  jsr cg_probe
+ns_cg:  jsr cg_find
         bcc ns_cg1
         jmp ns_nocard
 ns_cg1: lda #NC_COGS
@@ -1876,7 +2008,7 @@ tcp_open:
         asl
         tax
         jmp (@tb-4,x)
-@tb:    .addr cg_open, fn_open, mr_open, md_open
+@tb:    .addr cg_open, fn_open, mrx_open, md_open
 @cw:    jsr tcp_sel
         jsr s_rport
         lda #1
@@ -1924,7 +2056,7 @@ tcp_write:
         asl
         tax
         jmp (@tb-4,x)
-@tb:    .addr cg_write, fn_write, mr_write, md_write
+@tb:    .addr cg_write, fn_write, mrx_write, md_write
 @cw:    jsr tcp_discard
         jsr tcp_sel
         jsr tm_start
@@ -1956,7 +2088,7 @@ tcp_readall:
         asl
         tax
         jmp (@tb-4,x)
-@tb:    .addr cg_readall, fn_readall, mr_readall, md_readall
+@tb:    .addr cg_readall, fn_readall, mrx_readall, md_readall
 @cw:    stz NFULL
         jsr tm_start
 @l:     jsr net_esc
@@ -2009,7 +2141,7 @@ tcp_poll:
         asl
         tax
         jmp (@tb-4,x)
-@tb:    .addr cg_poll, fn_poll, mr_poll, md_poll
+@tb:    .addr cg_poll, fn_poll, mrx_poll, md_poll
 @w:     jsr tcp_sel
         jsr s_rsr
         cmp #0
@@ -2043,7 +2175,7 @@ tcp_close:
         asl
         tax
         jmp (@tb-4,x)
-@tb:    .addr cg_close, fn_close, mr_close, md_close
+@tb:    .addr cg_close, fn_close, mrx_close, md_close
 @cw:    jsr tcp_sel
         lda #$08                ; DISCON
         jsr s_cmd
@@ -2072,11 +2204,11 @@ tcp_discard:
         jsr s_rsr
         cmp #0
         beq @r
-        sta WCNT
+        sta WV                  ; (WCNT nicht anfassen: gehoert dem Sender)
         lda #SN_RXRD
         jsr s_rd16
         clc
-        adc WCNT
+        adc WV
         sta WV
         lda #SN_RXRD
         jsr s_wr16
@@ -2272,7 +2404,7 @@ dig:    stx WT3
         .include "modem.inc"
         .include "ntp.inc"
         .include "netdlg.inc"
-        .include "x3ext.inc"
+; x3ext.inc liegt seit 2.1.59 in XCODE6 (x6.s)
         .include "cd.inc"
         .include "pfilt.inc"
         .include "xfer.inc"

@@ -1,0 +1,188 @@
+var x = 10; x -= 3; x *= 2; document.write(x);
+=> 14
+----
+document.write(17 % 5, " ", -7 / 2);
+=> 2 -3.5
+----
+document.write("5" * "2", " ", "5" + 2, " ", "5" - 2);
+=> 10 52 3
+----
+document.write(parseInt("42px"), " ", parseFloat("3.25"), " ", isNaN("abc"));
+=> 42 3.25 true
+----
+var a = [1,2,3]; a.push(4); a[5] = 9; document.write(a.length, " ", a.join(","));
+=> 6 1,2,3,4,,9
+----
+var s = "a,b,c"; var p = s.split(","); document.write(p.length, p[1]);
+=> 3b
+----
+document.write("Hallo".charAt(1), "Hallo".length, "x".concat("y"));
+=> a5xy
+----
+var t = 0; for (var i = 0; i < 10; i++) { if (i == 3) continue; if (i == 6) break; t += i; } document.write(t);
+=> 12
+----
+var n = 3; switch (n) { case 1: document.write("eins"); break; case 3: document.write("drei"); case 4: document.write("vier"); break; default: document.write("x"); }
+=> dreivier
+----
+var k = 0; do { k++; } while (k < 5); document.write(k);
+=> 5
+----
+document.write(true && "ja", " ", false || "nein", " ", !0);
+=> ja nein true
+----
+document.write(3 > 2 ? "gross" : "klein");
+=> gross
+----
+function add(a, b) { return a + b; } var f = add; document.write(f(2, 3));
+=> 5
+----
+var q = function(z) { return z * z; }; document.write(q(7));
+=> 49
+----
+document.write(Math.floor(3.7), Math.ceil(3.2), Math.round(2.5), Math.abs(-4));
+=> 3434
+----
+document.write(Math.sqrt(16), " ", Math.pow(2, 10));
+=> 4 1024
+----
+document.write((3.14159).toFixed(2), " ", (1/3).toFixed(3));
+=> 3.14 0.333
+----
+document.write(typeof undefined, typeof null, typeof 1, typeof f, typeof document);
+=> undefinedobjectnumberfunctionobject
+----
+document.write(1 == "1", 1 === "1", null == undefined, NaN == NaN);
+=> truefalsetruefalse
+----
+var str = "Hallo Welt"; document.write(str.replace("Welt", "IIgs"), " ", str.lastIndexOf("l"));
+=> Hallo IIgs 8
+----
+document.write(String(12) + 1, " ", Number("7") + 1);
+=> 121 8
+----
+var d = new Date(); document.write(typeof d.getFullYear());
+=> number
+----
+document.write(navigator.appName);
+=> Netscape
+----
+document.write(document.title);
+=> X
+----
+document.write(escape("a b"), " ", unescape("%41"));
+=> a%20b A
+----
+var o = 0; for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) o++; document.write(o);
+=> 9
+----
+function fib(n) { return n < 2 ? n : fib(n-1) + fib(n-2); } document.write(fib(10));
+=> 55
+----
+var arr = new Array(); arr[0] = "x"; arr[1] = "y"; document.write(arr.length + arr.reverse().join(""));
+=> 2yx
+----
+document.write(0.1 + 0.2, " ", 100000 * 3);
+=> 0.3 300000
+----
+document.write("abc".toUpperCase().toLowerCase().substr(1, 1));
+=> b
+----
+var z = 5; z++; ++z; z--; document.write(z);
+=> 6
+----
+document.writeln("a"); document.write("b");
+=> a b
+----
+document.write(-(-3), " ", +"4");
+=> 3 4
+----
+try { document.write("t"); } catch (e) { document.write("c"); }
+=> t
+----
+document.write(1e3, " ", 0x1F);
+=> 1000 31
+----
+document.write(window.document.title.length);
+=> 1
+----
+var u; document.write(u, " ", u == null);
+=> undefined true
+----
+var arr = ["x","y"]; var r = arr.reverse(); document.write(typeof r, arr[0]);
+=> objecty
+----
+var arr = ["x","y"]; var r = arr.reverse(); document.write(r.join(""));
+=> yx
+----
+var arr = ["x","y"]; document.write(arr.reverse());
+=> y,x
+----
+var arr = ["x","y"]; document.write(arr.reverse().length);
+=> 2
+----
+var heute = new Date(); document.write(heute.getFullYear() > 2000);
+=> true
+----
+if (navigator.appName == "Netscape" && parseInt(navigator.appVersion) >= 4) document.write("ns4");
+=> ns4
+----
+window.status = "Willkommen"; document.write("s");
+=> s
+----
+if (document.images) { document.write("img"); } else { document.write("noimg"); }
+=> img
+----
+var bild = new Image(); bild.src = "a.gif"; document.write("ok");
+=> ok
+----
+for (k = 0; k < 3; k++) {} document.write(k);
+=> 3
+----
+var o = {a: 1, b: "x"}; document.write("o");
+=> o
+----
+document.bgColor = "#FFFFFF"; document.write("bg");
+=> bg
+----
+var r = Math.random(); document.write(r >= 0 && r < 1);
+=> true
+----
+document.write(document.forms.length);
+=> 0
+----
+function zeige(t) { document.write("<b>" + t + "</b>"); } zeige("fett");
+=> fett
+----
+var tage = new Array("So","Mo","Di","Mi","Do","Fr","Sa"); document.write(tage[3]);
+=> Mi
+----
+document.write(document.lastModified.length > 0);
+=> true
+----
+var s = "x"; s = s + 1 + 2; document.write(s);
+=> x12
+----
+var n = 1 + 2 + "x"; document.write(n);
+=> 3x
+----
+document.write(Math.PI > 3.14);
+=> true
+----
+var z = "12"; document.write(z * 2, z.length);
+=> 242
+----
+document.write(location.protocol);
+=> http:
+----
+document.write("a" < "b", 10 > 9, "10" > "9");
+=> truetruefalse
+----
+var str = "Hallo"; var out = ""; for (var i = str.length - 1; i >= 0; i--) out += str.charAt(i); document.write(out);
+=> ollaH
+----
+document.write(unbekannt);
+=> undefined
+----
+document.write("nach Fehler");
+=> nach Fehler

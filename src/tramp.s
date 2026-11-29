@@ -1,6 +1,8 @@
 ; Sprungstellen fuer Code in der zweiten Bank (CALL im XCODE)
 tp_gmul: jsr gmul
         rtl
+tp_move_to: jsr move_to
+        rtl
 tp_gdiv: jsr gdiv
         rtl
 tp_setcolor: jsr setcolor

@@ -19,6 +19,6 @@ click(19, 28); settle()       # zurueck
 check(bstr(0xFD80) == b'http://frogfind.com/', 'zurueck zur Seite')
 tb(3); settle()
 print([x for x in net.log if x[0] == 'connect'][-2:], w('WSAVE'))
-check(len(net.requests) == n0 + 3, 'Knopf speichern laedt die Seite als Datei')
+check(len(net.requests) == n0 + 2, 'Knopf speichern laedt die Seite als Datei (zurueck kam aus dem Speicher)')
 render(cpu, 'tw15b.png', 3)
 print('ALLES OK' if ok else 'FEHLER')

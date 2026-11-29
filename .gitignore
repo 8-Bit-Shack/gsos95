@@ -5,8 +5,8 @@ __pycache__/
 *.lbl
 *.map
 src/lk_*.cfg
-src/a[1-5]_[A-F].bin
-src/fx[a-e]_[A-F].bin
+src/a[1-6]_[A-G].bin
+src/fx[a-f]_[A-G].bin
 src/GSOS95.S16
 # Bildschirmfotos der Tests
 src/*.png

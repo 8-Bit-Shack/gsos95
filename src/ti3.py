@@ -69,7 +69,7 @@ call(0x0D0000)
 p1 = struct.unpack_from('<I', cpu.mem, B1 + 20)[0]; p2 = struct.unpack_from('<I', cpu.mem, B2 + 20)[0]
 p4 = struct.unpack_from('<I', cpu.mem, B4 + 20)[0]
 print('Prozeduren:', hex(p1), hex(p2), hex(p4), 'Stapel', cpu.S == S0)
-ok = p1 == BASE + lbl['btnproc8'] and p2 == BASE + lbl['chkproc8'] and p4 == BASE + lbl['chkproc0'] and cpu.S == S0
+ok = p1 == 0x80000000 | BASE + lbl['btnproc8'] and p2 == 0x80000000 | BASE + lbl['chkproc8'] and p4 == BASE + lbl['chkproc0'] and cpu.S == S0   # erweiterte Controls behalten Bit 31 (Rob Perissi)
 def defproc(msg, param, h=H1):
     S1 = cpu.S
     cpu.push16(0); cpu.push16(0)
@@ -122,7 +122,7 @@ prog2 = bytes([0xC2, 0x30, 0xF4, 0, 0, 0xF4, 0, 0, 0xF4, 0, 0, 0xA2, 0x15, 0x0F,
 cpu.mem[0x0D0100:0x0D0100 + len(prog2)] = prog2
 S0 = cpu.S; call(0x0D0100)
 print('ModalDialog sieht:', hex(cpu.modal), 'Stapel', cpu.S == S0)
-ok &= cpu.modal == BASE + lbl['btnproc8'] and cpu.S == S0
+ok &= (cpu.modal & 0xFFFFFF) == BASE + lbl['btnproc8'] and cpu.S == S0   # Bit 31 bleibt (erweitertes Control, Rob Perissi)
 # alter NewControl-Knopf (ctlProc 0): eigene Prozedur, Original 0
 p3 = struct.unpack_from('<I', cpu.mem, B3 + 20)[0]
 cpu.cdp = []

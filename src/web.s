@@ -30,7 +30,15 @@ xf_arc_open:   lda #3               ; Software-Archiv: about:archiv
         bra xf_wob
 xf_rss_open:   lda #4               ; Nachrichten: about:rss
         bra xf_wob
-xf_dos_open:   lda #5               ; MS-DOS-Eingabeaufforderung: about:msdos
+xf_pdos_open:  lda #1               ; ProDOS-Eingabe (about:msdos mit "]")
+        bra xf_pd
+xf_dos_open:   lda #0               ; MS-DOS-Eingabeaufforderung: about:msdos
+xf_pd:  sta DSPRO_
+        lda #5
+        bra xf_wob
+xf_mail_open:  lda #7               ; E-Mail: about:email
+        bra xf_wob
+xf_ngrp_open:  lda #8               ; Newsgroups: about:email?news
         bra xf_wob
 xf_wx_open:    lda #6               ; Wetter: about:wetter
 xf_wob: sta WOBBS
@@ -109,6 +117,7 @@ WRPAGE: .res 2
 HISN:    .res 2
 WREDIR:  .res 2
 WBACK:   .res 2                 ; 1 = Laden aus dem Verlauf (nicht merken)
+WCRES:   .res 2                 ; 1 = Seite kam aus dem Speicher (x4web.inc)
 WSAVE:   .res 2                 ; 1 = Antwort nur speichern (Strg-S)
 HCODE:   .res 2                 ; HTTP-Status
 HEND:    .res 2                 ; Anfang des Inhalts
@@ -149,6 +158,11 @@ HOLT:    .res 8
 HTD:     .res 2
 HTITLE:  .res 2
 HFULL:   .res 2
+WMORE:   .res 2                 ; 1 = Seite fuer "Weiterlesen" laden
+WSKIPT:  .res 2                 ; so viele Textbytes ueberspringen (ganze Seite)
+WSKIP:   .res 2                 ; davon noch uebrig
+WSKW:    .res 2                 ; nach dem Ueberspringen auf Zeilenwechsel warten
+WPART:   .res 2                 ; Textbytes dieses Teils
 HMORE:   .res 2
 TBM:     .res 2
 HC:      .res 2
@@ -157,6 +171,20 @@ HACT:    .res 2
 TNAME:   .res 12
 ANAME:   .res 10
 SKNAME:  .res 12
+SKDEP:   .res 2                 ; Tiefe gleicher Tags beim Ueberspringen
+JSON:    .res 2                 ; JavaScript fuer diese Seite an
+JSCAP:   .res 2                 ; <script> wird gesammelt
+JSGO:    .res 2                 ; nach dem Laden: Ergebnis (js_act)
+JSRCF:   .res 2                 ; <script src=...>
+JSNS:    .res 2                 ; Absenden ohne onsubmit (form.submit())
+JSUSE:   .res 2                 ; Seite hat JavaScript (nicht aus dem Speicher zurueck)
+JSHL:    .res 2
+JSX:     .res 2
+JSN:     .res 2
+JSC:     .res 2
+JSFX:    .res 2
+HHID:    .res 2                 ; Tag ist verborgen (x4web.inc)
+HATS:    .res 2                 ; Wert von style/aria-hidden wird beobachtet
 HV:      .res 4
 HT:      .res 2
 ; Zeilen
@@ -164,6 +192,18 @@ LPOS:    .res 2
 WLX:      .res 2
 LMG:     .res 2
 LFL:     .res 2
+CENX:    .res 2                 ; Zentrier-Versatz der Zeile (Punkte)
+LCEN:    .res 2                 ; Umbruch: zentriert an
+LCL:     .res 2                 ; Umbruch: diese Zeile zentriert
+LWID:    .res 2                 ; Umbruch: Breite der fertigen Zeile ($FFFF = WLX)
+BRW:     .res 2
+HALC:    .res 2                 ; Tag zentriert (center, align, text-align)
+HBLD:    .res 2                 ; Tag fett (style font-weight)
+HCOL:    .res 2                 ; Farbe des Tags ($FFFF keine, x4web.inc)
+HCR2:    .res 2
+DTXC:    .res 2                 ; aktuelle Textfarbe beim Zeichnen
+DLNP:    .res 2                 ; zuletzt gezeichnete Zeile
+WHASC:   .res 2                 ; Seite hat Farben ($12)
 LLK:     .res 2
 LCH:     .res 2
 BRP:     .res 2
@@ -353,7 +393,9 @@ w_rsu:  .byte 9,"about:rss"
 w_wxu:  .byte 12,"about:wetter"
 w_lzu:  .byte 8,"about:lz"
 w_dsu:  .byte 11,"about:msdos"
-w_wob:  .addr w_bbu, w_kyu, w_aru, w_rsu, w_dsu, w_wxu
+w_ema:  .byte 11,"about:email"
+w_emu:  .byte 16,"about:email?news"
+w_wob:  .addr w_bbu, w_kyu, w_aru, w_rsu, w_dsu, w_wxu, w_ema, w_emu
         .popseg
 
 net_ptr0:
@@ -698,7 +740,17 @@ st_draw:
         WS ws_bytes
         JSLF xf_ui_str
         bra @e
-@h:     cmp #2
+@h:     cmp #3                  ; Prozent mit Balken
+        bne @h2
+        lda STNUM
+        CALL drawnum
+        lda #' '
+        CALL putch
+        lda #'%'
+        CALL putch
+        JSLF xf_prog_bar
+        bra @e
+@h2:    cmp #2
         bne @e
         lda #WB_HOST+1
         sta PDST
@@ -774,7 +826,13 @@ web_prog:
         jmp st_set
 @w:     lda WPTR
         sta STNUM
+        JSLF xf_prog_pct        ; Laenge bekannt: Prozent und Balken
+        bcc @nb
+        sta STNUM
         WS ws_load
+        ldx #3
+        jmp st_set
+@nb:    WS ws_load
         ldx #1
         jmp st_set
 
@@ -821,6 +879,9 @@ ln_get: lda DLN
         iny
         BRD
         sta LFL
+        and #$F8                ; Bits 3..7: Zentrier-Versatz / 4
+        lsr
+        sta CENX
         iny
         BRD
         sta LMG
@@ -842,9 +903,38 @@ ln_get: lda DLN
         sta LEND
         rts
 
+; Textfarbe am Anfang der Zeile DLN -> DTXC (Zeile davor gezeichnet: weiter so)
+ln_col: lda WHASC
+        bne @s
+        stz DTXC
+        rts
+@s:     lda DLN
+        dec a
+        cmp DLNP
+        php
+        lda DLN
+        sta DLNP
+        plp
+        beq @r
+        stz DTXC                ; sonst rueckwaerts nach $12 suchen
+        ldy LPOS
+@l:     cpy #WB_TXT+2
+        bcc @r
+        dey
+        BRD
+        cmp #$12
+        bne @l
+        iny
+        BRD
+        dey
+        cmp #16
+        bcs @l
+        sta DTXC
+@r:     rts
 ; Zeile DLN bei DLY zeichnen
 ln_draw:
         jsr ln_get
+        jsr ln_col              ; Farbe am Zeilenanfang
         lda LFL                 ; Bildzeile
         and #4
         beq @tl
@@ -914,7 +1004,14 @@ ln_draw:
         and #$FFFD
         sta LFL
         jmp @nx
-@n2:    cmp #$10
+@n2:    cmp #$12                ; Textfarbe: $12 c
+        bne @n2c
+        iny
+        BRD
+        sta DTXC
+        inc LPOS
+        jmp @nx
+@n2c:   cmp #$10
         bne @n3
         stz WDBOLD
         lda LFL
@@ -990,7 +1087,7 @@ ln_draw:
         beq @blk
         lda #LINKC
         bra @sc
-@blk:   lda #BLACK
+@blk:   lda DTXC
 @sc:    cmp DCOL
         beq @sk
         sta DCOL
@@ -1071,6 +1168,8 @@ mg_x:   sta HT
         asl                     ; *6
         clc
         adc #WX+8
+        clc
+        adc CENX                ; zentrierte Zeile
         rts
 
 ; ================= Fenstertitel =================
@@ -1089,6 +1188,7 @@ web_title:
         lda #1
         sta WDBOLD
         JSLF xf_wd_chars
+        JSLF xf_tab_ttl         ; "(2/3)" bei mehreren Reitern
         stz WDBOLD
         rts
 @def:   WS ws_inet
@@ -1107,11 +1207,13 @@ lay_all:
         stz LFL
         stz LMG
         stz LLK
+        stz LCEN
+        stz LCL
         jsr lay_new
 @l:     lda LPOS
         cmp TXTEND
         bcc @go
-        rts
+        jmp lay_cen             ; letzte Zeile zentrieren
 @go:    tay
         BRD
         cmp #$20
@@ -1144,7 +1246,12 @@ lay_all:
         sta LFL
         inc LPOS
         bra @l
-@c3:    cmp #$10
+@c3:    cmp #$12                ; Farbe: 2 Bytes, keine Breite
+        bne @c3b
+        inc LPOS
+        inc LPOS
+        jmp @l
+@c3b:   cmp #$10
         bne @c4
         lda LFL
         and #$FFFE
@@ -1207,6 +1314,7 @@ lay_all:
         beq @tf
         jmp @wrp
 @tf:    sta WLX
+        sta BRW
         inc LCH
         inc LPOS
         inc LPOS
@@ -1246,7 +1354,7 @@ lay_all:
 @c8f:   cmp #$18                ; Eingabefeld / Knopf: feste Breite, 2 Bytes
         beq @fld
         cmp #$19
-        bne @skip
+        bne @cen
 @fld:   tax
         iny
         BRD
@@ -1272,6 +1380,15 @@ lay_all:
         inc LPOS
         inc LPOS
         jmp @l
+@cen:   cmp #$1E                ; zentrieren an / aus
+        bne @cn2
+        lda #1
+        sta LCEN
+        sta LCL
+        bra @skip
+@cn2:   cmp #$1F
+        bne @skip
+        stz LCEN
 @skip:  inc LPOS
         jmp @l
 @vis:   jsr cw
@@ -1289,7 +1406,9 @@ lay_all:
         beq @fit
         lda LCH
         beq @fit
-@wrp:   lda BRP                 ; umbrechen
+@wrp:   lda BRW                 ; Breite bis zur Umbruchstelle
+        sta LWID
+        lda BRP                 ; umbrechen
         cmp #$FFFF
         beq @force
         sta LPOS
@@ -1317,7 +1436,9 @@ lay_all:
         beq @br
         cmp #$17
         bne @nbr
-@br:    lda LPOS
+@br:    lda WLX
+        sta BRW
+        lda LPOS
         sta BRP
         lda LFL
         sta BRF
@@ -1359,6 +1480,7 @@ mg_w:   sta HT
 
 ; neue Zeile ab LPOS mit aktuellem Zustand. C=1 wenn Tabelle voll
 lay_new:
+        jsr lay_cen             ; vorige Zeile zentrieren
         lda NLINES
         cmp #MAXLN
         bcc @ok
@@ -1391,7 +1513,50 @@ lay_new:
         stz LCH
         lda #$FFFF
         sta BRP
+        sta LWID
+        lda LCEN
+        sta LCL
         clc
+        rts
+; vorige Zeile (NLINES-1) zentrieren, wenn sie zentriert ist: Versatz in LFL Bits 3..7
+lay_cen:
+        lda LCL
+        beq @r
+        lda NLINES
+        beq @r
+        dec a
+        asl
+        sta HT
+        asl
+        clc
+        adc HT
+        clc
+        adc #WB_LIN+2
+        tay
+        lda LWID
+        cmp #$FFFF
+        bne @w
+        lda WLX
+@w:     sta HT
+        lda WRAPW
+        sec
+        sbc HT
+        bcc @r
+        lsr                     ; halber Rest, in 4-Punkt-Stufen
+        lsr
+        lsr
+        cmp #32
+        bcc @s
+        lda #31
+@s:     asl
+        asl
+        asl
+        sta HT
+        BRD
+        and #7
+        ora HT
+        BWR
+@r:     stz LCL
         rts
 
 ; ================= Klicks =================
@@ -1451,15 +1616,21 @@ web_click:
         jmp img_open
 @g2:    cpx #2
         bne @fo
-        jmp f_submit            ; Knopf
+        jmp f_btn               ; Knopf (onclick)
 @fo:    pha                     ; Auswahl: weiterschalten
         jsr fld_rec
         tay
         BRD
         cmp #5
-        bne @fo2
+        bne @fo1
         pla
         jmp sel_next
+@fo1:   cmp #6                  ; Ankreuz-/Optionsfeld umschalten
+        bcc @fo2
+        pla
+        JSLF xf_chk_click
+        CALL redraw_cont
+        rts
 @fo2:   pla
         sta FFOC                ; Feld: Schreibmarke hinein
         lda #$FFFF
@@ -1492,13 +1663,30 @@ web_click:
 @cd:    ldy #WB_HREF
         lda UN
         BWR
-        jsr url_join
+        JSLF xf_js_lclick       ; "javascript:..."?
+        bcc @nj
+        cmp #1
+        beq @nj
+        jmp js_act
+@nj:    jsr url_join
         bcc @ok
         WS ws_nolink
         ldx #0
         jmp st_set
 @ok:    stz WBACK
-        jmp web_go
+        lda EVREC+14            ; Wahltaste + Klick: Menue fuer den Link
+        and #$0800
+        beq @gw
+        JSLF xf_lnk_menu        ; 1 oeffnen, 2 speichern, sonst nichts
+        cmp #1
+        beq @gw
+        cmp #2
+        bne @gr
+        lda #1
+        sta WSAVE
+        sta WBACK
+@gw:    jmp web_go
+@gr:    rts
 
 ; Link unter der Maus? C=1, A = Offset des $01
 link_hit:
@@ -1565,7 +1753,11 @@ link_hit:
         and #$FFFD
         sta LFL
         jmp @nx
-@n2:    cmp #$10
+@n2:    cmp #$12
+        bne @n2h
+        inc LPOS
+        jmp @nx
+@n2h:   cmp #$10
         bne @n3
         lda LFL
         and #$FFFE
@@ -1696,10 +1888,35 @@ web_key:
         bne @kp
         jmp web_favs
 @kp:    cmp #$10                ; Strg-P: Bild der Seite in Paint
-        bne @k2
+        bne @kf
         JSLF xf_pt_img
         rts
-@k2:    ldx ADRFOC
+@kf:    cmp #$06                ; Strg-F / Strg-G: auf der Seite suchen
+        beq @kff
+        cmp #$07
+        bne @k2
+@kff:   JSLF xf_wfkey
+        rts
+@k2:    JSLF xf_tab_key         ; Strg-T/N/W: Reiter
+        bcc @k2n
+        cmp #1
+        bne @k2r
+        jmp web_home
+@k2r:   cmp #2
+        bne @k2x
+        jmp web_go
+@k2x:   rts
+@k2n:   lda EVREC+14            ; Apfel-V: Ablage in die Adresszeile
+        and #$0100
+        beq @k2a
+        lda KEYC
+        ora #$20
+        cmp #'v'
+        bne @k2a
+        JSLF xf_adr_paste
+        rts
+@k2a:   lda KEYC
+@k2b:   ldx ADRFOC
         bne @adr
         ; Seite blaettern
         cmp #$0A
@@ -1758,6 +1975,13 @@ web_key:
 @a0:
         stz ADRFOC
         stz ADRSEL
+        ldy #WB_URL+1           ; "/Text": auf der Seite suchen
+        BRD
+        cmp #'/'
+        bne @a0g
+        JSLF xf_wfind
+        rts
+@a0g:
         ldx #WB_URL             ; Adresse -> Ziel
         ldy #WB_TURL
         jsr bs_copy
@@ -1993,6 +2217,7 @@ web_back:
         sta WRPAGE
         lda #1
         sta WBACK
+        JSLF xf_wc_back         ; aus dem Speicher? (setzt WCRES)
         jmp web_go
 
 ; Verlaufseintrag A -> Offset
@@ -2032,6 +2257,7 @@ bs_copy:
 ; aktuelle Seite in den Verlauf (aelteste faellt heraus)
 his_push:
         JSLF xf_hist_add        ; auch in die Verlaufsliste (about:verlauf)
+        JSLF xf_wc_save         ; Seite fuer "Zurueck" im Speicher merken
         ldy #WB_BASE
         BRD
         beq @r
@@ -2064,13 +2290,48 @@ his_push:
         inc HISN
 @r:     rts
 
+; Ergebnis eines Skripts (A, X siehe js6.inc)
+js_act: cmp #1
+        bne @2
+        jsr net_ptr0
+        jsr url_join
+        bcs @r
+        stz WBACK
+        jmp web_go
+@2:     cmp #2
+        bne @3
+        jmp web_back
+@3:     cmp #3
+        bne @4
+        jmp web_reload
+@4:     cmp #4
+        bne @5
+        CALL redraw_cont
+@r:     rts
+@5:     cmp #5
+        bne @r
+        lda #1
+        sta JSNS
+        txa
+        jmp f_submit
+
 ; Ziel WB_TURL laden und anzeigen
 web_go: jsr net_ptr0
         lda WBACK
         bne @nb
         jsr his_push
-@nb:    jsr web_load
-        stz WSAVE
+@nb:    lda WCRES               ; Zurueck aus dem Speicher: nicht laden
+        bne @cr
+        jsr web_load
+        bra @cl
+@cr:    stz WCRES
+@cl:    stz WSAVE
+        lda JSGO                ; Skript will woanders hin
+        beq @nj
+        stz JSGO
+        ldx JSFX
+        jmp js_act
+@nj:
         lda VTON                ; Vollbild-Terminal hat den Bildschirm
         beq @nvt
         rts
@@ -2100,6 +2361,9 @@ web_go: jsr net_ptr0
 
 ; ================= Laden =================
 web_load:
+        stz CGSMALL
+        stz JSON
+        stz JSUSE
         stz UPDCHK
         stz NABORT
         stz WREDIR
@@ -2111,6 +2375,7 @@ web_load:
 @nt:
 web_again:                      ; (auch vom Telefonbuch: WB_TURL laden)
 @again: jsr net_ptr0
+        JSLF xf_gem_rw          ; gemini:// ueber portal.mozz.us
         jsr url_parse
         bcc @p
         WS ws_e_url
@@ -2145,7 +2410,14 @@ web_again:                      ; (auch vom Telefonbuch: WB_TURL laden)
         jmp ftp_pg
 @n3d:
         lda USCH                ; https: Karte mit TLS (CoGS, FujiNet)
-        cmp #1                  ; oder ueber einen Proxy (about:proxy=...)
+        cmp #10                 ; pops://: nur mit TLS-Karte
+        bne @n3e
+        lda NCAPS
+        and #CAP_TLS
+        bne @tls
+        WS ws_e_tls
+        jmp err_page
+@n3e:   cmp #1                  ; oder ueber einen Proxy (about:proxy=...)
         bne @ns
         lda NCAPS
         and #CAP_TLS
@@ -2195,10 +2467,25 @@ web_again:                      ; (auch vom Telefonbuch: WB_TURL laden)
         cmp #7
         bne @co0
         jmp ftp_go
-@co0:   cmp #4
+@co0:   cmp #8                  ; pop://, news://: Dialog in X5
+        bcc @co8
+        JSLF xf_mn_run
+        bcc @mn
+        JSLF xf_tcp_close
+        jmp net_err
+@mn:    jmp ftp_pg
+@co8:   cmp #4
         bcc @co1
         jmp tn_start
-@co1:   jsr req_build
+@co1:   lda WPOST               ; Datei hochladen: Bank X6 sendet
+        cmp #2
+        bne @co1r
+        stz WPOST
+        JSLF xf_up_send
+        bcc @wr
+        JSLF xf_tcp_close
+        jmp net_err
+@co1r:  jsr req_build
         stz WPOST               ; Weiterleitungen danach mit GET
         bcc @rq
         JSLF xf_tcp_close
@@ -2338,9 +2625,12 @@ web_again:                      ; (auch vom Telefonbuch: WB_TURL laden)
 ; ftp://: Steuerverbindung steht (FujiNet: Daten kommen gleich)
 ftp_go: JSLF xf_ftp_run
         bcc @rd
+        pha
+        JSLF xf_tcp_close       ; (Seite steht: Steuerverbindung auch zu)
+        pla
         cmp #$FFFF
-        beq ftp_pg
-        JSLF xf_tcp_close
+        bne *+5
+        jmp ftp_pg
         jmp net_err
 @rd:    stz WPTR
         lda #$8000
@@ -2499,6 +2789,7 @@ net_err:
 ; Seite fertig: Zeilen, Basis-Adresse, Anzeige
 page_done:
         jsr net_ptr0
+        JSLF xf_js_done
         ldx #WB_TURL
         ldy #WB_BASE
         jsr bs_copy

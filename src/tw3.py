@@ -92,7 +92,7 @@ check(bstr(0xFC00) == b'L' and w('STMSG') == lbl['ws_nolink'], 'mailto: nicht un
 go('test.local/big')
 b = w('NWB') << 16
 txt = bytes(cpu.mem[b + 0x8000:b + w('TXTEND')])
-check(w('TXTEND') > 0xBF00 and txt.endswith(bytes([0x5B]) + b'Seite gek' + bytes([0x82]) + b'rzt - zu gro' + bytes([0x86]) + b']'), 'grosse Seite gekuerzt (%d Zeilen)' % w('NLINES'))
+check(w('TXTEND') > 0xBF00 and txt.endswith(b'[Seite gek' + bytes([0x82]) + b'rzt] \x01\x0dabout:zweiterWeiterlesen\x02'), 'grosse Seite gekuerzt (%d Zeilen)' % w('NLINES'))
 # Bildlaufleiste: unten in die Spur klicken
 p0 = w('PAGE')
 click(wx() + cpu.rd16(ADDR + lbl['wrecs'] + 22) - 12, wy() + 120)

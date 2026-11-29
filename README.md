@@ -4,21 +4,22 @@
 
 ### A Windows 95 style desktop for the Apple IIgs
 
-*Start menu · Taskbar · Explorer · Recycle Bin · Web browser · FTP · Telnet & SSH · MS-DOS prompt · Notepad · Paint · Solitaire · Minesweeper · CD Player*
+*Start menu · Taskbar · Explorer · Recycle Bin · Web browser with JavaScript · Web server · FTP · Telnet & SSH · IRC · E-mail · MS-DOS prompt · Notepad · Paint · Solitaire · Pinball · CD Player*
 
 ![Platform](https://img.shields.io/badge/platform-Apple%20IIgs-6e5494)
 ![CPU](https://img.shields.io/badge/CPU-WDC%2065C816-blue)
 ![OS](https://img.shields.io/badge/runs%20on-GS%2FOS-informational)
-![Build](https://img.shields.io/badge/build-2.1.47-brightgreen)
+![Build](https://img.shields.io/badge/build-2.1.63-brightgreen)
 ![Assembler](https://img.shields.io/badge/assembler-ca65-orange)
 ![UI](https://img.shields.io/badge/UI-English%20%7C%20Deutsch-lightgrey)
 ![Network](https://img.shields.io/badge/network-Uthernet%20II%20%7C%20CoGS%20%7C%20FujiNet%20%7C%20Marinetti%20%7C%20Wi--Fi%20modem-9cf)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
 <img src="docs/screenshots/boot.png" width="720" alt="GS/OS95 boot screen">
 
 *What if Redmond had shipped Windows 95 for the Apple IIgs in 1995?*
 
-**[📖 User Manual](docs/Manual.md)** · **[📖 Benutzerhandbuch](docs/Handbuch.md)** · **[📜 Version history](docs/README_EN.txt)** · **[💾 Disk image](image/)**
+**[📖 User Manual](docs/Manual.md)** · **[📖 Benutzerhandbuch](docs/Handbuch.md)** · **[📜 Version history](docs/README_EN.txt)** · **[💾 Disk image](image/)** · **[⚖️ GPLv3](LICENSE)**
 
 </div>
 
@@ -63,6 +64,7 @@
 - [FAQ](#faq)
 - [Contributing](#contributing)
 - [Credits](#credits)
+- [License](#license)
 - [A note on Apple files](#a-note-on-apple-files)
 
 ---
@@ -79,15 +81,18 @@ browser, FTP and Gopher clients, a full-screen ANSI terminal with ZMODEM, SSH, I
 weather forecast and access to the Asimov software archive. Your Apple IIgs can download software from
 the Internet and write it straight to its own disks.
 
-Everything is written in **65816 assembly** for a stock 2.8 MHz Apple IIgs. The program is about
-250 KB of hand-written code and data spread across five 64 KB code banks. It sits on top of GS/OS and
+Everything is written in **65816 assembly** for a stock 2.8 MHz Apple IIgs: more than 110,000 lines of
+hand-written source, assembled into seven code banks of up to 64 KB each. It sits on top of GS/OS and
 the Apple IIgs Toolbox, so desk accessories, control panels and ordinary GS/OS applications keep
 working. With the companion system extension **GSOS95.INIT**, those applications get the Win95 look as
 well.
 
 Development and testing happen in the [GSSquared](https://github.com/jawaidbazyar2/gssquared)
-emulator. A purpose-built 65816 test emulator runs scripted sessions against every build. Tests on
-real hardware are under way.
+emulator. A purpose-built 65816 test emulator runs more than 75 scripted test sessions against every
+build, with simulated network cards, servers and disks. Tests on real hardware are under way, and
+community members such as Rob Perissi have already sent fixes found on real machines.
+
+GS/OS95 is free software under the [GNU General Public License v3](LICENSE).
 
 ---
 
@@ -99,17 +104,25 @@ real hardware are under way.
 | 🗂️ **Explorer** | Icon and detail views, folder tree, sorting, six resizable windows, drag & drop, multi-select, copy/move with progress, find, properties with previews |
 | 🗑️ **Recycle Bin** | With restore to the original location |
 | 🎨 **System-wide theme** | GSOS95.INIT restyles title bars, buttons, check boxes and Open/Save dialogs of *all* GS/OS applications |
-| 🌐 **Web browser** | HTTP/HTTPS, inline GIFs, tables, forms, cookies, downloads, bookmarks with folders, history, choice of search engine |
+| 🌐 **Web browser** | HTTP/HTTPS, inline GIFs, tables, forms with file upload, text colours, tabs, cookies, downloads, bookmarks with folders, history, choice of search engine |
+| ⚡ **JavaScript** | A small 90s-style interpreter: `document.write`, `alert`/`confirm`, `onclick`, `onsubmit`, `onload`, `javascript:` links, form fields, `Math`, dates |
+| 🛰️ **Web server** | Serve the folder `*:WEB` from your IIgs to any browser on the network (Uthernet II) |
+| 📦 **ShrinkIt** | Double-click `.shk`, `.sdk` and `.bxy` archives to unpack them, disk images included |
 | 📡 **Five network options** | Uthernet II, CoGS, FujiNet, Marinetti (any link layer) and Wi-Fi modems, with drivers written from scratch |
-| 🖥️ **Terminal** | 80×25 ANSI/VT100 with the CP437 character set, BBS phone book, ZMODEM/XMODEM/YMODEM, SSH |
-| 📂 **FTP & Gopher** | Directory listings as clickable pages, downloads to `*:Downloads` |
-| ⌨️ **MS-DOS prompt** | `DIR`, `TYPE`, `PING`, `NSLOOKUP`, `IPCONFIG`, `FINGER` and friends |
-| 📝 **Notepad** | Edit text files with word wrap, umlauts and fast scrolling |
+| 🖥️ **Terminal** | 80×25 ANSI/VT100 with the CP437 character set, BBS phone book, ZMODEM (both ways)/XMODEM/YMODEM, SSH, IRC in mIRC style with a nick list |
+| 📂 **FTP & Gopher** | Directory listings as clickable pages, downloads to `*:Downloads`, login with `ftp://user:pw@host/`, uploads |
+| ⌨️ **MS-DOS prompt** | `DIR`, `TYPE`, `PING`, `NSLOOKUP`, `IPCONFIG`, `FINGER`, `WHOIS`, `DICT`, `CURL`, `WIKI`, `NEWS`, `WEATHER` and friends |
+| 📝 **Notepad** | Word wrap, selection with mouse and Shift-arrows, clipboard, find & replace, undo, printing |
+| ✉️ **E-mail** | POP3 inbox and messages (quoted-printable, Base64, multipart), sending via SMTP with AUTH LOGIN, TLS with CoGS |
+| 📰 **Newsgroups** | NNTP reader for comp.sys.apple2 and friends: overview, articles, login |
+| 🧰 **System tools** | System Monitor, drive properties with a 3D pie chart, ScanDisk and Defrag (read-only animations of the real volume bitmap) |
+| ⌨️ **ProDOS prompt** | `]` prompt with `CAT`, `PREFIX`, `-PROGRAM`, `BYE` |
 | 📅 **Date/Time** | Click the clock for a month calendar and an analog clock face |
 | 🖌️ **Paint** | 12 tools including ellipses, fill, colour picker and text; grab pictures from web pages |
-| 🃏 **Games** | Solitaire (Klondike, with the famous bouncing cards) and Minesweeper |
+| 🃏 **Games** | Solitaire (Klondike, with the famous bouncing cards), FreeCell (Microsoft's deals #1–32000), Hearts against three computer players, Spider Solitaire, Pinball, a SkiFree-style ski run and Minesweeper |
+| 📝 **Accessories** | Sticky Note, Appointments & Alarm with reminders, scientific Calculator, picture viewer with slide show |
 | 💿 **CD Player** | Audio CDs on SCSI CD-ROM drives, track names from CDDB |
-| 💙 **Boss key** | A pixel-perfect Windows 95 blue screen on Option-Apple-C |
+| 💙 **Boss key** | A pixel-perfect Windows 95 blue screen on Option-Apple-C, and optional (off by default) simulated crashes |
 
 ---
 
@@ -131,6 +144,9 @@ real hardware are under way.
 | <img src="docs/screenshots/browser.png" width="280"><br>**Web browser start page** | <img src="docs/screenshots/browser_images.png" width="280"><br>**GIF images inline** | <img src="docs/screenshots/bookmarks.png" width="280"><br>**Bookmarks with folders** |
 | <img src="docs/screenshots/ftp.png" width="280"><br>**FTP directory listing** | <img src="docs/screenshots/archive.png" width="280"><br>**Asimov software archive** | <img src="docs/screenshots/news.png" width="280"><br>**RSS news** |
 | <img src="docs/screenshots/terminal.png" width="280"><br>**ANSI terminal with ZMODEM** | <img src="docs/screenshots/ssh.png" width="280"><br>**SSH over FujiNet** | <img src="docs/screenshots/msdos.png" width="280"><br>**MS-DOS prompt with FINGER** |
+| <img src="docs/screenshots/mail_inbox.png" width="280"><br>**E-mail inbox (POP3)** | <img src="docs/screenshots/mail.png" width="280"><br>**Reading a message** | <img src="docs/screenshots/newsgroups.png" width="280"><br>**comp.sys.apple2 over NNTP** |
+| <img src="docs/screenshots/browser_js.png" width="280"><br>**JavaScript on a 90s home page** | <img src="docs/screenshots/webserver.png" width="280"><br>**Web server on the IIgs** | <img src="docs/screenshots/browser_form.png" width="280"><br>**Forms with check boxes and passwords** |
+| <img src="docs/screenshots/mail_reply.png" width="280"><br>**Replying to an e-mail** | <img src="docs/screenshots/mail_settings.png" width="280"><br>**about:email account settings** | <img src="docs/screenshots/ftp_upload.png" width="280"><br>**FTP with login and upload** |
 
 ### Programs
 
@@ -138,7 +154,10 @@ real hardware are under way.
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/paint.png" width="280"><br>**Paint** | <img src="docs/screenshots/paint_from_web.png" width="280"><br>**A web picture in Paint** | <img src="docs/screenshots/solitaire.png" width="280"><br>**Solitaire** |
 | <img src="docs/screenshots/notepad.png" width="280"><br>**Notepad** | <img src="docs/screenshots/calendar.png" width="280"><br>**Date/Time with calendar** | <img src="docs/screenshots/calculator.png" width="280"><br>**Calculator** |
-| <img src="docs/screenshots/cdplayer.png" width="280"><br>**CD Player** | <img src="docs/screenshots/screensaver.png" width="280"><br>**Mystify-style screen saver** | |
+| <img src="docs/screenshots/cdplayer.png" width="280"><br>**CD Player** | <img src="docs/screenshots/screensaver.png" width="280"><br>**Mystify-style screen saver** | <img src="docs/screenshots/freecell.png" width="280"><br>**FreeCell, game #1** |
+| <img src="docs/screenshots/hearts.png" width="280"><br>**Hearts** | <img src="docs/screenshots/pinball.png" width="280"><br>**Pinball** | <img src="docs/screenshots/mail_send.png" width="280"><br>**Writing an e-mail in Notepad** | |
+| <img src="docs/screenshots/sysmon.png" width="280"><br>**System Monitor** | <img src="docs/screenshots/drives.png" width="280"><br>**Drive properties with pie chart** | <img src="docs/screenshots/scandisk.png" width="280"><br>**ScanDisk on the real volume bitmap** |
+| <img src="docs/screenshots/defrag.png" width="280"><br>**Disk Defragmenter (just for show)** | <img src="docs/screenshots/prodos.png" width="280"><br>**ProDOS prompt** | <img src="docs/screenshots/crash.png" width="280"><br>**"Program not responding" (opt-in)** |
 
 <div align="center">
 <img src="docs/screenshots/bluescreen.png" width="480"><br>
@@ -164,7 +183,7 @@ GS/OS95 desktop, the system extension and the boot screen.
 
 ### Running it in an emulator
 
-1. Download [`image/GSOS95_v2147_System.hdv`](image/).
+1. Download [`image/GSOS95_v2153_System.hdv`](image/).
 2. Mount it as a hard disk in **slot 7, drive 1** and boot.
 
 **GSSquared** (recommended). For networking, add an Uthernet II card to your configuration:
@@ -308,11 +327,30 @@ GS/OS95 brings its **own drivers** and does not need Marinetti, though it can us
 - Pages of any size are streamed; up to 16 KB of text is shown per page.
 - Headings, paragraphs, lists, block quotes, tables with measured columns, `<pre>` and rules.
 - UTF-8, Latin-1 and Windows-1252 with HTML entities. Scripts and styles are skipped.
-- **Inline GIF images** (up to 8 per page), mapped to the 16 desktop colours. Click one to view it full
-  size.
+- **Inline images** (up to 8 per page), mapped to the 16 desktop colours. GIFs are loaded directly;
+  JPEG, PNG and WebP are fetched through the free wsrv.nl service as small GIFs (160 x 100), even from
+  https sites without a TLS card. Click one to view it full size.
+- Hidden parts of a page are left out: the `hidden` attribute, `style="display:none"` and
+  `aria-hidden="true"` (menus, pop-ups and screen-reader-only text of modern sites).
+- **Find on page**: Ctrl-F (or type `/word` into the address bar), Ctrl-G finds the next match.
+- **Back is instant**: the last three pages are kept in memory; images are fetched again.
+- **Centred text**: `<center>`, `align="center"` and `text-align:center` on paragraphs, divs and headings.
+- **Long pages**: after 16 KB of text a *Read on* link loads the next part of the page.
+- **Progress**: while loading, the status bar shows percent and a bar when the server sends the length.
+- **Link menu**: Option-click on a link offers *Open link*, *Save target* and *Copy address* (paste in
+  Notepad with Apple-V).
 
-**Forms:** text fields with a real cursor, hidden fields, check boxes, buttons, `<select>` and
-`<textarea>`; GET and POST.
+**Forms:** text fields with a real cursor, password fields (shown as stars), hidden fields, check
+boxes and radio buttons you can click, buttons, `<select>` and `<textarea>`; GET and POST.
+
+**JavaScript (90s style):** `<script>` blocks run while the page loads and `document.write` output appears
+in place; `alert`/`confirm`/`prompt` open a message window; `onclick` (links and buttons, also
+`type=button`), `onsubmit` (`return false` stops sending), `<body onload>` and `javascript:` links work.
+Scripts can read and set form fields, load pages (`location.href`, `history.back()`) and use `Math`, dates,
+strings and arrays. Numbers are fixed point with three decimals. No `onmouseover`, timers or external
+`<script src>` files. A script with an error is skipped; the rest of the page shows as before.
+
+![JavaScript in the browser](docs/screenshots/browser_js.png)
 
 **Protocols:** `http`, `https`, `gopher`, `ftp`, `telnet`, `ssh`, `irc`.
 
@@ -324,7 +362,8 @@ GS/OS95 brings its **own drivers** and does not need Marinetti, though it can us
   DuckDuckGo HTML version.
 
 **Downloads:** anything that is not a page goes to `*:Downloads` with a ProDOS file type derived from
-its extension (`.shk`, `.bxy`, `.2mg`, `.gif`, `.txt`, `.s16` …). Ctrl-S saves the current page.
+its extension (`.shk`, `.bxy`, `.2mg`, `.gif`, `.txt`, `.s16` …). Ctrl-S saves the current page,
+Option-click on a link opens a menu to save its target.
 
 **FTP:** `ftp://host/path/` shows a directory as a page with folders, sizes and an up link. Click a file
 to download it. It parses Unix, DOS/IIS and plain name listings.
@@ -361,10 +400,13 @@ to download it. It parses Unix, DOS/IIS and plain name listings.
 - **BBS phone book** with up to 8 entries, plus "connect directly". It comes pre-filled with Captain's
   Quarters and Electronic Chicken.
 - **File transfer**: ZMODEM downloads start automatically. XMODEM (128/1K, CRC/checksum) and YMODEM
-  batch receive with Apple-D, XMODEM send with Apple-U.
+  batch receive with Apple-D, XMODEM send with Apple-U, **ZMODEM send with Apple-Z** (sends `rz`, then
+  the file in 512-byte data packets with CRC-16).
 - **SSH** through the FujiNet: `ssh://user@host`. The password prompt appears in the terminal.
-- **IRC**: `irc://host/channel` in the browser window. It logs in, answers PING and joins the channel;
-  `/msg`, `/join`, `/nick` and `/quit` work.
+- **IRC**: `irc://[nick[:password]@]host/channel` in the browser window, mIRC style: timestamps, `<nick>`,
+  `* actions`, private messages and notices, joins/parts as sentences, names list, mIRC bold (colours
+  filtered), UTF-8, your nickname highlighted, CTCP VERSION/PING answered. Commands `/join` (switches the
+  input channel), `/msg`, `/me`, `/query`, `/part`, `/names`, `/nick`, `/quit`; others go to the server as is.
 
 ### MS-DOS prompt
 
@@ -381,7 +423,27 @@ anything on disk.
 | `NSLOOKUP host` | DNS lookup |
 | `IPCONFIG`, `WINIPCFG` | card, IP, mask, gateway, DNS, DHCP, MAC |
 | `FINGER user@host` | the classic finger protocol |
+| `WHOIS domain` | who owns a domain (IANA referral, then the registry) |
+| `DICT word` | dictionary lookup on dict.org |
+| `CURL address` | fetch a web page as plain text |
+| `WEATHER place` | weather report from wttr.in (also `WETTER`) |
+| `WIKI term`, `NEWS [feed]` | Wikipedia summary, feed headlines |
+| `TELNET`, `FTP`, `TIME /SYNC` | open a connection, set the clock |
 | `HELP`, `EXIT` | help, back to the desktop |
+
+### ProDOS prompt
+
+*Start > Programs > Tools > ProDOS* opens the same full-screen terminal with an Applesoft-style `]`
+prompt. Paths are written the ProDOS way (`/SYSTEM.DISK/SYSTEM`) and are relative to the prefix.
+
+| Command | |
+|---|---|
+| `CAT`, `CATALOG` | directory with name, type (`SYS`, `S16`, `TXT`, `DIR` …), blocks and date, plus blocks free/used/total |
+| `PREFIX`, `PREFIX /VOL/DIR`, `PREFIX DIR` | show or set the prefix |
+| `-NAME` | run a `SYS`, `S16` or `EXE` program (GS/OS95 comes back when it quits) |
+| `HOME`, `HELP`, `MSDOS`, `BYE` | clear, help, switch to the MS-DOS prompt, quit |
+
+Unknown commands answer `?SYNTAX ERROR`, of course.
 
 ### Paint
 
@@ -412,9 +474,83 @@ Notepad*):
 - Scrolling moves the screen with the 65816 block-move instruction.
 - Apple-S saves; new texts ask for a path in the status bar. Apple-N starts a new text. Esc closes and
   asks first if there are unsaved changes.
+- **Selection**: drag with the mouse, Shift-click, Shift with any cursor key, Apple-A for everything.
+  Typing replaces the selection.
+- **Clipboard**: Apple-C, Apple-X, Apple-V (up to 32,000 characters).
+- **Find and replace**: Apple-F finds (case-insensitive), Apple-G finds again, Apple-R replaces all.
+- **Undo**: Apple-Z undoes the last typing or deleting group; pressing it again redoes.
+- **Print**: Apple-P sends the text to `.PRINTER` (CR LF line endings, form feed at the end).
+- **E-mail**: Apple-E inserts a template (`To:`, `Subject:`, empty line), Apple-M sends the text.
+- Text is drawn with a fast path that writes the glyph bytes straight into screen memory.
+
+### E-mail and newsgroups
+
+The browser speaks two more protocols:
+
+- **`pop://name:password@server/`** shows the inbox (newest first, with sender, subject and date),
+  **`pop://…/3`** shows message 3. Encoded subjects (`=?UTF-8?Q?…?=`, `?B?`), quoted-printable,
+  Base64 and multipart messages (the text part is shown, HTML parts are rendered) are decoded.
+  **`pops://`** connects with TLS on port 995 through a CoGS card. Special characters in the password
+  are written as `%xx` (`@` = `%40`).
+- **`about:email`** keeps your account (POP3 server, SMTP server, name, password, sender address,
+  news server and news login) in `*:System:GSOS95.MAIL` and offers *Get mail* and *Read newsgroups*.
+  *Start > Programs > Internet > E-Mail* opens it.
+- **Replying and attachments**: a message page has a *Reply* link. It opens Notepad with `To:`,
+  `Subject: Re: …` and the original text quoted with `> `; Apple-M sends it. Attachments are listed
+  under the text; clicking one saves it (Base64 or quoted-printable decoded) to `*:Downloads:`.
+- **Sending attachments**: add a header line `Attach: *:Downloads:PICTURE` (or `Anhang:`) above the
+  empty line. The file goes out Base64-encoded as a second MIME part.
+- **Sending**: write the mail in Notepad (Apple-E inserts `To:` and `Subject:`), then Apple-M. GS/OS95
+  speaks SMTP with `EHLO`, `AUTH LOGIN` (if a name is set), several recipients separated by commas,
+  UTF-8 for umlauts and an RFC 2047 encoded subject. Port 465 is encrypted with the CoGS card;
+  ports 25 and 587 are plain.
+- **`news://server/`** lists the Apple II groups; **`news://server/comp.sys.apple2`** shows the last
+  30 articles (XOVER) with a link to older ones; clicking an article shows it. `news://name:pw@…`
+  logs in with `AUTHINFO`. *Start > Programs > Internet > Newsgroups* goes to the news server from
+  `about:email`.
+- **Posting**: an article page has *Reply*, a group page has *New article*. Notepad opens with
+  `Newsgroups:`, `Subject:` and (for replies) `References:` and the quoted text; Apple-M posts it with
+  NNTP `POST` to the news server from `about:email` (with `AUTHINFO` if a news login is set; port 563
+  is encrypted with the CoGS card).
+
+### System tools
+
+*Start > Programs > Tools* now also has:
+
+- **System Monitor**: processor speed, total/free memory and largest block, GS/OS and Toolbox
+  versions, the clock, a map of all memory banks (sampled with `FindHandle`) and the cards in slots
+  1–7 (from the slot ROM IDs: SmartPort, Disk II, printer, serial, mouse, clock … and the Uthernet II).
+  It has the switch for simulated crashes. **C** shows the crash dialog right away, **R** measures again.
+- **Drives**: properties of each volume with file system, used/free/capacity and a Windows 95 style
+  3D pie chart; `<` and `>` switch volumes.
+- **ScanDisk** reads the real ProDOS volume bitmap (read-only), shows it as a grid of clusters, checks
+  them one by one and compares the free blocks with what GS/OS reports.
+- **Disk Defragmenter** shows the same map and animates the clusters moving to the front, exactly like
+  Windows 95 – but it is a show: nothing on the disk is moved. For non-ProDOS volumes the map is
+  estimated from used/free.
+
+### Simulated crashes
+
+Off by default. When switched on in the System Monitor, about once every half hour a "Program not
+responding" dialog appears for the window in front (*End Task* closes simple windows; Notepad and Paint
+are never closed), and once in a while you get the blue screen. Purely for the 1995 experience –
+nothing really crashes.
 
 ### Games and accessories
 
+- **FreeCell**: game numbers 1–32000 deal exactly like Windows (Microsoft's random number
+  generator). Click a card, then where it goes; double-click puts a card in a free cell. Several cards
+  move at once as far as free cells and empty columns allow, and safe cards go to the foundations by
+  themselves. N new game, R restart, U undo.
+- **Hearts**: you against West, North and East, with the Windows rules: pass three cards (left,
+  right, across, none), the 2 of clubs leads, follow suit, no hearts until hearts are broken, no
+  points in the first trick. Hearts 1 point, queen of spades 13, all 26 shoots the moon. The game
+  ends at 100 points. N new game.
+- **Pinball**: one table with a dome, launch lane, three bumpers, two slingshots, three rollover lanes
+  (all three lit: bonus and a higher multiplier, up to x5) and two flippers, three balls and a high
+  score. Hold and release Space for the plunger; Z or Option for the left flipper, / or Apple for the
+  right one; Esc pauses. The ball is real 8.8 fixed-point physics in three sub-steps per frame,
+  timed by the system ticks, so the game runs at the same speed even if a frame is dropped.
 - **Solitaire**: Klondike as in Windows. Drag cards, double-click to a foundation, draw one or three,
   undo, score and timer, and the bouncing-card victory animation.
 - **Minesweeper**: 9 × 9 with 10 mines and a safe first click. Smiley button, mine counter, timer and
@@ -436,7 +572,7 @@ change.
 
 ### Screen savers and the boss key
 
-- Two screen savers, a **Starfield** and **Mystify-style lines**, take turns after 1–15 minutes
+- Three screen savers, **Mystify-style lines**, a **3D maze** and a **Starfield**, take turns after 1–15 minutes
   (off by default).
 - **Option-Apple-C** (or Ctrl-Apple-C in emulators without an Option key) shows a Windows 95 style
   "fatal exception 0E" blue screen. Any key brings the desktop back.
@@ -449,6 +585,10 @@ change.
 |---|---|---|
 | Notepad | Apple-S / Apple-N / Esc | save / new / close |
 | | Apple-arrows, Option-arrows, Ctrl-D | line & page, word, delete right |
+| | Shift-arrows, Apple-A | select |
+| | Apple-C / Apple-X / Apple-V / Apple-Z | copy / cut / paste / undo |
+| | Apple-F / Apple-G / Apple-R / Apple-P | find / again / replace / print |
+| | Apple-E / Apple-M | e-mail template / send |
 | Everywhere | Tab | Start menu |
 | | Apple-Tab | next window |
 | | Esc | close window, menu, dialog or desk accessory |
@@ -463,9 +603,16 @@ change.
 | Browser | Ctrl-R / Ctrl-D / Ctrl-B / Ctrl-S / Ctrl-P | reload / bookmark / bookmarks / save / picture to Paint |
 | | Left arrow, space, arrows | back, page, scroll |
 | Terminal | Apple-F | colour / grayscale |
-| | Apple-D / Apple-U | receive / send file |
+| | Apple-D / Apple-U / Apple-Z | receive / send (XMODEM) / send (ZMODEM) |
 | | Apple-Esc, Ctrl-] | hang up |
 | Solitaire | N, U, D, A | new, undo, draw 1/3, auto-move |
+| FreeCell | N, R, U | new game, restart, undo |
+| Hearts | N, Esc | new game, close |
+| Pinball | Space (hold/release), Z or Option, / or Apple, Esc, N | plunger, left flipper, right flipper, pause, new game |
+| Spider | Space or D, 1/2/4, U, N | deal, suits, undo, new game |
+| Ski Run | arrows, Space, Esc, N | steer, go, pause, new game |
+| System Monitor | C, R | show the crash dialog, measure again |
+| Drives | Left/Right | previous/next volume |
 | CD Player | space, S, E, L, I | play/pause, stop, eject, next drive, track names |
 
 ---
@@ -484,6 +631,7 @@ change.
 | `*:System:GSOS95.LZ` | bookmarks and history |
 | `*:System:GSOS95.LNK` | desktop shortcuts |
 | `*:System:GSOS95.BIN` | Recycle Bin origins |
+| `*:System:GSOS95.MAIL` | e-mail and news account (created by `about:email`) |
 | `*:Downloads` | downloaded files |
 
 ---
@@ -506,16 +654,23 @@ bar's frame and continues from the exact position.
 
 ### Program layout
 
-GS/OS95 is a single GS/OS application (`S16`) made of six OMF segments:
+GS/OS95 is a single GS/OS application (`S16`) made of eight OMF segments:
 
 | Segment | Size | Contents |
 |---|---|---|
 | 1 Main | 64 KB incl. BSS | event loop, windows, Explorer core, desktop, Toolbox glue |
 | 2 GFX + XCODE | 64 KB | icons, fonts, sprites, Finder functions, documents |
 | 3 XCODE2 | 64 KB | web browser, HTML engine, Start menu, UI strings |
-| 4 XCODE3 | 64 KB | network drivers, terminal, calculator, Solitaire, CD Player |
-| 5 XCODE4 | 64 KB | MS-DOS, SSH, Paint, FTP, bookmarks, screen saver, blue screen |
-| 6 Stack | 16 KB | direct page and stack |
+| 4 XCODE3 | 64 KB | network drivers, terminal, ZMODEM, calculator, Solitaire, CD Player |
+| 5 XCODE4 | 60 KB | MS-DOS and ProDOS prompts, SSH, Paint, FTP, bookmarks, Notepad, calendar, blue screen |
+| 6 XCODE5 | 56 KB | FreeCell, Hearts, Pinball, System Monitor, drives, ScanDisk/Defrag, simulated crashes, e-mail (with reply and attachments), news, FTP login/upload |
+| 7 XCODE6 | 51 KB | JavaScript interpreter, web server, ShrinkIt, Sticky Note, Appointments, picture viewer, IRC nick list, file upload |
+| 8 Stack | 16 KB | direct page and stack |
+
+The main bank is practically full, so new programs live in XCODE5. Its code runs with the data bank
+pointing at the main bank; its own variables are reached with 24-bit addresses (`LDAL`, `STAL` …
+macros in `app.s`). The linker lists those operands like far calls, so the loader fixes all three
+address bytes wherever GS/OS puts the segment.
 
 Code in different banks calls each other through generated far-call tables (`JSLF xf_…`) and
 trampolines (`CALL`). The OMF file carries about 23,000 relocation records. Compact SUPER records
@@ -558,19 +713,22 @@ sh mkboot61.sh                      # boot screen, BOOT95, START.GS.OS, GSOS95.S
 ```
 
 `buildapp.sh` checks far calls (`farcheck.py`), generates the assets, assembles `app.s` and links the
-five code banks with `mkomf2.py`. The linker runs once per bank with shifted base addresses, and the
+seven code banks with `mkomf2.py`. The linker runs once per bank with shifted base addresses, and the
 differences between those links yield the relocation table. If a branch is out of range, run
 `python3 tools/fixbr.py`.
 
 **Updating the disk image** (always start from a copy of the current image):
 
 ```sh
-cp ../image/GSOS95_v2147_System.hdv new.hdv
+cp ../image/GSOS95_v*_System.hdv new.hdv
 python3 update_app.py new.hdv GSOS95.S16
 python3 tools/update_file.py new.hdv SYSTEM/START.GS.OS sys/START.GS.OS.95
 python3 tools/update_file.py new.hdv SYSTEM/GSOS95.SPL sys/GSOS95.SPL
 python3 tools/update_file.py new.hdv SYSTEM/BOOT95 boot95x/BOOT95
 python3 tools/update_file.py new.hdv SYSTEM/SYSTEM.SETUP/SPLASH95 init95/SPLASH95
+python3 tools/update_file.py new.hdv SYSTEM/SYSTEM.SETUP/GSOS95.INIT init95/GSOS95.INIT
+python3 tools/inactive.py new.hdv   # Mr.Apple and DeskMaker inactive
+python3 tools/checkimg.py new.hdv   # image = current build, right build number
 python3 fsck.py new.hdv             # consistency check of the ProDOS volume
 ```
 
@@ -596,7 +754,13 @@ Simulated hardware:
 | `modemsim.py` | Hayes Wi-Fi modem |
 | `cdsim.py` | SCSI CD-ROM drive |
 
-There are about 120 test scripts. Some examples:
+Before running tests, build once: `sh buildapp.sh` writes `app.lbl` (used by almost every test) and
+`python3 init95/mkinit.py` writes `init95/init95.lbl` (for `ti*.py`). `tearly.py` takes an image path
+(argument or `GSOS95_IMG`) and otherwise uses the newest image in `../image`. The tests print
+`ALLES OK` (or `OK`). `t1.py` … `t69.py` are older one-off scripts from early development (some need
+files of an old build such as `gs95.lbl` or `/tmp/quack.rsrc`) and are not part of the suite.
+
+There are 77 test scripts in the suite. Some examples:
 
 ```sh
 cd src
@@ -606,7 +770,22 @@ python3 tlz.py      # bookmarks, folders, history, search engine, weather
 python3 tpaint.py   # Paint tools
 python3 tsol.py     # Solitaire
 python3 tdosnet.py  # MS-DOS network commands
-GSOS95_IMG=../image/GSOS95_v2147_System.hdv python3 tearly.py   # boot path inside the image
+python3 tmail.py    # POP3, NNTP and SMTP against fake servers
+python3 tfc.py      # FreeCell: Microsoft deal #1, moves, auto-play, win
+python3 tmail.py    # POP3, SMTP, NNTP incl. posting, reply, attachments in both directions
+python3 tbrw.py     # Browser: find, forms (password/check box/radio), Back from memory, hidden parts, JPEG via wsrv.nl
+python3 tjs1.py     # JavaScript: document.write, functions, loops, arrays, strings
+python3 tjs2.py     # JavaScript: onload, onclick, alert/confirm, javascript: links, onsubmit
+python3 tjs3.py     # JavaScript: 63 single cases from testpages/js_faelle.txt
+python3 trun.py     # Start > Run: typing, OK, message (from Rob Perissi's port)
+python3 tmouse.py   # Settings > Mouse: fast mouse on ROM 01 and ROM 3 (from Rob Perissi's port)
+python3 ttbar.py    # double-click on the left end of a title bar closes the window
+python3 tws.py      # Web server: *:WEB, index page, listing, redirect, files, 404/501, HEAD
+python3 tpb.py      # Pinball: plunger, flippers, bumpers, ball stays on the table, speed
+python3 thc.py      # Hearts: deal, passing, rules, 13 tricks, scoring
+python3 tx5.py      # System Monitor, drives, ScanDisk on a real ProDOS bitmap, Defrag, crash dialog
+python3 twx.py      # ZMODEM/XMODEM/YMODEM both ways with a fake BBS
+GSOS95_IMG=../image/GSOS95_v2153_System.hdv python3 tearly.py   # boot path inside the image
 ```
 
 Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all OK") or `FEHLER` ("error").
@@ -633,6 +812,12 @@ Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all O
 | `icons.s` | Finder icon files (`$CA`) |
 | `links.s`, `plist.s` | desktop shortcuts, Start menu lists |
 | `startsub.s` | Start menu submenus |
+| `x5.s` | XCODE5: dispatch for window kinds 29–33, text and drawing helpers |
+| `mon.inc`, `drv.inc`, `scan.inc` | System Monitor, drive properties with pie chart, ScanDisk/Defrag |
+| `fc.inc`, `hc.inc`, `pb.inc` + `pbgeom.inc` (from `mkpb.py`), `crash.inc` | FreeCell, Hearts, Pinball, simulated crashes |
+| `x5net.inc`, `x5mail.inc`, `x5reply.inc`, `x5ftp.inc` | POP3/NNTP pages, e-mail account, SMTP and NNTP posting, attachments, reply, FTP login/upload |
+| `pro.inc`, `zsend.inc` | ProDOS prompt, ZMODEM upload |
+| `mkx5str.py`, `x5texte.py` | XCODE5 strings (German/English) |
 | `settings.s` | Control Panel |
 | `desk.s`, `wdef.s` | desk accessories and their Win95 frame |
 | `more.s` | BASIC programs, volume copy, formatting |
@@ -653,6 +838,8 @@ Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all O
 | `html.inc` | HTML to formatted text |
 | `img.inc`, `gif.inc` | inline images, GIF decoder |
 | `forms.inc`, `lineed.inc` | forms, text field editor |
+| `wsrv.inc` | web server on socket 2 of the Uthernet II (XCODE6) |
+| `js.inc` … `js6.inc` | JavaScript: lexer and values, arithmetic, statements, objects, built-ins, browser glue and message window (XCODE6) |
 | `cookie.inc`, `proxy.inc` | cookies, HTTPS proxy |
 | `dl.inc` | downloads |
 | `fav.inc`, `lz.inc` | about: pages, bookmarks, history, search, weather |
@@ -714,6 +901,22 @@ Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all O
 | **2.14** | Text cursor editing, sound playback, help page, update check, new boot screen by Daniel |
 | **2.15–2.16** | CD Player with CDDB track names |
 | **2.17** | System 6.1 bug fixes integrated, instant boot picture |
+| **2.1.63** | Fixes from [Rob Perissi's CoGS port](https://github.com/rperissi/gsos95-cogs): boot picture without stripes on real hardware, fast mouse at once (ROM 01/3), GSOS95.INIT control IDs, Start > Run text field, CoGS card in any slot, Mr.Apple/DeskMaker inactive, close by double-clicking the left end of a title bar, Finder icons for shortcuts |
+| **2.1.62** | Web server on the IIgs (Uthernet II, port 80, folder `*:WEB`, index pages, folder listings, request log) |
+| **2.1.61** | Small 90s-style JavaScript in the browser: `document.write`, `alert`/`confirm`, `onclick`, `onsubmit`, `onload`, `javascript:` links, form fields, `Math`, dates; boot screen shows the right build number again |
+| **2.1.60** | Extract ShrinkIt archives (.shk/.sdk/.bxy) by double-click; Pinball with drop targets, extra ball and outlanes, pointer and close box work during play |
+| **2.1.59** | Browser text colours, tabs (Ctrl-T/N/W) and file upload in forms; IRC nick list window (`/nicks`); FTP over CoGS and Marinetti |
+| **2.1.58** | Sticky Note, Appointments & Alarm with reminders, scientific calculator (sin, cos, tan, ln, log, e^x, x^y), picture viewer with slide show; seventh code bank (XCODE6) |
+| **2.1.57** | Spider Solitaire, Ski Run, 3D maze screen saver; MS-DOS `WIKI`, `NEWS`, `TELNET`, `FTP`, `TIME /SYNC`; `CURL https://` with a TLS card |
+| **2.1.56** | MS-DOS `CURL` (web page as text) and `WEATHER`/`WETTER`; address bar shortcuts `wiki term` and `weather place` |
+| **2.1.55** | IRC in mIRC style: timestamps, actions, private messages, mIRC bold/colours, UTF-8, highlight, CTCP, `/me` `/query` `/part`, nickname and password in the address |
+| **2.1.54** | Browser: Apple-V pastes into the address bar, CSS bold, `gemini://` via a gateway; MS-DOS `WHOIS` and `DICT`; network fix for servers that greet first |
+| **2.1.53** | Browser: centred text, *Read on* for long pages, percent progress bar, link menu (open / save / copy address) |
+| **2.1.52** | Browser: find on page, password fields, clickable check boxes and radio buttons, instant Back, hidden elements left out, JPEG/PNG via wsrv.nl, Option-click saves a link |
+| **2.1.51** | Pinball |
+| **2.1.50** | Posting to newsgroups (reply and new article), sending e-mail attachments |
+| **2.1.49** | Hearts, e-mail reply with quoting, saving attachments, test plan for real hardware ([docs/Testplan.md](docs/Testplan.md)) |
+| **2.1.47–2.1.48** | Notepad (selection, clipboard, find/replace, undo, print, faster drawing), Date/Time calendar; FreeCell, System Monitor, drive properties with pie chart, ScanDisk and Defrag, ProDOS prompt, opt-in simulated crashes, e-mail (POP3/SMTP), newsgroups (NNTP), FTP login and upload, ZMODEM upload |
 | **2.18** | Software archive, ZMODEM/XMODEM/YMODEM, RSS news, Calculator, Solitaire; builds 2.1.40–2.1.45 added the MS-DOS prompt, Paint, SSH, Mystify, blue screen, FTP, bookmarks with folders, history, weather, DOS network commands and a SUPER relocations tried and reverted (2.1.46) |
 
 The full history is in [docs/README_EN.txt](docs/README_EN.txt) (English) and
@@ -723,25 +926,26 @@ The full history is in [docs/README_EN.txt](docs/README_EN.txt) (English) and
 
 ## Known limits
 
-- The browser has no JavaScript, no CSS, no JPEG/PNG images and no images beside text. Sites made for
+- JavaScript is a small 90s-style subset (no `onmouseover`, timers or external `<script src>`; numbers have three
+  decimals). There is no CSS beyond colours, bold, hiding and centring; JPEG/PNG need the wsrv.nl service,
+  and images never sit beside text. Sites made for
   vintage computers work best: FrogFind, 68k.news, wiby.me, textfiles.com.
-- HTTPS needs a CoGS or FujiNet card, or else a proxy. SSH needs a FujiNet. FTP needs an Uthernet II
-  or a FujiNet.
+- HTTPS needs a CoGS or FujiNet card, or else a proxy. SSH needs a FujiNet. FTP uploads and the web server
+  need the Uthernet II.
+- E-mail and news passwords are stored in plain text in `*:System:GSOS95.MAIL`, and without a CoGS
+  card they travel unencrypted.
+- ScanDisk and the Disk Defragmenter only look; they never repair or move anything.
 - In other applications, radio buttons, scroll bars and menus keep Apple's look.
 - 5.25" drives are not listed in the Open/Save dialogs, and an empty 5.25" drive takes about 20 seconds
   to answer.
-- No ZMODEM upload yet.
 
 ---
 
 ## Roadmap and ideas
 
-- FTP for CoGS and Marinetti (a second simultaneous connection)
-- An optional, rare "simulated crash" for the full 1995 experience (off by default)
-- FreeCell and a system monitor
-- Faster text drawing in Notepad (typing in long lines takes about a quarter of a second at 2.8 MHz)
-- E-mail (POP3/SMTP) and Usenet (NNTP)
-- More testing on real hardware
+- Web server over Marinetti and with a selectable folder
+- Writing disk images to drives
+- More testing on real hardware (see [docs/Testplan.md](docs/Testplan.md))
 
 ---
 
@@ -774,7 +978,8 @@ developed on the GS/OS 6.0.4 system files with the 6.1 fixes on this image; othe
 Bug reports, test results from real hardware and pull requests are welcome. Please:
 
 - Run the relevant `src/t*.py` tests before submitting.
-- Keep new features in the code bank with free space (XCODE4 currently has the most room).
+- Keep new features in the code bank with free space (XCODE6 currently has the most room; the main bank, graphics bank and XCODE2 are nearly full).
+- By contributing you agree that your code is released under the GPLv3, like the rest of the project.
 - Describe your emulator or hardware setup in bug reports (machine, ROM, RAM, cards).
 
 ---
@@ -783,9 +988,28 @@ Bug reports, test results from real hardware and pull requests are welcome. Plea
 
 - **Marc Golombeck**: creator of GS/OS95
 - **Daniel**: boot screen design
+- **Rob Perissi**: CoGS card, the [CoGS port of GS/OS95](https://github.com/rperissi/gsos95-cogs) and fixes found on real
+  hardware (boot picture, fast mouse, GSOS95.INIT control IDs, Start > Run, CoGS slot search, title bar close)
 - **Brutal Deluxe**: SCSI CD driver with SCSI-2 audio support (patched for GS/OS95)
 - **luma.core**: 8×8 PC font (MIT license)
 - Thanks to the authors of GSSquared, Marinetti, FujiNet, CoGS and the Apple II community
+
+---
+
+## License
+
+Copyright © Marc A. Golombeck and contributors.
+
+GS/OS95 is free software: you can redistribute it and/or modify it under the terms of the
+**GNU General Public License** as published by the Free Software Foundation, either **version 3** of the
+License, or (at your option) any later version.
+
+GS/OS95 is distributed in the hope that it will be useful, but **without any warranty**; without even the
+implied warranty of merchantability or fitness for a particular purpose. See the [LICENSE](LICENSE) file for
+the full text.
+
+Forks and ports (such as the CoGS port) are welcome; they carry the same license. The 8×8 PC font from
+luma.core is MIT-licensed, which is compatible with the GPLv3.
 
 ---
 
@@ -793,7 +1017,7 @@ Bug reports, test results from real hardware and pull requests are welcome. Plea
 
 The disk image contains parts of Apple's GS/OS. `src/sys61`, `src/sys` and `src/drv` contain Apple
 files (ProDOS, START.GS.OS, the SCSI CD driver), as originals or patched, that the build needs. These
-files remain the property of their respective owners and are not covered by this project's license.
+files remain the property of their respective owners and are not covered by the GPLv3.
 
 <div align="center">
 <br>

@@ -23,6 +23,7 @@ FTZE:   .res 2
 FTLE:   .res 2                  ; Ende der Liste
 FTDF:   .res 2                  ; Eintrag ist ein Verzeichnis
 FTX:    .res 2                  ; Zeilenende (ohne CR)
+FTNR:   .res 2                  ; 1 = ohne auf die Antwort zu warten (CoGS)
         .popseg
 FT_RB = WB_REQ+$100             ; Antworten der Steuerverbindung
 
@@ -51,6 +52,8 @@ ft_isdir:
 
 ; ---------- vor dem Verbinden: Karte pruefen. C=1: Seite steht (HR/HE) ----------
 xf_ftp_pre:
+        lda #1
+        sta CGSMALL
         jsr h_begin
         stz FTE
         stz NSOCK
@@ -58,9 +61,20 @@ xf_ftp_pre:
         lda NCARD
         cmp #1                  ; Uthernet II
         beq @ok
+        cmp #NC_COGS            ; CoGS: Socket 1 fuer die Daten
+        beq @ok
+        cmp #NC_MARI            ; Marinetti: zweite Verbindung
+        beq @ok
         cmp #3                  ; FujiNet
         bne @no
-        lda FTDIR
+        JSLF xf_ftp_isput       ; Hochladen nur mit der Uthernet II
+        bcc @fn
+        lda #ft_snp
+        ldx #ft_snp_en
+        jsr ft_errp
+        sec
+        rtl
+@fn:    lda FTDIR
         inc a
         sta FNFTP
 @ok:    clc
@@ -124,8 +138,9 @@ xf_ftp_run:
         cmp #400
         bcc *+5
         jmp @se
-        ldx #ft_cuser
-        jsr ft_cmd0
+        lda #0                  ; USER (name:pw@ aus der Adresse, sonst anonymous)
+        JSLF xf_ftp_auth
+        jsr ft_send
         bcc *+5
         jmp @ne
         cmp #300
@@ -133,16 +148,23 @@ xf_ftp_run:
         cmp #400
         bcc *+5
         jmp @se
-        ldx #ft_cpass
-        jsr ft_cmd0
+        lda #1
+        JSLF xf_ftp_auth
+        jsr ft_send
         bcc *+5
         jmp @ne
         cmp #400
-        bcs @se
+        bcc *+5
+        jmp @se
 @in:    ldx #ft_ctype           ; binaer
         jsr ft_cmd0
         bcc *+5
         jmp @ne
+        JSLF xf_ftp_isput       ; ?put=...: Datei hochladen (Bank X5)
+        bcc @ls
+        JSLF xf_ftp_put
+        rtl
+@ls:
         ldy #WB_PATH            ; Verzeichnis? (Wurzel: nicht noetig)
         lda [PSRC],y
         and #$00FF
@@ -171,7 +193,11 @@ xf_ftp_run:
         bcs @ne                 ; (schliesst beide)
         stz NSOCK
         jsr ft_ptr
-        lda FTDIR
+        lda NCARD               ; CoGS: Rahmen fuer Socket 1 kaemen beim Warten
+        cmp #NC_COGS            ; auf "150" weg -> gleich die Daten lesen
+        bne @nr
+        sta FTNR
+@nr:    lda FTDIR
         beq @rt
         ldx #ft_clist
         jsr ft_cmd0
@@ -217,7 +243,7 @@ ft_c:   sta FTK
         iny
         bra @m
 @p:     lda FTK
-        beq @e
+        beq ft_send
         ldy #WB_PATH            ; Pfad, %xx entschluesselt
         lda [PSRC],y
         and #$00FF
@@ -226,7 +252,7 @@ ft_c:   sta FTK
         sta FTN
         ldy #WB_PATH+1
 @pl:    cpy FTN
-        bcs @e
+        bcs ft_send
         lda [PSRC],y
         and #$00FF
         cmp #'%'
@@ -244,7 +270,8 @@ ft_c:   sta FTK
 @pc:    jsr ft_put
         iny
         bra @pl
-@e:     lda #13
+ft_send:
+        lda #13
         jsr ft_put
         lda #10
         jsr ft_put
@@ -255,8 +282,13 @@ ft_c:   sta FTK
         lda #WB_REQ
         sta WPTR
         JSLF xf_tcp_write
-        bcc ft_rd
-        rts
+        bcs @r
+        lda FTNR
+        beq ft_rd
+        stz FTNR
+        lda #150
+        clc
+@r:     rts
 ft_hex: lda [PSRC],y
         and #$00FF
         ora #$20
@@ -508,8 +540,7 @@ xf_ftp_list:
         jsr h_z
         lda #ft_sftp
         jsr h_z
-        ldy #WB_HOST
-        jsr ft_cs
+        jsr ft_ahost
         ldy #WB_PATH+1
 @pc:    lda [PSRC],y
         and #$00FF
@@ -540,15 +571,58 @@ xf_ftp_list:
         iny
         sty FTI
         bra @ln
-@end:   stz FTE
+@end:   jsr ft_form
+        stz FTE
         jsr ft_fin
         rtl
+; Formular zum Hochladen (nur Uthernet II)
+ft_form:
+        lda NCARD
+        cmp #1
+        bne @r
+        lda #ft_f1
+        jsr h_z
+        jsr ft_ahost
+        ldy #WB_PATH
+        lda [PSRC],y
+        and #$00FF
+        sta FTN
+        beq @sl
+        iny
+@p:     lda [PSRC],y
+        and #$00FF
+        sta FTK
+        phy
+        jsr h_esc
+        ply
+        iny
+        dec FTN
+        bne @p
+        lda FTK
+        cmp #'/'
+        beq @e
+@sl:    lda #'/'
+        jsr h_c
+@e:     lda #ft_f2
+        ldx #ft_f2_en
+        jsr h_zl
+@r:     rts
 
 ; Rechner und Pfad (geschuetzt)
 ft_hp:  ldy #WB_HOST
         jsr ft_cs
         ldy #WB_PATH
-; Zeichenkette (Laenge + Text) im Puffer ab Y, geschuetzt
+        jmp ft_cs
+; Anmeldung (name:pw@) und Rechner fuer Links
+ft_ahost:
+        ldy #WB_AUTH
+        lda [PSRC],y
+        and #$00FF
+        beq @h
+        jsr ft_cs
+        lda #'@'
+        jsr h_c
+@h:     ldy #WB_HOST
 ft_cs:  lda [PSRC],y
         and #$00FF
         sta FTN
@@ -569,8 +643,7 @@ ft_cs:  lda [PSRC],y
 ft_base:
         lda #ft_sftp
         jsr h_z
-        ldy #WB_HOST
-        jsr ft_cs
+        jsr ft_ahost
         ldy #WB_PATH
         jsr ft_cs
         ldy #WB_PATH
@@ -845,6 +918,9 @@ ft_hx:  cmp #10
 @d:     adc #'0'
         jmp h_c
 
+ft_f1:  .byte "<hr><form action=",'"',"ftp://",0
+ft_f2:  .byte '"'," method=get><p>Datei hochladen (Pfad auf dem IIgs, z.B. *:SYSTEM:README): <input name=put size=24> <input type=submit value=",'"',"Hochladen",'"',"></p></form>",0
+ft_f2_en: .byte '"'," method=get><p>Upload a file (path on the IIgs, e.g. *:SYSTEM:README): <input name=put size=24> <input type=submit value=",'"',"Upload",'"',"></p></form>",0
 ft_t1:  .byte "<title>ftp://",0
 ft_t2:  .byte "</title><h1>ftp://",0
 ft_t3:  .byte "</h1><p>",0
@@ -858,8 +934,10 @@ ft_sz:  .byte " &nbsp; ",0
 ft_by:  .byte " Bytes",0
 ft_eh:  .byte "<title>FTP</title><h1>FTP</h1><p>",0
 ft_br:  .byte "<br><br>",0
-ft_snc: .byte "FTP geht mit der Uthernet II oder der FujiNet. Bitte in der Systemsteuerung (Netzwerk) eine dieser Karten w&auml;hlen.",0
-ft_snc_en: .byte "FTP needs an Uthernet II or a FujiNet. Please choose one of them in Control Panel (Network).",0
+ft_snp: .byte "Hochladen geht mit Uthernet II, CoGS oder Marinetti, nicht mit der FujiNet.",0
+ft_snp_en: .byte "Uploading works with Uthernet II, CoGS or Marinetti, not with the FujiNet.",0
+ft_snc: .byte "FTP geht mit Uthernet II, CoGS, FujiNet oder Marinetti, nicht mit dem WLAN-Modem. Bitte in der Systemsteuerung (Netzwerk) eine andere Karte w&auml;hlen.",0
+ft_snc_en: .byte "FTP works with Uthernet II, CoGS, FujiNet or Marinetti, not with the WiFi modem. Please choose another card in Control Panel (Network).",0
 ft_sse: .byte "Der FTP-Server lehnt ab. Seine Antwort:",0
 ft_sse_en: .byte "The FTP server refused. Its answer:",0
 ft_cuser: .byte "USER anonymous",0

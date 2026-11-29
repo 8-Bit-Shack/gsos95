@@ -243,7 +243,11 @@ url_parse:
         bra @ac
 @ae:    clc
         rts
-@bad:   sec
+@bad:   JSLF xf_url_sch         ; pop, pops, news, nntp (Bank X5)
+        bcs @bad2
+        sta USCH
+        jmp @hs
+@bad2:  sec
         rts
 @nab:   ldy US                  ; "://" suchen (vor / ? #)
 @f:     cpy UE
@@ -290,7 +294,8 @@ url_parse:
         ldy US
         ldx #u_https
         jsr pfx_ci
-        bcs @bad
+        bcc *+5
+        jmp @bad
         lda #1
         sta USCH
         bra @hs
@@ -462,7 +467,17 @@ url_host:
 @p7:    cmp #7
         bne @p
         ldx #u_preftp
-@p:     jsr tb_m
+@p:     lda USCH                ; ab 8: Praefix aus X5, ab 7: Anmeldung name:pw@
+        cmp #8
+        bcs @px
+        jsr tb_m
+        lda USCH
+        cmp #7
+        bcs @px
+        cmp #5                  ; irc://name[:passwort]@rechner
+        bne @p9
+@px:    JSLF xf_url_pre
+@p9:
         ldy #WB_HOST
         lda #0
         BWR
@@ -513,8 +528,11 @@ url_host:
         bne @pd7
         lda #22
 @pd7:   cpx #7
-        bne @pd
+        bne @pd8
         lda #21
+@pd8:   cpx #8
+        bcc @pd
+        JSLF xf_url_port
 @pd:    sta WPORT
         ldy UP
         cpy UE
@@ -623,7 +641,8 @@ url_join:
         rts
 @sch:   ldy US                  ; Schema?
 @s1:    cpy UE
-        bcs @rel
+        bcc *+5
+        jmp @rel
         BRD
         cmp #':'
         beq @hasc
@@ -664,6 +683,8 @@ url_join:
         ldy US
         ldx #u_about            ; (Formulare des Telefonbuchs)
         jsr pfx_ci
+        bcc @abs
+        JSLF xf_url_abs         ; pop:, news: ... (Bank X5)
         bcc @abs
         sec                     ; mailto:, javascript: ...
         rts

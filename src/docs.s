@@ -62,14 +62,22 @@ open_doc:
         JSLF xf_snd_file
         sec
         rts
-@nsd:   clc
+@nsd:   cmp #$00E0              ; Archiv? (ShrinkIt erkennt X6 am Inhalt)
+        beq @sx
+        cmp #$0006
+        beq @sx
+        cmp #$0000
+        bne @nsx
+@sx:    JSLF xf_sx_try
+        bcc @nsx
+        rts
+@nsx:   clc
         rts
 @txt:   CALL entry_path         ; Text: im Editor oeffnen
         JSLF xf_ed_file
         sec
         rts
-@pic:   CALL entry_path
-        jsr show_picture
+@pic:   JSLF xf_pv_slide        ; Bildbetrachter mit Diashow (Bank X6)
         sec
         rts
 
@@ -216,53 +224,6 @@ vkeys:  .word $0A,1, $0B,$FFFF, $15,VLINES-1, $08,$FFF4, 0
 
 ; ---------- SHR-Bild anzeigen (srcpath) ----------
         .popseg
-show_picture:
-        jsr pic_load
-        bcc @ok
-        cmp #0
-        beq @fmt
-        CALL fail
-        rts
-@fmt:   lda #9                  ; Bildformat nicht unterstuetzt
-        CALL show_msg
-        rts
-@ok:    lda PICP                ; Bild in den Bildschirm kopieren
-        sta PSRC
-        lda PICP+2
-        sta PSRC+2
-        ldy #0
-@c:     lda [PSRC],y
-        tyx
-        sta f:$E12000,x
-        iny
-        iny
-        bpl @c
-        jsr pic_free
-pic_wait:
-        ; auf Taste oder Klick warten
-@w:     pea $0000
-        pea $FFFF
-        pea $0000
-        lda EVPTR
-        pha
-        TOOL $0A06
-        pla
-        lda EVREC
-        cmp #1
-        beq @done
-        cmp #3
-        bne @w
-        lda EVREC+2             ; B: Bild in Paint bearbeiten
-        and #$00DF
-        cmp #'B'
-        bne @done
-        JSLF xf_pt_screen
-        rts
-@done:  jsr set_palettes
-        CALL desktop_scb
-        CALL redraw_all
-        rts
-
 ; ---------- Bild laden: srcpath -> 32-KB-Bild im SHR-Format (PICP) ----------
 ; $C1 (unkomprimiert), $C0/$0001 (PackBytes), $C0/$0002 (Apple Preferred Format)
 ; C=0: PICP gueltig (danach pic_free). C=1: A = GS/OS-Fehler, A = 0: Format

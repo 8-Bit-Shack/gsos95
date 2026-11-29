@@ -1,0 +1,25 @@
+# 2.1.58: Notizzettel (Fensterart 38, Bank X6)
+from twbase import *
+import twbase
+from t3 import FILES
+X6 = 0x330000
+def w7(n): return cpu.rd16(X6 + lbl[n])
+cpu = boot(); settle()
+key(9); key(0x15); key(0x15)
+for i in range(10): key(0x0A)
+key(0x0D)
+check(w('WIN') == 38, 'Start > Programme > Werkzeuge > Notizzettel (WIN %d)' % w('WIN'))
+typ('Milch kaufen'); key(0x0D); typ('GS/OS95 testen!')
+key(0x7F); key(0x7F)
+check(w7('NZN') == 26, 'Text im Zettel (%d Zeichen)' % w7('NZN'))
+f = FILES.get(':SYSTEM.DISK:SYSTEM:GSOS95.NOTIZ')
+check(f == b'Milch kaufen\r', 'bei Return gespeichert: %r' % f)
+render(cpu, 'tnz.png', 3)
+key(0x1B)
+check(w('NWIN') == 0 and FILES.get(':SYSTEM.DISK:SYSTEM:GSOS95.NOTIZ') == b'Milch kaufen\rGS/OS95 teste', 'Esc: gespeichert und zu')
+cpu.wr16(X6 + lbl['NZLD'], 0); cpu.wr16(X6 + lbl['NZN'], 0)
+key(9); key(0x15); key(0x15)
+for i in range(10): key(0x0A)
+key(0x0D)
+check(w7('NZN') == 26, 'beim Oeffnen wieder geladen')
+print('ALLES OK' if twbase.ok else 'FEHLER')

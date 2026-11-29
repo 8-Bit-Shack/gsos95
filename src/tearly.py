@@ -4,7 +4,7 @@ import sys; sys.path.insert(0, '.')
 sys.path.insert(0, 'tools')
 from emu import CPU, run
 from pdtool import Vol
-IMG = sys.argv[1] if len(sys.argv) > 1 else __import__('os').environ.get('GSOS95_IMG', '/home/claude/out/GSOS95_v2147_System.hdv')
+IMG = sys.argv[1] if len(sys.argv) > 1 else __import__('os').environ.get('GSOS95_IMG', (sorted(__import__('glob').glob(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'image', 'GSOS95_v*_System.hdv'))) or ['GSOS95_System.hdv'])[-1])
 img = open(IMG, 'rb').read()
 SPL = open('sys/GSOS95.SPL', 'rb').read()
 v = Vol(img); pd = v.read(v.lookup('PRODOS')[2])[0]

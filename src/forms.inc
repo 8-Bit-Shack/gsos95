@@ -61,7 +61,14 @@ fld_rec:
 ; Breite von Feld/Knopf A (X = Steuercode $18/$19) -> A
 fld_w:  cpx #$18
         bne @b
-        lda #FLDW+2
+        jsr fld_rec
+        tay
+        BRD
+        cmp #6
+        bcc @t
+        lda #12                 ; Ankreuzfeld
+        rts
+@t:     lda #FLDW+2
         rts
 @b:     jsr fld_rec
         clc
@@ -227,9 +234,7 @@ f_itype:
         beq @x
         cmp #$7562              ; "bu"tton
         beq @x
-        cmp #$6966              ; "fi"le
-        beq @x
-        lda #1
+        lda #1                  ; (auch "file": Pfad eintippen, Hochladen in X6)
         rts
 @x:     lda #0
         rts
@@ -424,10 +429,7 @@ ho_input:
         rts
         cmp #4
         bne @n4
-        ldx HCHK                ; nicht angekreuzt: nichts senden
-        bne @ck
-        rts
-@ck:    ldy #WB_ALT             ; ohne Wert: "on"
+        ldy #WB_ALT             ; ohne Wert: "on"
         BRD
         bne @n4b
         lda #2
@@ -438,18 +440,26 @@ ho_input:
         iny
         lda #'n'
         BWR
-@n4b:   lda #4
+@n4b:   lda #7                  ; Ankreuzfeld/Optionsfeld: 6 an, 7 aus
+        ldx HCHK
+        beq @n4
+        dec a
 @n4:    pha
         jsr f_new
         pla
         bcc *+3
         rts
         cmp #1
-        beq @txt
+        beq @tx1
         cmp #3
         beq @btn
+        cmp #6
+        bcs @tx1
         inc HNFLD
         rts
+@tx1:   lda HNFLD               ; Passwort-/Optionsfeld merken (XCODE4)
+        JSLF xf_fld_new
+        bra @txt
 @btn:   jsr f_deflabel
         lda #$19
         bra @emit
@@ -502,6 +512,15 @@ f_draw: sta FI
         cpx #$19
         bne *+5
         jmp @btn
+        jsr fld_rec
+        tay
+        BRD
+        cmp #6
+        bcc @tf
+        lda FI                  ; Ankreuz-/Optionsfeld (XCODE4)
+        JSLF xf_chk_draw
+        rts
+@tf:
         lda WLX                 ; Eingabefeld: weiss, vertieft
         sta RX
         lda DLY
@@ -535,7 +554,7 @@ f_draw: sta FI
         sta SY
         lda FI
         jsr f_valptr
-        JSLF xf_wd_chars
+        JSLF xf_fchars          ; (Passwort: Sternchen)
         lda FI
         cmp FFOC
         bne @nc
@@ -549,8 +568,12 @@ f_draw: sta FI
         cmp FCUR
         bcs @fc
         sta FCUR
-@fc:    lda FCUR
+@fc:    lda FI                  ; Passwort: Breite der Sternchen
+        JSLF xf_pw_w
+        bcs @fcw
+        lda FCUR
         jsr le_width
+@fcw:
         clc
         adc WLX
         inc a
@@ -721,9 +744,17 @@ f_key:  lda KEYC
 @rd:    CALL redraw_cont
 @r:     rts
 
+; ---------- Knopf A angeklickt: erst onclick ----------
+f_btn:  JSLF xf_js_btn
+        bcc f_submit
+        jmp js_act
+
 ; ---------- Absenden: Feld/Knopf A ----------
 f_submit:
-        sta FSUB
+        JSLF xf_js_fsub         ; onsubmit (A bleibt)
+        bcc @js
+        rts
+@js:    sta FSUB
         jsr fld_rec
         inc a
         tay
@@ -794,6 +825,8 @@ f_submit:
         ldy UJ
         BRD
         beq @nx
+        cmp #7                  ; nicht angekreuzt: nichts senden
+        beq @nx
         cmp #3
         bne @use
         lda UX                  ; nur der gedrueckte Knopf
@@ -823,7 +856,13 @@ f_submit:
 @nx:    inc UX
         bra @f
 @done:  lda QPOST
-        sta WPOST
+        beq @d3
+        lda FFRM                ; Dateifeld im Formular: multipart (Bank X6)
+        JSLF xf_up_chk
+        lda #1
+        bcc @d3
+        inc a
+@d3:    sta WPOST
         lda #$FFFF
         sta FFOC
         lda #$FFFF

@@ -124,7 +124,7 @@ vt_mode:
         jmp vt_color
 vt_mono:
         ; Schrift aus dieser Codebank nach IMBK $1000
-        CBANK
+        JSLF xf_vtfnt           ; Schriften liegen in XCODE4
         sta VTMP+2
         lda #vt_font
         sta VTMP
@@ -198,7 +198,7 @@ vt_scb: ldx #0
 ; Farbmodus: 4x8-Schrift entpacken, Ausdehnung 320er, 16 Farben, SCB $0F
 vt_color:
         jsr vt_ptr
-        CBANK
+        JSLF xf_vtfnt
         sta PSRC+2
         lda #vt_font4
         sta PSRC
@@ -347,7 +347,14 @@ vt_leave:
         lda DOSON
         beq @tn
         stz DOSON               ; Eingabeaufforderung beendet
-        lda DOSCL
+        lda DOSGO               ; TELNET/FTP: Adresse laden
+        beq @cl
+        stz DOSGO
+        stz DOSCL
+        CALL cur_show
+        CALL redraw_all
+        jmp web_again
+@cl:    lda DOSCL
         beq @rd
         stz DOSCL
         CALL cur_show
@@ -398,9 +405,13 @@ vt_event:
         bne @nd
         JSLF xf_xm_recv
         rts
-@nd:    cmp #'u'                ; Apfel-U: Datei senden
-        bne @nu
+@nd:    cmp #'u'                ; Apfel-U: Datei senden (XMODEM)
+        bne @nz
         JSLF xf_xm_send
+        rts
+@nz:    cmp #'z'                ; Apfel-Z: Datei senden (ZMODEM)
+        bne @nu
+        JSLF xf_zm_send
         rts
 @nu:    cmp #'q'
         bne @r
@@ -1812,5 +1823,3 @@ vt_dec: ldx #0
 vt_dast: .byte "?1;0c",0
         .popseg
 
-        .include "vtfont.inc"
-        .include "vtfont4.inc"

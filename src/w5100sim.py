@@ -10,6 +10,7 @@ class Net:
         s.log = []
         s.requests = []
         s.ntp = 1795100000                 # Unix-Zeit fuer den NTP-Server
+        s.served = []                      # Antworten des Webservers (Socket 2)
         s.udp_dns = True                   # False: DNS nur ueber TCP (wie GSSquared?)
 
 class W5100:
@@ -88,7 +89,7 @@ class W5100:
         s.net.log.append(('cmd', i, c))
         if c == 0x01:
             mr = s.mem[b] & 0x0F
-            so.update(st={1: 0x13, 2: 0x22}.get(mr, 0), rxwr=0, pend=b'', srv=None, req=b'')
+            so.update(st={1: 0x13, 2: 0x22}.get(mr, 0), rxwr=0, pend=b'', srv=None, req=b'', closing=False, listen=False, resp=b'')
             for r in (0x22, 0x24, 0x28): s.setbe(b + r, 0)
         elif c == 0x04:
             ip = '.'.join(str(x) for x in s.mem[b + 0x0C:b + 0x10]); port = s.be(b + 0x10)
@@ -101,10 +102,15 @@ class W5100:
                     rep = f(None)
                     if rep: s.put(i, rep)
             else: so['st'] = 0x00
+        elif c == 0x02:                    # LISTEN (Webserver)
+            if so['st'] == 0x13: so['st'] = 0x14; so['listen'] = True
         elif c in (0x08, 0x10):
+            if so.get('listen') and so.get('srv') == 'client' and c == 0x08:
+                s.net.served.append(so['resp'])
             so.update(st=0, pend=b'')
         elif c == 0x20:
             data = s.txdata(i)
+            if so.get('srv') == 'client': so['resp'] += data; return
             if so['st'] == 0x22: s.udp(i, data)
             elif so['st'] in (0x17,) and so['srv'] == ('dns', 53):
                 so['req'] += data
@@ -127,9 +133,19 @@ class W5100:
                     so['closing'] = True; s.put(i, rep)
             elif so['st'] in (0x17,):
                 so['req'] += data
-                if b'\r\n\r\n' in so['req']: s.http(i)
+                q = so['req']
+                if b'\r\n\r\n' in q:
+                    hd, bd = q.split(b'\r\n\r\n', 1)
+                    import re as _re
+                    m = _re.search(rb'(?i)content-length: *(\d+)', hd)
+                    if m is None or len(bd) >= int(m.group(1)): s.http(i)
         elif c == 0x40:
             s.feed(i)
+    def client(s, i, data):
+        # Gegenstelle verbindet sich mit dem lauschenden Socket i und schickt data
+        so = s.sock[i]
+        if so['st'] != 0x14: return False
+        so['st'] = 0x17; so['srv'] = 'client'; so['resp'] = b''; s.put(i, data); return True
     def txdata(s, i):
         b = s.SREG + i * 0x100; base, sz = s.tx[i]
         rd, wr = s.be(b + 0x22), s.be(b + 0x24)
