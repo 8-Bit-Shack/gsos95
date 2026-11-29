@@ -264,6 +264,7 @@ class AppCPU(CPU):
             else:
                 nxt = getattr(s, 'hnext', 0x064000)
                 if (nxt & 0xFFFF) + size > 0x10000: nxt = (nxt & 0xFF0000) + 0x10000
+                while (nxt >> 16) in (0x20, 0x30, 0x31, 0x32, 0x33, 0xE0, 0xE1): nxt = (nxt & 0xFF0000) + 0x10000   # geladene Segmente
                 ptr = nxt; s.hnext = (nxt + max(size, 0x100) + 0xFF) & ~0xFF
             s.wr16(h, ptr & 0xFFFF); s.mem[h + 2] = ptr >> 16
             s.allocs = getattr(s, 'allocs', []) + [(ptr, size)]
@@ -384,6 +385,12 @@ class AppCPU(CPU):
         full = (s.PBR << 16) | s.PC
         if full == 0xE10000:
             s.icount += 1; return s.tool(s.X)
+        if full == 0xE10094:   # ToBRAMSetup: mode, carry and data bank at the call are kept
+            s.icount += 1
+            s.bramsetup = getattr(s, 'bramsetup', []) + [(s.M, s.XF, s.C, s.DBR, BRAM.get(0x33))]
+            lo = s.pull(); hi = s.pull(); bank = s.pull()
+            s.PC = ((hi << 8 | lo) + 1) & 0xFFFF; s.PBR = bank
+            return
         if full == 0xE100B0:
             s.icount += 1
             lo = s.pull(); hi = s.pull(); bank = s.pull()

@@ -87,7 +87,7 @@ Kurz nach dem Einschalten spielt ein Startklang (abschaltbar unter Einstellungen
 | Zubehör | alle Schreibtischzubehöre (NDAs) aus `*:System:Desk.Accs` |
 | Einstellungen | Systemsteuerung |
 | Hilfe | Übersicht der Tastenkürzel (about:keys) |
-| Ausführen… | Programm oder Datei über den Pfad starten |
+| Ausführen… | Pfad oder Programmname eintippen und mit OK/Return öffnen (`:Volume:Ordner:Name`, `*:` = Startvolume, `/` geht für `:`) |
 | Beenden… | Herunterfahren (H), Neu starten (N) oder zum GS/OS-Modus wechseln (F) |
 
 Das Startmenü lässt sich vollständig mit der Tastatur bedienen: Pfeiltasten, Return, Esc.
@@ -102,7 +102,8 @@ selbst bleibt erhalten.
 **Fenster**
 
 Fenster lassen sich verschieben (Titelleiste), in der Größe ändern (Griff unten rechts), maximieren
-(Knopf oder Doppelklick auf die Titelleiste), minimieren und schließen (X oder Esc). Apfel-Tab holt das
+(Knopf oder Doppelklick auf die Titelleiste), minimieren und schließen (X, Esc oder Doppelklick auf das
+linke Ende der Titelleiste, wo Windows sein Fenstermenü hat). Apfel-Tab holt das
 nächste Fenster nach vorn.
 
 **Bildschirmschoner**
@@ -205,7 +206,7 @@ Start > Einstellungen oder das Symbol in der Schnellstartleiste.
 | Symbol | Einstellungen |
 |---|---|
 | Anzeige | Desktop- und Randfarbe, Hintergrundmuster (0–4), Bildschirmschoner (Minuten), Laufwerke auf dem Desktop |
-| Maus | Doppelklick-Tempo, schnelle Maus |
+| Maus | Doppelklick-Tempo, schnelle Maus (wirkt sofort, ROM 01 und ROM 3) |
 | Datum/Uhrzeit | stellt die Systemuhr |
 | Ton | Lautstärke, Tonhöhe, Startklang |
 | Deutsch / English | Sprache der Oberfläche |
@@ -268,10 +269,11 @@ Speichern (Diskette).
 - Überschriften, Listen, Tabellen, Zitate und vorformatierter Text; Umlaute aus UTF-8, Latin-1 und Windows-1252.
 - **Bilder** in der Seite (bis 8): GIF direkt, JPEG/PNG/WebP über den freien Dienst wsrv.nl als kleines GIF (auch von https-Seiten ohne TLS-Karte). Ein Klick zeigt sie groß, Esc überspringt das Laden.
 - **Formulare:** Textfelder, Passwortfelder (mit Sternchen), Ankreuz- und Optionsfelder zum Anklicken, Auswahllisten, Knöpfe; GET und POST.
+- **JavaScript** (klein, wie in den 90ern): `document.write`, `alert`/`confirm`, `onclick`, `onsubmit`, `onload`, `javascript:`-Links, Formularfelder lesen und setzen. Siehe unten.
 - **Datei hochladen:** Ein Feld „Datei“ (`<input type=file>`) nimmt einen Pfad auf dem IIgs auf (z. B. `*:SYSTEM:README`); beim Absenden geht die Datei als `multipart/form-data` an den Server (in Stücken von 1 KB, auch große Dateien).
 - **Mehrere Seiten (Reiter):** Strg-T öffnet einen neuen Reiter mit der Startseite, Strg-N wechselt zum nächsten, Strg-W schließt den aktuellen (bis zu drei Reiter). Der Titel zeigt „(2/3)“. Jeder Reiter behält Adresse, Verlauf und Seite.
 - **Suchen auf der Seite:** Strg-F (oder `/Wort` in die Adresszeile), Strg-G sucht weiter. Groß-/Kleinschreibung egal.
-- **Zurück** kommt sofort aus dem Speicher (die letzten drei Seiten), Bilder werden neu geholt. Strg-R lädt neu.
+- **Zurück** kommt sofort aus dem Speicher (die letzten drei Seiten), Bilder werden neu geholt. Strg-R lädt neu. Seiten mit JavaScript-Knöpfen oder -Links werden neu geladen, damit die Skripte wieder bereitstehen.
 - Verborgene Teile moderner Seiten (`hidden`, `display:none`, `aria-hidden`) werden weggelassen.
 - **Zentrierter Text:** `<center>`, `align="center"` und `text-align:center` bei Absätzen, Blöcken und Überschriften.
 - **Lange Seiten:** nach 16 KB Text steht „[Seite gekürzt] Weiterlesen“; der Link lädt den nächsten Teil. Zurück führt wieder zum vorigen Teil.
@@ -287,6 +289,35 @@ Speichern (Diskette).
 - **Protokolle:** `http://`, `https://`, `gopher://`, `ftp://`, `telnet://`, `ssh://`, `irc://`, `pop://`, `pops://`, `news://`, `gemini://` (über den Gemini-Zugang portal.mozz.us).
 
 ![Bilder im Browser](screenshots/browser_images.png)
+
+**JavaScript**
+
+![JavaScript im Browser](screenshots/browser_js.png)
+
+Der Browser führt kleine Skripte aus, wie sie Ende der 90er auf Homepages standen: Datum und „zuletzt
+geändert“ einsetzen, Begrüßungen, Rechner und Umrechner in Formularen, Eingaben vor dem Absenden prüfen,
+Menüs aus `javascript:`-Links. Moderne Seiten mit großen Skript-Bibliotheken laufen nicht; ihr Inhalt
+wird wie bisher ohne Skript gezeigt.
+
+- **Beim Laden:** `<script>`-Blöcke laufen der Reihe nach; was `document.write` ausgibt, erscheint an
+  dieser Stelle der Seite (auch mit HTML-Tags). `<noscript>` wird dann weggelassen. Skripte aus eigenen
+  Dateien (`<script src=...>`) werden nicht geladen.
+- **Ereignisse:** `onclick` bei Links und Knöpfen (auch `<input type=button>`, außerhalb eines Formulars),
+  `onsubmit` bei Formularen (`return false` hält das Absenden an), `onload` bei `<body>`,
+  `href="javascript:..."`. Maus-Überfahren (`onmouseover`) und Zeitgeber (`setTimeout`) gibt es nicht.
+- **Meldungen:** `alert`, `confirm` und `prompt` zeigen ein Fenster mit OK (und Abbrechen). Return = OK,
+  Esc = Abbrechen.
+- **Sprache:** `var`, Funktionen (auch rekursiv), `if`/`else`, `for`, `while`, `do`, `switch`, `break`,
+  `continue`, `return`, `? :`, `typeof`, `try`; Zahlen mit drei Nachkommastellen (z. B. `7/2` = 3.5,
+  bis etwa ±2 Millionen), Texte, Felder (`new Array`, `[1,2,3]`, bis 400 Einträge), Datum (`new Date`).
+- **Eingebaut:** `Math` (random, floor, ceil, round, abs, min, max, sqrt, pow, PI), Text-Methoden (length,
+  charAt, indexOf, substring, substr, slice, toUpperCase, split, replace …), `parseInt`, `parseFloat`,
+  `isNaN`, `escape`, `navigator` (meldet sich als Netscape 4), `document.title`, `document.forms`,
+  `location.href` (lädt eine Seite), `history.back()`, `form.submit()`, Feldwerte
+  (`document.formular.feld.value`, `checked`).
+- **Grenzen:** 16 KB Skripttext je Seite, 30 000 Schritte je Lauf (danach bricht das Skript ab, die Seite
+  bleibt). Ein Skript mit Fehler wird übersprungen, der Rest der Seite erscheint normal. JavaScript braucht
+  eine freie Speicherbank (64 KB); ist keine frei, werden Skripte nur übersprungen.
 
 **Lesezeichen, Verlauf, Suche**
 
@@ -335,6 +366,25 @@ Namen im angezeigten Verzeichnis.
 
 **Tasten:** Pfeiltasten und Leertaste blättern, Pfeil links geht zurück, Strg-R lädt neu, Esc bricht das
 Laden ab bzw. schließt das Fenster.
+
+### Webserver
+
+![Webserver](screenshots/webserver.png)
+
+Start > Programme > Internet > Webserver macht den IIgs zu einem kleinen Webserver im eigenen Netz
+(nur mit der **Uthernet II**). **Starten** (oder S/Return) bringt die Karte ins Netz und lauscht auf
+Port 80; das Fenster zeigt die Adresse, z. B. `http://192.168.1.40/`, die man in jeden Browser im
+selben Netz eintippt.
+
+- Die Seiten liegen im Ordner `*:WEB`. Fehlt er, legt der Server ihn beim ersten Start mit einer
+  Beispielseite `INDEX.HTML` an, die man im Editor ändern kann.
+- Ein Ordner zeigt seine `INDEX.HTML` (oder `INDEX.HTM`), sonst eine Liste der Dateien mit Größe.
+- Dateitypen nach der Endung: `.html`/`.htm`, `.txt`, `.gif`, `.jpg`, `.png`, `.css`, `.js`;
+  Textdateien ohne Endung gehen als Text, alles andere als Download.
+- Das Fenster zählt die Abrufe und zeigt die letzten fünf (Methode, Pfad, Antwort). Der Server läuft
+  weiter, wenn das Fenster zu ist; **Anhalten** beendet ihn.
+- Grenzen: eine Verbindung zur selben Zeit, nur GET und HEAD, Pfade nur innerhalb von `*:WEB`. Während
+  eine Datei verschickt wird, steht die Oberfläche kurz.
 
 ### E-Mail
 
@@ -621,5 +671,8 @@ Die vollständige Liste zeigt Start > Hilfe.
 - **Speicher:** Browser und Paint holen sich bei Bedarf zusätzlichen Speicher (der Browser eine ganze
   64-KB-Bank). Mehr RAM im IIgs schadet also nicht.
 - **Ohne Erweiterungen starten:** Shift beim Start gedrückt halten.
+
+**Lizenz:** GS/OS95 ist freie Software unter der GNU General Public License Version 3 (Datei `LICENSE`
+im Repository). Ausgenommen sind die Apple-Dateien auf dem Image (GS/OS, ProDOS, Treiber).
 
 Viel Spaß mit GS/OS95!

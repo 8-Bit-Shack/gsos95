@@ -4,21 +4,22 @@
 
 ### A Windows 95 style desktop for the Apple IIgs
 
-*Start menu · Taskbar · Explorer · Recycle Bin · Web browser · FTP · Telnet & SSH · MS-DOS prompt · Notepad · Paint · Solitaire · Minesweeper · CD Player*
+*Start menu · Taskbar · Explorer · Recycle Bin · Web browser with JavaScript · Web server · FTP · Telnet & SSH · IRC · E-mail · MS-DOS prompt · Notepad · Paint · Solitaire · Pinball · CD Player*
 
 ![Platform](https://img.shields.io/badge/platform-Apple%20IIgs-6e5494)
 ![CPU](https://img.shields.io/badge/CPU-WDC%2065C816-blue)
 ![OS](https://img.shields.io/badge/runs%20on-GS%2FOS-informational)
-![Build](https://img.shields.io/badge/build-2.1.60-brightgreen)
+![Build](https://img.shields.io/badge/build-2.1.63-brightgreen)
 ![Assembler](https://img.shields.io/badge/assembler-ca65-orange)
 ![UI](https://img.shields.io/badge/UI-English%20%7C%20Deutsch-lightgrey)
 ![Network](https://img.shields.io/badge/network-Uthernet%20II%20%7C%20CoGS%20%7C%20FujiNet%20%7C%20Marinetti%20%7C%20Wi--Fi%20modem-9cf)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
 
 <img src="docs/screenshots/boot.png" width="720" alt="GS/OS95 boot screen">
 
 *What if Redmond had shipped Windows 95 for the Apple IIgs in 1995?*
 
-**[📖 User Manual](docs/Manual.md)** · **[📖 Benutzerhandbuch](docs/Handbuch.md)** · **[📜 Version history](docs/README_EN.txt)** · **[💾 Disk image](image/)**
+**[📖 User Manual](docs/Manual.md)** · **[📖 Benutzerhandbuch](docs/Handbuch.md)** · **[📜 Version history](docs/README_EN.txt)** · **[💾 Disk image](image/)** · **[⚖️ GPLv3](LICENSE)**
 
 </div>
 
@@ -63,6 +64,7 @@
 - [FAQ](#faq)
 - [Contributing](#contributing)
 - [Credits](#credits)
+- [License](#license)
 - [A note on Apple files](#a-note-on-apple-files)
 
 ---
@@ -79,15 +81,18 @@ browser, FTP and Gopher clients, a full-screen ANSI terminal with ZMODEM, SSH, I
 weather forecast and access to the Asimov software archive. Your Apple IIgs can download software from
 the Internet and write it straight to its own disks.
 
-Everything is written in **65816 assembly** for a stock 2.8 MHz Apple IIgs. The program is about
-250 KB of hand-written code and data spread across five 64 KB code banks. It sits on top of GS/OS and
+Everything is written in **65816 assembly** for a stock 2.8 MHz Apple IIgs: more than 110,000 lines of
+hand-written source, assembled into seven code banks of up to 64 KB each. It sits on top of GS/OS and
 the Apple IIgs Toolbox, so desk accessories, control panels and ordinary GS/OS applications keep
 working. With the companion system extension **GSOS95.INIT**, those applications get the Win95 look as
 well.
 
 Development and testing happen in the [GSSquared](https://github.com/jawaidbazyar2/gssquared)
-emulator. A purpose-built 65816 test emulator runs scripted sessions against every build. Tests on
-real hardware are under way.
+emulator. A purpose-built 65816 test emulator runs more than 75 scripted test sessions against every
+build, with simulated network cards, servers and disks. Tests on real hardware are under way, and
+community members such as Rob Perissi have already sent fixes found on real machines.
+
+GS/OS95 is free software under the [GNU General Public License v3](LICENSE).
 
 ---
 
@@ -99,11 +104,14 @@ real hardware are under way.
 | 🗂️ **Explorer** | Icon and detail views, folder tree, sorting, six resizable windows, drag & drop, multi-select, copy/move with progress, find, properties with previews |
 | 🗑️ **Recycle Bin** | With restore to the original location |
 | 🎨 **System-wide theme** | GSOS95.INIT restyles title bars, buttons, check boxes and Open/Save dialogs of *all* GS/OS applications |
-| 🌐 **Web browser** | HTTP/HTTPS, inline GIFs, tables, forms, cookies, downloads, bookmarks with folders, history, choice of search engine |
+| 🌐 **Web browser** | HTTP/HTTPS, inline GIFs, tables, forms with file upload, text colours, tabs, cookies, downloads, bookmarks with folders, history, choice of search engine |
+| ⚡ **JavaScript** | A small 90s-style interpreter: `document.write`, `alert`/`confirm`, `onclick`, `onsubmit`, `onload`, `javascript:` links, form fields, `Math`, dates |
+| 🛰️ **Web server** | Serve the folder `*:WEB` from your IIgs to any browser on the network (Uthernet II) |
+| 📦 **ShrinkIt** | Double-click `.shk`, `.sdk` and `.bxy` archives to unpack them, disk images included |
 | 📡 **Five network options** | Uthernet II, CoGS, FujiNet, Marinetti (any link layer) and Wi-Fi modems, with drivers written from scratch |
-| 🖥️ **Terminal** | 80×25 ANSI/VT100 with the CP437 character set, BBS phone book, ZMODEM (both ways)/XMODEM/YMODEM, SSH |
+| 🖥️ **Terminal** | 80×25 ANSI/VT100 with the CP437 character set, BBS phone book, ZMODEM (both ways)/XMODEM/YMODEM, SSH, IRC in mIRC style with a nick list |
 | 📂 **FTP & Gopher** | Directory listings as clickable pages, downloads to `*:Downloads`, login with `ftp://user:pw@host/`, uploads |
-| ⌨️ **MS-DOS prompt** | `DIR`, `TYPE`, `PING`, `NSLOOKUP`, `IPCONFIG`, `FINGER`, `WHOIS`, `DICT`, `CURL`, `WEATHER` and friends |
+| ⌨️ **MS-DOS prompt** | `DIR`, `TYPE`, `PING`, `NSLOOKUP`, `IPCONFIG`, `FINGER`, `WHOIS`, `DICT`, `CURL`, `WIKI`, `NEWS`, `WEATHER` and friends |
 | 📝 **Notepad** | Word wrap, selection with mouse and Shift-arrows, clipboard, find & replace, undo, printing |
 | ✉️ **E-mail** | POP3 inbox and messages (quoted-printable, Base64, multipart), sending via SMTP with AUTH LOGIN, TLS with CoGS |
 | 📰 **Newsgroups** | NNTP reader for comp.sys.apple2 and friends: overview, articles, login |
@@ -137,6 +145,7 @@ real hardware are under way.
 | <img src="docs/screenshots/ftp.png" width="280"><br>**FTP directory listing** | <img src="docs/screenshots/archive.png" width="280"><br>**Asimov software archive** | <img src="docs/screenshots/news.png" width="280"><br>**RSS news** |
 | <img src="docs/screenshots/terminal.png" width="280"><br>**ANSI terminal with ZMODEM** | <img src="docs/screenshots/ssh.png" width="280"><br>**SSH over FujiNet** | <img src="docs/screenshots/msdos.png" width="280"><br>**MS-DOS prompt with FINGER** |
 | <img src="docs/screenshots/mail_inbox.png" width="280"><br>**E-mail inbox (POP3)** | <img src="docs/screenshots/mail.png" width="280"><br>**Reading a message** | <img src="docs/screenshots/newsgroups.png" width="280"><br>**comp.sys.apple2 over NNTP** |
+| <img src="docs/screenshots/browser_js.png" width="280"><br>**JavaScript on a 90s home page** | <img src="docs/screenshots/webserver.png" width="280"><br>**Web server on the IIgs** | <img src="docs/screenshots/browser_form.png" width="280"><br>**Forms with check boxes and passwords** |
 | <img src="docs/screenshots/mail_reply.png" width="280"><br>**Replying to an e-mail** | <img src="docs/screenshots/mail_settings.png" width="280"><br>**about:email account settings** | <img src="docs/screenshots/ftp_upload.png" width="280"><br>**FTP with login and upload** |
 
 ### Programs
@@ -333,6 +342,15 @@ GS/OS95 brings its **own drivers** and does not need Marinetti, though it can us
 
 **Forms:** text fields with a real cursor, password fields (shown as stars), hidden fields, check
 boxes and radio buttons you can click, buttons, `<select>` and `<textarea>`; GET and POST.
+
+**JavaScript (90s style):** `<script>` blocks run while the page loads and `document.write` output appears
+in place; `alert`/`confirm`/`prompt` open a message window; `onclick` (links and buttons, also
+`type=button`), `onsubmit` (`return false` stops sending), `<body onload>` and `javascript:` links work.
+Scripts can read and set form fields, load pages (`location.href`, `history.back()`) and use `Math`, dates,
+strings and arrays. Numbers are fixed point with three decimals. No `onmouseover`, timers or external
+`<script src>` files. A script with an error is skipped; the rest of the page shows as before.
+
+![JavaScript in the browser](docs/screenshots/browser_js.png)
 
 **Protocols:** `http`, `https`, `gopher`, `ftp`, `telnet`, `ssh`, `irc`.
 
@@ -636,7 +654,7 @@ bar's frame and continues from the exact position.
 
 ### Program layout
 
-GS/OS95 is a single GS/OS application (`S16`) made of seven OMF segments:
+GS/OS95 is a single GS/OS application (`S16`) made of eight OMF segments:
 
 | Segment | Size | Contents |
 |---|---|---|
@@ -644,9 +662,10 @@ GS/OS95 is a single GS/OS application (`S16`) made of seven OMF segments:
 | 2 GFX + XCODE | 64 KB | icons, fonts, sprites, Finder functions, documents |
 | 3 XCODE2 | 64 KB | web browser, HTML engine, Start menu, UI strings |
 | 4 XCODE3 | 64 KB | network drivers, terminal, ZMODEM, calculator, Solitaire, CD Player |
-| 5 XCODE4 | 36 KB | MS-DOS and ProDOS prompts, SSH, Paint, FTP, bookmarks, Notepad, calendar, blue screen |
+| 5 XCODE4 | 60 KB | MS-DOS and ProDOS prompts, SSH, Paint, FTP, bookmarks, Notepad, calendar, blue screen |
 | 6 XCODE5 | 56 KB | FreeCell, Hearts, Pinball, System Monitor, drives, ScanDisk/Defrag, simulated crashes, e-mail (with reply and attachments), news, FTP login/upload |
-| 7 Stack | 16 KB | direct page and stack |
+| 7 XCODE6 | 51 KB | JavaScript interpreter, web server, ShrinkIt, Sticky Note, Appointments, picture viewer, IRC nick list, file upload |
+| 8 Stack | 16 KB | direct page and stack |
 
 The main bank is practically full, so new programs live in XCODE5. Its code runs with the data bank
 pointing at the main bank; its own variables are reached with 24-bit addresses (`LDAL`, `STAL` …
@@ -694,19 +713,22 @@ sh mkboot61.sh                      # boot screen, BOOT95, START.GS.OS, GSOS95.S
 ```
 
 `buildapp.sh` checks far calls (`farcheck.py`), generates the assets, assembles `app.s` and links the
-five code banks with `mkomf2.py`. The linker runs once per bank with shifted base addresses, and the
+seven code banks with `mkomf2.py`. The linker runs once per bank with shifted base addresses, and the
 differences between those links yield the relocation table. If a branch is out of range, run
 `python3 tools/fixbr.py`.
 
 **Updating the disk image** (always start from a copy of the current image):
 
 ```sh
-cp ../image/GSOS95_v2153_System.hdv new.hdv
+cp ../image/GSOS95_v*_System.hdv new.hdv
 python3 update_app.py new.hdv GSOS95.S16
 python3 tools/update_file.py new.hdv SYSTEM/START.GS.OS sys/START.GS.OS.95
 python3 tools/update_file.py new.hdv SYSTEM/GSOS95.SPL sys/GSOS95.SPL
 python3 tools/update_file.py new.hdv SYSTEM/BOOT95 boot95x/BOOT95
 python3 tools/update_file.py new.hdv SYSTEM/SYSTEM.SETUP/SPLASH95 init95/SPLASH95
+python3 tools/update_file.py new.hdv SYSTEM/SYSTEM.SETUP/GSOS95.INIT init95/GSOS95.INIT
+python3 tools/inactive.py new.hdv   # Mr.Apple and DeskMaker inactive
+python3 tools/checkimg.py new.hdv   # image = current build, right build number
 python3 fsck.py new.hdv             # consistency check of the ProDOS volume
 ```
 
@@ -732,7 +754,13 @@ Simulated hardware:
 | `modemsim.py` | Hayes Wi-Fi modem |
 | `cdsim.py` | SCSI CD-ROM drive |
 
-There are about 120 test scripts. Some examples:
+Before running tests, build once: `sh buildapp.sh` writes `app.lbl` (used by almost every test) and
+`python3 init95/mkinit.py` writes `init95/init95.lbl` (for `ti*.py`). `tearly.py` takes an image path
+(argument or `GSOS95_IMG`) and otherwise uses the newest image in `../image`. The tests print
+`ALLES OK` (or `OK`). `t1.py` … `t69.py` are older one-off scripts from early development (some need
+files of an old build such as `gs95.lbl` or `/tmp/quack.rsrc`) and are not part of the suite.
+
+There are 77 test scripts in the suite. Some examples:
 
 ```sh
 cd src
@@ -746,6 +774,13 @@ python3 tmail.py    # POP3, NNTP and SMTP against fake servers
 python3 tfc.py      # FreeCell: Microsoft deal #1, moves, auto-play, win
 python3 tmail.py    # POP3, SMTP, NNTP incl. posting, reply, attachments in both directions
 python3 tbrw.py     # Browser: find, forms (password/check box/radio), Back from memory, hidden parts, JPEG via wsrv.nl
+python3 tjs1.py     # JavaScript: document.write, functions, loops, arrays, strings
+python3 tjs2.py     # JavaScript: onload, onclick, alert/confirm, javascript: links, onsubmit
+python3 tjs3.py     # JavaScript: 63 single cases from testpages/js_faelle.txt
+python3 trun.py     # Start > Run: typing, OK, message (from Rob Perissi's port)
+python3 tmouse.py   # Settings > Mouse: fast mouse on ROM 01 and ROM 3 (from Rob Perissi's port)
+python3 ttbar.py    # double-click on the left end of a title bar closes the window
+python3 tws.py      # Web server: *:WEB, index page, listing, redirect, files, 404/501, HEAD
 python3 tpb.py      # Pinball: plunger, flippers, bumpers, ball stays on the table, speed
 python3 thc.py      # Hearts: deal, passing, rules, 13 tricks, scoring
 python3 tx5.py      # System Monitor, drives, ScanDisk on a real ProDOS bitmap, Defrag, crash dialog
@@ -803,6 +838,8 @@ Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all O
 | `html.inc` | HTML to formatted text |
 | `img.inc`, `gif.inc` | inline images, GIF decoder |
 | `forms.inc`, `lineed.inc` | forms, text field editor |
+| `wsrv.inc` | web server on socket 2 of the Uthernet II (XCODE6) |
+| `js.inc` … `js6.inc` | JavaScript: lexer and values, arithmetic, statements, objects, built-ins, browser glue and message window (XCODE6) |
 | `cookie.inc`, `proxy.inc` | cookies, HTTPS proxy |
 | `dl.inc` | downloads |
 | `fav.inc`, `lz.inc` | about: pages, bookmarks, history, search, weather |
@@ -864,6 +901,9 @@ Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all O
 | **2.14** | Text cursor editing, sound playback, help page, update check, new boot screen by Daniel |
 | **2.15–2.16** | CD Player with CDDB track names |
 | **2.17** | System 6.1 bug fixes integrated, instant boot picture |
+| **2.1.63** | Fixes from [Rob Perissi's CoGS port](https://github.com/rperissi/gsos95-cogs): boot picture without stripes on real hardware, fast mouse at once (ROM 01/3), GSOS95.INIT control IDs, Start > Run text field, CoGS card in any slot, Mr.Apple/DeskMaker inactive, close by double-clicking the left end of a title bar, Finder icons for shortcuts |
+| **2.1.62** | Web server on the IIgs (Uthernet II, port 80, folder `*:WEB`, index pages, folder listings, request log) |
+| **2.1.61** | Small 90s-style JavaScript in the browser: `document.write`, `alert`/`confirm`, `onclick`, `onsubmit`, `onload`, `javascript:` links, form fields, `Math`, dates; boot screen shows the right build number again |
 | **2.1.60** | Extract ShrinkIt archives (.shk/.sdk/.bxy) by double-click; Pinball with drop targets, extra ball and outlanes, pointer and close box work during play |
 | **2.1.59** | Browser text colours, tabs (Ctrl-T/N/W) and file upload in forms; IRC nick list window (`/nicks`); FTP over CoGS and Marinetti |
 | **2.1.58** | Sticky Note, Appointments & Alarm with reminders, scientific calculator (sin, cos, tan, ln, log, e^x, x^y), picture viewer with slide show; seventh code bank (XCODE6) |
@@ -886,11 +926,12 @@ The full history is in [docs/README_EN.txt](docs/README_EN.txt) (English) and
 
 ## Known limits
 
-- The browser has no JavaScript and no CSS beyond hiding and centring elements; JPEG/PNG need the wsrv.nl service,
+- JavaScript is a small 90s-style subset (no `onmouseover`, timers or external `<script src>`; numbers have three
+  decimals). There is no CSS beyond colours, bold, hiding and centring; JPEG/PNG need the wsrv.nl service,
   and images never sit beside text. Sites made for
   vintage computers work best: FrogFind, 68k.news, wiby.me, textfiles.com.
-- HTTPS needs a CoGS or FujiNet card, or else a proxy. SSH needs a FujiNet. FTP needs an Uthernet II
-  or a FujiNet; FTP uploads need the Uthernet II.
+- HTTPS needs a CoGS or FujiNet card, or else a proxy. SSH needs a FujiNet. FTP uploads and the web server
+  need the Uthernet II.
 - E-mail and news passwords are stored in plain text in `*:System:GSOS95.MAIL`, and without a CoGS
   card they travel unencrypted.
 - ScanDisk and the Disk Defragmenter only look; they never repair or move anything.
@@ -902,9 +943,9 @@ The full history is in [docs/README_EN.txt](docs/README_EN.txt) (English) and
 
 ## Roadmap and ideas
 
-- FTP for CoGS and Marinetti (a second simultaneous connection)
-- STARTTLS for SMTP and POP3 on cards with TLS
-- More testing on real hardware
+- Web server over Marinetti and with a selectable folder
+- Writing disk images to drives
+- More testing on real hardware (see [docs/Testplan.md](docs/Testplan.md))
 
 ---
 
@@ -937,7 +978,8 @@ developed on the GS/OS 6.0.4 system files with the 6.1 fixes on this image; othe
 Bug reports, test results from real hardware and pull requests are welcome. Please:
 
 - Run the relevant `src/t*.py` tests before submitting.
-- Keep new features in the code bank with free space (XCODE4 currently has the most room).
+- Keep new features in the code bank with free space (XCODE6 currently has the most room; the main bank, graphics bank and XCODE2 are nearly full).
+- By contributing you agree that your code is released under the GPLv3, like the rest of the project.
 - Describe your emulator or hardware setup in bug reports (machine, ROM, RAM, cards).
 
 ---
@@ -946,9 +988,28 @@ Bug reports, test results from real hardware and pull requests are welcome. Plea
 
 - **Marc Golombeck**: creator of GS/OS95
 - **Daniel**: boot screen design
+- **Rob Perissi**: CoGS card, the [CoGS port of GS/OS95](https://github.com/rperissi/gsos95-cogs) and fixes found on real
+  hardware (boot picture, fast mouse, GSOS95.INIT control IDs, Start > Run, CoGS slot search, title bar close)
 - **Brutal Deluxe**: SCSI CD driver with SCSI-2 audio support (patched for GS/OS95)
 - **luma.core**: 8×8 PC font (MIT license)
 - Thanks to the authors of GSSquared, Marinetti, FujiNet, CoGS and the Apple II community
+
+---
+
+## License
+
+Copyright © Marc A. Golombeck and contributors.
+
+GS/OS95 is free software: you can redistribute it and/or modify it under the terms of the
+**GNU General Public License** as published by the Free Software Foundation, either **version 3** of the
+License, or (at your option) any later version.
+
+GS/OS95 is distributed in the hope that it will be useful, but **without any warranty**; without even the
+implied warranty of merchantability or fitness for a particular purpose. See the [LICENSE](LICENSE) file for
+the full text.
+
+Forks and ports (such as the CoGS port) are welcome; they carry the same license. The 8×8 PC font from
+luma.core is MIT-licensed, which is compatible with the GPLv3.
 
 ---
 
@@ -956,7 +1017,7 @@ Bug reports, test results from real hardware and pull requests are welcome. Plea
 
 The disk image contains parts of Apple's GS/OS. `src/sys61`, `src/sys` and `src/drv` contain Apple
 files (ProDOS, START.GS.OS, the SCSI CD driver), as originals or patched, that the build needs. These
-files remain the property of their respective owners and are not covered by this project's license.
+files remain the property of their respective owners and are not covered by the GPLv3.
 
 <div align="center">
 <br>

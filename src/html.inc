@@ -25,6 +25,7 @@ col_out:
         rts
 h2t_init:
         jsr net_ptr0
+        JSLF xf_js_page
         jsr f_reset
         lda #WB_TXT
         sta HO
@@ -736,8 +737,16 @@ h_skip: ldy HR
         dec SKDEP
         bra @n
 @e0:    stz HSKIP               ; End-Tag normal lesen
-        rts
-@n:     inc HR
+        lda JSCAP
+        beq @e1
+        JSLF xf_js_end
+@e1:    rts
+@n:     lda JSCAP
+        beq @n2
+        ldy HR
+        BRD
+        JSLF xf_js_cap
+@n2:    inc HR
         rts
 ; Name ab Y gleich SKNAME und danach Leerraum, '>' oder '/'? C=1 ja
 sk_name:
@@ -857,6 +866,7 @@ h_tag:  ldy HR
         lda #0
 @f:     sta HACT
         jsr h_attrs
+        JSLF xf_js_tagend
         lda HCL
         beq @open
         JSLF xf_cen_cls         ; Ende von Zentrierung (Bit 0) / Fett (1) / Farbe (2)?
@@ -917,6 +927,7 @@ h_tag:  ldy HR
 
 ; ---------- Attribute bis '>' ----------
 h_attrs:
+        JSLF xf_js_clr
         stz HSC
         stz HCHK
         stz HHID
@@ -1042,7 +1053,10 @@ at_target:
         JSLF xf_at_tgt          ; style="display:none", aria-hidden="true"
         stz UTGT
         stz UOVF
-        lda HCL
+        JSLF xf_js_atgt         ; onclick/onsubmit/onload ...
+        bcc @j
+        rts
+@j:     lda HCL
         bne @r
         jsr at_form             ; form/input/button
         bcc @nf

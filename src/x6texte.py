@@ -21,5 +21,14 @@ T = [
  ('sx_te4', 'Abgebrochen', 'Cancelled'),
  ('sx_te5', 'Archiv ist besch\u00e4digt', 'Archive is damaged'),
  ('tr_tok', 'Taste oder Klick: OK', 'Key or click: OK'),
+ ('wv_ttl', 'Webserver', 'Web Server'),
+ ('wv_ton', 'Status: l\u00e4uft (Port 80)', 'Status: running (port 80)'),
+ ('wv_toff', 'Status: aus', 'Status: stopped'),
+ ('wv_tcard', 'Braucht die Uthernet II', 'Needs the Uthernet II'),
+ ('wv_tnet', 'Kein Netzwerk', 'No network'),
+ ('wv_tadr', 'http://', None),
+ ('wv_tdir', 'Ordner *:WEB   Abrufe: ', 'Folder *:WEB   Requests: '),
+ ('wv_tstart', 'Starten', 'Start'),
+ ('wv_tstop', 'Anhalten', 'Stop'),
 ]
 R = []

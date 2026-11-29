@@ -561,6 +561,7 @@ fx_ispw:
         clc
         rts
 FKR:    .res 2
+WCJS:   .res 12             ; je Platz: Seite hatte JavaScript
 FKT:    .res 2
 FKT2:   .res 2
 FKF:    .res 2
@@ -600,6 +601,10 @@ xf_wc_save:
         lda #0
         STAL WKH+8
         STAL WKH+10
+        LDAL WCJS+4             ; JavaScript-Merker ruecken mit
+        STAL WCJS
+        LDAL WCJS+8
+        STAL WCJS+4
         lda #2
 @s:     asl
         asl
@@ -631,7 +636,11 @@ xf_wc_save:
         STALX WKH
         LDAL WKT2
         STALX WKH+2
-@have:  lda #0
+@have:  LDAL WKI                ; Seite mit JavaScript: zurueck laedt neu
+        tax
+        lda JSUSE
+        STALX WCJS
+        lda #0
         jsr wc_copy             ; Seite -> Block
 @r:     jsr wf_ptr              ; (his_push liest weiter ueber PSRC)
         rtl
@@ -646,6 +655,8 @@ xf_wc_back:
         asl
         STAL WKI
         tax
+        LDALX WCJS              ; mit JavaScript: neu laden
+        bne @r
         LDALX WKH
         STAL WKT
         LDALX WKH+2

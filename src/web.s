@@ -172,6 +172,17 @@ TNAME:   .res 12
 ANAME:   .res 10
 SKNAME:  .res 12
 SKDEP:   .res 2                 ; Tiefe gleicher Tags beim Ueberspringen
+JSON:    .res 2                 ; JavaScript fuer diese Seite an
+JSCAP:   .res 2                 ; <script> wird gesammelt
+JSGO:    .res 2                 ; nach dem Laden: Ergebnis (js_act)
+JSRCF:   .res 2                 ; <script src=...>
+JSNS:    .res 2                 ; Absenden ohne onsubmit (form.submit())
+JSUSE:   .res 2                 ; Seite hat JavaScript (nicht aus dem Speicher zurueck)
+JSHL:    .res 2
+JSX:     .res 2
+JSN:     .res 2
+JSC:     .res 2
+JSFX:    .res 2
 HHID:    .res 2                 ; Tag ist verborgen (x4web.inc)
 HATS:    .res 2                 ; Wert von style/aria-hidden wird beobachtet
 HV:      .res 4
@@ -1605,7 +1616,7 @@ web_click:
         jmp img_open
 @g2:    cpx #2
         bne @fo
-        jmp f_submit            ; Knopf
+        jmp f_btn               ; Knopf (onclick)
 @fo:    pha                     ; Auswahl: weiterschalten
         jsr fld_rec
         tay
@@ -1652,7 +1663,12 @@ web_click:
 @cd:    ldy #WB_HREF
         lda UN
         BWR
-        jsr url_join
+        JSLF xf_js_lclick       ; "javascript:..."?
+        bcc @nj
+        cmp #1
+        beq @nj
+        jmp js_act
+@nj:    jsr url_join
         bcc @ok
         WS ws_nolink
         ldx #0
@@ -2274,6 +2290,31 @@ his_push:
         inc HISN
 @r:     rts
 
+; Ergebnis eines Skripts (A, X siehe js6.inc)
+js_act: cmp #1
+        bne @2
+        jsr net_ptr0
+        jsr url_join
+        bcs @r
+        stz WBACK
+        jmp web_go
+@2:     cmp #2
+        bne @3
+        jmp web_back
+@3:     cmp #3
+        bne @4
+        jmp web_reload
+@4:     cmp #4
+        bne @5
+        CALL redraw_cont
+@r:     rts
+@5:     cmp #5
+        bne @r
+        lda #1
+        sta JSNS
+        txa
+        jmp f_submit
+
 ; Ziel WB_TURL laden und anzeigen
 web_go: jsr net_ptr0
         lda WBACK
@@ -2285,6 +2326,12 @@ web_go: jsr net_ptr0
         bra @cl
 @cr:    stz WCRES
 @cl:    stz WSAVE
+        lda JSGO                ; Skript will woanders hin
+        beq @nj
+        stz JSGO
+        ldx JSFX
+        jmp js_act
+@nj:
         lda VTON                ; Vollbild-Terminal hat den Bildschirm
         beq @nvt
         rts
@@ -2315,6 +2362,8 @@ web_go: jsr net_ptr0
 ; ================= Laden =================
 web_load:
         stz CGSMALL
+        stz JSON
+        stz JSUSE
         stz UPDCHK
         stz NABORT
         stz WREDIR
@@ -2740,6 +2789,7 @@ net_err:
 ; Seite fertig: Zeilen, Basis-Adresse, Anzeige
 page_done:
         jsr net_ptr0
+        JSLF xf_js_done
         ldx #WB_TURL
         ldy #WB_BASE
         jsr bs_copy

@@ -7,6 +7,10 @@ style of 1995: Start menu, taskbar, Explorer windows, Recycle Bin.
 It has been tested in the GSSquared emulator (Apple IIgs ROM 3). The user
 interface is available in German and English (switch it in Settings).
 
+LICENSE: GS/OS95 is free software under the GNU GPL version 3 (file
+LICENSE). Apple's files on the image (GS/OS, ProDOS, drivers) are not
+covered.
+
 FILES
   GSOS95_System.hdv   32 MB ProDOS hard disk image: System 6.0.4 with
                       GS/OS95 as start program. Mount it as the boot
@@ -315,6 +319,24 @@ FEATURES
     Build 2.1.46: fix. With 2.1.45 GS/OS95 no longer found the network card
     under real GS/OS (GSSquared showed 0.0.0.0 everywhere). The cause is the
     compact relocation format; the load file is back to the classic form.
+    Build 2.1.63: fixes from Rob Perissi's CoGS port (thanks!): boot picture
+    without colored stripes on real hardware, fast mouse takes effect at once
+    (ROM 01 and ROM 3), GSOS95.INIT keeps control IDs of restyled controls,
+    Start > Run has a text field, CoGS card found in any slot but 6,
+    Mr.Apple and DeskMaker inactive on the image, double-click on the left
+    end of a title bar closes the window, desktop shortcuts show Finder icons.
+    Build 2.1.62: web server (Start > Programs > Internet > Web Server,
+    Uthernet II only): the IIgs serves *:WEB on port 80 (INDEX.HTML, folder
+    listings, pictures, text). *:WEB is created with a sample page on first
+    start. The window shows the address, request count and the last five
+    requests.
+    Build 2.1.61: small 90s-style JavaScript in the browser: <script> with
+    document.write, alert/confirm/prompt, onclick on links and buttons,
+    onsubmit (form checks), onload, javascript: links, reading and setting
+    form fields, location.href, history.back(), Math, dates, strings and
+    arrays. Numbers have three decimals. <noscript> is then left out.
+    The boot screen shows the right build number again (the 2.1.60 image
+    still said 2.1.59).
     Build 2.1.60: double-click a ShrinkIt archive (.shk, .sdk, .bxy) in
     Explorer to extract it (LZW/1, LZW/2, resource forks, disk images as
     NAME.PO). Pinball: drop targets with bonus and extra ball, outlanes,

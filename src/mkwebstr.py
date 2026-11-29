@@ -127,6 +127,7 @@ S = [  # Name, Deutsch, Englisch
  ('paint',  'Paint', 'Paint'),
  ('edit',   'Editor', 'Notepad'),
  ('wx',     'Wetter', 'Weather'),
+ ('wsrv',   'Webserver', 'Web Server'),
  ('prodos', 'ProDOS', 'ProDOS'),
  ('mon',    'Systemmonitor', 'System Monitor'),
  ('drv',    'Laufwerke', 'Drives'),

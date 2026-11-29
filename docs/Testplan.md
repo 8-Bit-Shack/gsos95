@@ -1,6 +1,6 @@
 # GS/OS95 – Testplan für echte Hardware und GSSquared
 
-Stand: Version 2.1.60. Im Emulator der Entwicklung (t3.py) laufen alle Tests durch. Manches lässt sich dort aber nicht prüfen: das echte Laden der sechs Code-Segmente durch den GS/OS-Loader, echtes Timing, echte Uthernet-II-Karten und echte Laufwerke. Diese Liste ist für einen Durchgang unter **GSSquared** und, wenn möglich, auf einem **echten Apple IIgs** (ROM 01 und ROM 3) gedacht.
+Stand: Version 2.1.63. Im Emulator der Entwicklung (t3.py) laufen alle Tests durch. Manches lässt sich dort aber nicht prüfen: das echte Laden der sechs Code-Segmente durch den GS/OS-Loader, echtes Timing, echte Uthernet-II-Karten und echte Laufwerke. Diese Liste ist für einen Durchgang unter **GSSquared** und, wenn möglich, auf einem **echten Apple IIgs** (ROM 01 und ROM 3) gedacht.
 
 Pro Punkt: ✅ geht, ❌ geht nicht (bitte Bildschirmfoto und kurz notieren, was passiert ist), ➖ nicht geprüft.
 
@@ -8,10 +8,10 @@ Pro Punkt: ✅ geht, ❌ geht nicht (bitte Bildschirmfoto und kurz notieren, was
 
 | # | Prüfung | Erwartung | GSSquared | Echter GS |
 |---|---|---|---|---|
-| 1.1 | Kaltstart vom Image | Startbild mit Balken, danach Desktop ohne Hänger | | |
+| 1.1 | Kaltstart vom Image | Startbild mit Balken und „Build v2.1.63“, keine bunten Streifen (ROM 01 und ROM 3) (frühes Bild und Startbild), danach Desktop ohne Hänger | | |
 | 1.2 | Start mit nur 1,125 MB RAM | Meldung „zu wenig Speicher“ oder Start ohne Abbruch, kein Absturz | | |
 | 1.3 | Start mit 4 MB / 8 MB | Desktop, Systemmonitor zeigt den Speicher richtig | | |
-| 1.4 | Hilfe > Info | Version 2.1.60 | | |
+| 1.4 | Hilfe > Info | Version 2.1.63 | | |
 
 ## 2. Sechstes Code-Segment (X5)
 
@@ -68,6 +68,9 @@ Seit 2.1.48 hat das Programm ein sechstes Code-Segment mit über 32 KB. Hier ste
 | 4.5 | MS-DOS: `CURL frogfind.com`, `CURL example.org`, `WETTER Berlin` | Text ohne Tags, Umlaute; Wetter mit °C | | |
 | 4.6 | MS-DOS: `WIKI Apple IIgs`, `NEWS`, `NEWS HEISE` (TLS-Karte), `TELNET bbs.fozztexx.com`, `TIME /SYNC` | Artikelanfang, Schlagzeilen, Terminal öffnet, Uhr stimmt | | |
 | 4.8 | Zubehör: Notizzettel (Neustart: Text noch da), Termine mit heutiger Uhrzeit + 1 Minute, Wecker, Rechner F: sin 30 = 0,5, Diashow in einem Ordner mit Bildern | Text bleibt, Erinnerung mit Piepton, Ergebnisse stimmen, Bilder wechseln | | |
+| 4.13 | 2.1.63 (von Rob Perissi): Einstellungen > Maus „schnelle Maus“ an/aus auf ROM 01 und ROM 3; Kontrollfeld (Apple-Menü) Knöpfe Öffnen/Hilfe; Ankreuzfeld in einem Kontrollfeld; Start > Ausführen mit `*:SYSTEM:FINDER` und einem falschen Namen; CoGS in Slot 7 | Maus sofort schneller/langsamer, Knöpfe reagieren, Häkchen wechselt, Programm startet bzw. Meldung in ~1 s, Karte gefunden | | |
+| 4.12 | 2.1.62 Webserver: starten, Adresse aus dem Fenster in einem Browser am PC/Handy öffnen; Ordnerliste, Bild, Textdatei; zwei Abrufe kurz hintereinander; dabei im IIgs-Browser surfen | Beispielseite erscheint, Liste und Dateien kommen vollständig an, Protokoll im Fenster, Surfen geht weiter | | |
+| 4.11 | 2.1.61 JavaScript: alte Homepage mit Datum per `document.write`, ein Formular mit `onclick`-Rechner und `onsubmit`-Prüfung, ein `javascript:alert(...)`-Link, `confirm` mit Esc; eine Schleife mit 1000 Durchläufen (Dauer messen) | Text erscheint an der richtigen Stelle, Ergebnis im Feld, Meldungsfenster mit OK/Abbrechen, Bildschirm danach wie vorher; Zurück und weitere Klicks gehen | | |
 | 4.10 | 2.1.60: echtes `.shk` aus dem Netz (z. B. von Asimov) und eine `.sdk` per Doppelklick entpacken; Flipper: Fallziele, Auslauf, Mauszeiger, X während des Spiels | Dateien öffnen sich, Typen stimmen, Ressourcenzweige da; Fallziele fallen, Kugel kann außen verloren gehen, X schließt | | |
 | 4.9 | Browser 2.1.59: Seite mit farbigem Text (z. B. `<font color=red>`), Strg-T/Strg-N/Strg-W, Formular mit Datei-Feld (Pfad `*:SYSTEM:README`), IRC `/leute`, FTP mit CoGS bzw. Marinetti (Liste, Laden, Hochladen) | Farben lesbar, Reiter wechseln mit Titel (k/n), Datei kommt beim Server an, Namensliste neben dem Browser, FTP wie mit der Uthernet II | | |
 | 4.7 | Spiele: Spider (ein Spiel bis zum Austeilen), Abfahrt (Tempo, Tasten), Schoner 3D-Labyrinth | flüssig, Pfeiltasten reagieren, Labyrinth bewegt sich | | |

@@ -607,11 +607,11 @@ S2I:    .res 2
 sg_icon:   .addr i_tfold, i_tfold, i_tfold, i_qcomp
 sg_text:   .addr ws_gtools, ws_ginet, ws_ggames
 sg_text_en: .addr ws_gtools_en, ws_ginet_en, ws_ggames_en
-sg_n:      .byte 12, 7, 7
-sg_first:  .byte 0, 12, 19
-si_icon:   .addr i_mcalc, i_mcd, i_mdos, i_mdos, i_mpaint, i_medit, i_qcomp, i_mdisk, i_mdisk, i_mdisk, i_medit, i_medit, i_qweb, i_qterm, i_mmail, i_mnews, i_marc, i_mnews, i_mwx, i_qmine, i_msol, i_msol, i_msol, i_qmine, i_msol, i_qmine
-si_text:   .addr ws_calc, ws_cdp, ws_dos, ws_prodos, ws_paint, ws_edit, ws_mon, ws_drv, ws_scan, ws_defrag, ws_note, ws_appt, ws_inet, ws_term, ws_mail, ws_ngrp, ws_arc, ws_news, ws_wx, ws_mine, ws_sol, ws_fcell, ws_hearts, ws_pinball, ws_spider, ws_ski
-si_text_en: .addr ws_calc_en, ws_cdp_en, ws_dos_en, ws_prodos_en, ws_paint_en, ws_edit_en, ws_mon_en, ws_drv_en, ws_scan_en, ws_defrag_en, ws_note_en, ws_appt_en, ws_inet_en, ws_term_en, ws_mail_en, ws_ngrp_en, ws_arc_en, ws_news_en, ws_wx_en, ws_mine_en, ws_sol_en, ws_fcell_en, ws_hearts_en, ws_pinball_en, ws_spider_en, ws_ski_en
+sg_n:      .byte 12, 8, 7
+sg_first:  .byte 0, 12, 20
+si_icon:   .addr i_mcalc, i_mcd, i_mdos, i_mdos, i_mpaint, i_medit, i_qcomp, i_mdisk, i_mdisk, i_mdisk, i_medit, i_medit, i_qweb, i_qterm, i_mmail, i_mnews, i_marc, i_mnews, i_mwx, i_qweb, i_qmine, i_msol, i_msol, i_msol, i_qmine, i_msol, i_qmine
+si_text:   .addr ws_calc, ws_cdp, ws_dos, ws_prodos, ws_paint, ws_edit, ws_mon, ws_drv, ws_scan, ws_defrag, ws_note, ws_appt, ws_inet, ws_term, ws_mail, ws_ngrp, ws_arc, ws_news, ws_wx, ws_wsrv, ws_mine, ws_sol, ws_fcell, ws_hearts, ws_pinball, ws_spider, ws_ski
+si_text_en: .addr ws_calc_en, ws_cdp_en, ws_dos_en, ws_prodos_en, ws_paint_en, ws_edit_en, ws_mon_en, ws_drv_en, ws_scan_en, ws_defrag_en, ws_note_en, ws_appt_en, ws_inet_en, ws_term_en, ws_mail_en, ws_ngrp_en, ws_arc_en, ws_news_en, ws_wx_en, ws_wsrv_en, ws_mine_en, ws_sol_en, ws_fcell_en, ws_hearts_en, ws_pinball_en, ws_spider_en, ws_ski_en
         .popseg
 
 ; Symbol A links in der Zeile (RY), Text danach (SX/SY)
@@ -904,7 +904,7 @@ s2_action:
         asl
         tax
         jmp (@t,x)
-@t:     .addr @calc, @cd, @dos, @pdos, @paint, @edit, @mon, @drv, @scan, @dfr, @note, @appt, @web, @term, @mail, @ngrp, @arc, @news, @wx, @mine, @sol, @fc, @hc, @pb, @sp, @sf
+@t:     .addr @calc, @cd, @dos, @pdos, @paint, @edit, @mon, @drv, @scan, @dfr, @note, @appt, @web, @term, @mail, @ngrp, @arc, @news, @wx, @wsrv, @mine, @sol, @fc, @hc, @pb, @sp, @sf
 @calc:  JSLF xf_calc_open
         rts
 @cd:    JSLF xf_cd_open
@@ -924,6 +924,8 @@ s2_action:
 @news:  JSLF xf_rss_open
         rts
 @wx:    JSLF xf_wx_open
+        rts
+@wsrv:  JSLF xf_ws_open
         rts
 @mine:  JSLF xf_mine_new
         lda #20

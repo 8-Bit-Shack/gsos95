@@ -89,7 +89,7 @@ A short start-up chime plays after power-on. You can switch it off in Settings >
 | Accessories | all desk accessories (NDAs) in `*:System:Desk.Accs` |
 | Settings | the control panel |
 | Help | list of keyboard shortcuts (about:keys) |
-| Run… | start a program or open a file by its path |
+| Run… | type a path or a program name, OK/Return opens it (`:Volume:Folder:Name`, `*:` = start volume, `/` works for `:`) |
 | Shut Down… | shut down (H), restart (N) or switch to GS/OS mode (F) |
 
 The Start menu works fully from the keyboard: arrow keys, Return and Esc.
@@ -103,7 +103,8 @@ file itself stays.
 **Windows**
 
 Drag a window by its title bar. Resize it with the grip in the bottom-right corner. Maximize it with the
-button or by double-clicking the title bar. Windows can also be minimized and closed (X or Esc).
+button or by double-clicking the title bar. Windows can also be minimized and closed (X, Esc or a
+double-click on the left end of the title bar, where Windows has its window menu).
 Apple-Tab brings the next window to the front.
 
 **Screen saver**
@@ -206,7 +207,7 @@ Open Start > Settings or use the quick-launch icon.
 | Icon | Settings |
 |---|---|
 | Display | desktop and border colour, pattern (0–4), screen saver (minutes), drives on the desktop |
-| Mouse | double-click speed, fast mouse |
+| Mouse | double-click speed, fast mouse (takes effect at once, ROM 01 and ROM 3) |
 | Date/Time | sets the system clock |
 | Sound | volume, pitch, start-up chime |
 | Deutsch / English | user interface language |
@@ -268,10 +269,11 @@ Back and Home; on the right are Reload, Bookmark (star), Bookmarks (list) and Sa
 - Headings, lists, tables, quotes and preformatted text. UTF-8, Latin-1 and Windows-1252 characters.
 - **Images** in pages (up to 8): GIF directly, JPEG/PNG/WebP through the free wsrv.nl service as small GIFs (even from https sites without a TLS card). Click one to see it full size; Esc skips loading.
 - **Forms:** text fields, password fields (stars), clickable check boxes and radio buttons, pop-ups and buttons; GET and POST.
+- **JavaScript** (small, 90s style): `document.write`, `alert`/`confirm`, `onclick`, `onsubmit`, `onload`, `javascript:` links, reading and setting form fields. See below.
 - **File upload:** a "file" field (`<input type=file>`) takes a path on the IIgs (e.g. `*:SYSTEM:README`); submitting sends the file as `multipart/form-data` (in 1 KB pieces, so large files work too).
 - **Tabs:** Ctrl-T opens a new tab with the home page, Ctrl-N switches to the next one, Ctrl-W closes the current one (up to three tabs). The title shows "(2/3)". Each tab keeps its address, history and page.
 - **Find on page:** Ctrl-F (or `/word` in the address bar), Ctrl-G finds the next match, ignoring case.
-- **Back** is instant from memory (last three pages); images are fetched again. Ctrl-R reloads.
+- **Back** is instant from memory (last three pages); images are fetched again. Ctrl-R reloads. Pages with JavaScript buttons or links are reloaded so their scripts are ready again.
 - Hidden parts of modern pages (`hidden`, `display:none`, `aria-hidden`) are left out.
 - **Centred text:** `<center>`, `align="center"` and `text-align:center` on paragraphs, blocks and headings.
 - **Long pages:** after 16 KB of text the page ends with "[Page cut] Read on"; the link loads the next part. Back returns to the previous part.
@@ -287,6 +289,35 @@ Back and Home; on the right are Reload, Bookmark (star), Bookmarks (list) and Sa
 - **Protocols:** `http://`, `https://`, `gopher://`, `ftp://`, `telnet://`, `ssh://`, `irc://`, `pop://`, `pops://`, `news://`, `gemini://` (through the portal.mozz.us Gemini gateway).
 
 ![Images in the browser](screenshots/browser_images.png)
+
+**JavaScript**
+
+![JavaScript in the browser](screenshots/browser_js.png)
+
+The browser runs small scripts as found on late-90s home pages: inserting the date and "last modified",
+greetings, calculators and converters in forms, checking input before sending, menus made of
+`javascript:` links. Modern sites with large script libraries do not run; their content is shown without
+scripts as before.
+
+- **While loading:** `<script>` blocks run in order; whatever `document.write` outputs appears at that
+  spot in the page (HTML tags included). `<noscript>` is then left out. Scripts from separate files
+  (`<script src=...>`) are not loaded.
+- **Events:** `onclick` on links and buttons (also `<input type=button>`, even outside a form),
+  `onsubmit` on forms (`return false` stops sending), `onload` on `<body>`, `href="javascript:..."`.
+  Mouse-over (`onmouseover`) and timers (`setTimeout`) are not available.
+- **Messages:** `alert`, `confirm` and `prompt` show a window with OK (and Cancel). Return = OK,
+  Esc = Cancel.
+- **Language:** `var`, functions (recursive too), `if`/`else`, `for`, `while`, `do`, `switch`, `break`,
+  `continue`, `return`, `? :`, `typeof`, `try`; numbers with three decimals (e.g. `7/2` = 3.5, up to
+  about ±2 million), strings, arrays (`new Array`, `[1,2,3]`, up to 400 entries), dates (`new Date`).
+- **Built in:** `Math` (random, floor, ceil, round, abs, min, max, sqrt, pow, PI), string methods (length,
+  charAt, indexOf, substring, substr, slice, toUpperCase, split, replace …), `parseInt`, `parseFloat`,
+  `isNaN`, `escape`, `navigator` (reports Netscape 4), `document.title`, `document.forms`,
+  `location.href` (loads a page), `history.back()`, `form.submit()`, field values
+  (`document.form.field.value`, `checked`).
+- **Limits:** 16 KB of script text per page, 30,000 steps per run (then the script stops, the page stays).
+  A script with an error is skipped, the rest of the page appears normally. JavaScript needs a free
+  memory bank (64 KB); if none is free, scripts are just skipped.
 
 **Bookmarks, history and search**
 
@@ -334,6 +365,24 @@ path on the IIgs (e.g. `*:SYSTEM:README`) and click "Upload"; the file goes into
 
 **Keys:** the arrow keys and space scroll, the left arrow goes back, Ctrl-R reloads. Esc cancels
 loading or closes the window.
+
+### Web server
+
+![Web server](screenshots/webserver.png)
+
+Start > Programs > Internet > Web Server turns the IIgs into a small web server on your network
+(**Uthernet II** only). **Start** (or S/Return) brings the card online and listens on port 80; the
+window shows the address, e.g. `http://192.168.1.40/`, to type into any browser on the same network.
+
+- Pages live in the folder `*:WEB`. If it is missing, the server creates it on first start with a
+  sample `INDEX.HTML` that you can change in Notepad.
+- A folder shows its `INDEX.HTML` (or `INDEX.HTM`), otherwise a list of its files with sizes.
+- Content types by extension: `.html`/`.htm`, `.txt`, `.gif`, `.jpg`, `.png`, `.css`, `.js`; text files
+  without an extension go out as text, everything else as a download.
+- The window counts requests and shows the last five (method, path, status). The server keeps running
+  when the window is closed; **Stop** ends it.
+- Limits: one connection at a time, GET and HEAD only, paths only inside `*:WEB`. While a file is being
+  sent, the desktop pauses briefly.
 
 ### E-mail
 
@@ -616,5 +665,8 @@ Start > Help shows the complete list.
 - **Memory:** the browser and Paint allocate extra memory when needed (the browser a whole 64 KB bank),
   so more RAM in the IIgs helps.
 - **Start without extensions:** hold Shift while booting.
+
+**License:** GS/OS95 is free software under the GNU General Public License version 3 (file `LICENSE` in
+the repository). Apple's files on the image (GS/OS, ProDOS, drivers) are not covered.
 
 Have fun with GS/OS95!

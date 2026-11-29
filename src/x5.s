@@ -73,6 +73,7 @@ xf_x5_title:
         rtl
 ; jeder Durchlauf der Hauptschleife
 xf_x5_frame:
+        JSLF xf_ws_poll         ; Webserver (X6)
         JSLF xf_mine_tick
         LDAL MRGO               ; E-Mail-Antwort: Editor oeffnen
         beq @r

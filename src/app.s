@@ -799,7 +799,11 @@ on_key:
         bne @wd
         jmp confirm_key
 @wd:    lda WIN
-        cmp #6
+        cmp #8                  ; Ausfuehren: Eingabefeld (run.inc)
+        bne @wd6
+        JSLF xf_run_key
+        rts
+@wd6:   cmp #6
         bne @wd0
         JSLF xf_ctrl_wkey
         rts
@@ -2746,11 +2750,11 @@ glyph:  asl
         sta SX
         rts
 
-titles: .word 0,ti_1,ti_2,ti_3,ti_4,ti_5,ti_6,ti_7,ti_8,ti_9,ti_10,ti_11,ti_12,ti_13,ti_14,ti_15,ti_16,ti_17,ti_18,ti_19,ti_20,ti_21,ti_22,ti_23,ti_24,ti_25,ti_26,ti_27,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28
-titles_en: .word 0,ti_1_en,ti_2_en,ti_3_en,ti_4_en,ti_5_en,ti_6_en,ti_7_en,ti_8_en,ti_9_en,ti_10_en,ti_11_en,ti_12_en,ti_13_en,ti_14_en,ti_15_en,ti_16_en,ti_17_en,ti_18_en,ti_19_en,ti_20_en,ti_21_en,ti_22_en,ti_23_en,ti_24_en,ti_25_en,ti_26_en,ti_27_en,ti_28_en,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28
+titles: .word 0,ti_1,ti_2,ti_3,ti_4,ti_5,ti_6,ti_7,ti_8,ti_9,ti_10,ti_11,ti_12,ti_13,ti_14,ti_15,ti_16,ti_17,ti_18,ti_19,ti_20,ti_21,ti_22,ti_23,ti_24,ti_25,ti_26,ti_27,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28
+titles_en: .word 0,ti_1_en,ti_2_en,ti_3_en,ti_4_en,ti_5_en,ti_6_en,ti_7_en,ti_8_en,ti_9_en,ti_10_en,ti_11_en,ti_12_en,ti_13_en,ti_14_en,ti_15_en,ti_16_en,ti_17_en,ti_18_en,ti_19_en,ti_20_en,ti_21_en,ti_22_en,ti_23_en,ti_24_en,ti_25_en,ti_26_en,ti_27_en,ti_28_en,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28
 
 ; ================= Fenster =================
-wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg
+wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg
 wc_mine: JSLF xf_mine_draw
         rts
 wc_web: JSLF xf_web_draw
@@ -2853,8 +2857,7 @@ wc_run:
         TEXT WX+40,WY+32,t_r1,BLACK
         TEXT WX+14,WY+66,t_r2,BLACK
         SUNKEN WX+50,WY+62,WW-64,14
-        FILL WX+52,WY+64,WW-68,10,WHITE
-        TEXT WX+55,WY+66,t_r3,BLACK
+        JSLF xf_run_draw        ; Eingabefeld (run.inc)
         BUTTON WX+WW-136,WY+WH-26,56,15
         TEXTC WX+WW-108,WY+WH-22,t_ok,BLACK
         BUTTON WX+WW-72,WY+WH-26,62,15
@@ -2863,6 +2866,11 @@ wc_run:
 wc_msg:
         ICON WX+14,WY+30,i_help
         lda ERRMSG
+        cmp #24                 ; Ausfuehren fand nichts: Text in run.inc
+        bne @tab
+        JSLF xf_run_msg
+        jmp okbtn
+@tab:   lda ERRMSG
         asl
         tax
         lda LANG
@@ -4024,7 +4032,11 @@ on_click:
         bne @n6
         JSLF xf_ctrl_click
         rts
-@n6:    cmp #7
+@n6:    cmp #8                  ; Ausfuehren: OK oeffnet die Eingabe
+        bne @n8
+        JSLF xf_run_click
+        rts
+@n8:    cmp #7
         bcc @nd
         HIT WX+40,WY+WH-26,WW-48,15
         bcc @nd

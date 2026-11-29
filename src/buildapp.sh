@@ -1,6 +1,7 @@
 set -e
 CC=${CC65_BIN:-/home/claude/ext/cc65/bin}
 python3 farcheck.py
+python3 mkwebstr.py >/dev/null      # Versionstext (BUILD) fuer Hilfe > Info
 python3 mkx5str.py
 python3 assets.py >/dev/null
 python3 split_assets.py >/dev/null

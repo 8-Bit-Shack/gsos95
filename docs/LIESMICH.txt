@@ -6,6 +6,9 @@ GSOS95_Games.hdv   Volume GAMES mit der Spielesammlung
 
 Einhaengen: System in Laufwerk 7/1 (Startlaufwerk), Games in 7/2.
 
+Lizenz: GS/OS95 ist freie Software unter der GNU GPL Version 3 (LICENSE).
+Die Apple-Dateien auf dem Image (GS/OS, ProDOS, Treiber) gehoeren nicht dazu.
+
 Neu in v2.0
 - Zubehoer: Start > Zubehoer listet alle Schreibtischzubehoere (NDAs) aus
   *:System:Desk.Accs; ein Klick oeffnet sie. Kontrollfelder (CDevs) ueber
@@ -831,6 +834,37 @@ v2.18.0 - Software-Archiv, Dateiuebertragung, Nachrichten
   Programmdatei SYSTEM:GSOS95 ist von 428 KB auf 278 KB geschrumpft: die
   rund 23.000 Verschiebe-Eintraege stehen jetzt gepackt (SUPER-Datensaetze,
   gut 1 Byte statt 7-8 Bytes je Eintrag). Am Programm aendert sich nichts.
+- Build v2.1.63, GSOS95_v2163_System.hdv (Fehlerbehebungen von Rob Perissi,
+  aus seinem CoGS-Port uebernommen, danke!):
+  * Startbild auf echter Hardware ohne bunte Streifen (Bildspeicher wird vor
+    dem Kopieren auf lineare Anordnung gestellt).
+  * Einstellungen > Maus: "schnelle Maus" wirkt sofort (richtige Werte fuer
+    ROM 01 und ROM 3, Firmware wird benachrichtigt).
+  * GSOS95.INIT: umgestaltete Knoepfe und Ankreuzfelder behalten ihre
+    Control-IDs (Knoepfe im Kontrollfeld gehen wieder), Ankreuzfelder unter
+    TaskMaster schalten um, Standardknopf mit Return wird richtig gezeichnet.
+  * Start > Ausfuehren hat ein Eingabefeld: Pfad oder Programmname.
+  * CoGS-Karte wird in jedem Slot ausser 6 gefunden.
+  * Mr.Apple und DeskMaker sind im Image inaktiv (sie veraenderten Farben
+    bzw. den Schreibtisch auch in anderen Programmen).
+  * Doppelklick auf das linke Ende der Titelleiste schliesst das Fenster.
+  * Verknuepfungen auf dem Schreibtisch zeigen das Finder-Symbol des
+    Programms, wenn es eines in *:Icons gibt.
+- Build v2.1.62, GSOS95_v2162_System.hdv:
+  * Webserver (Start > Programme > Internet > Webserver, nur Uthernet II):
+    der IIgs liefert Seiten aus *:WEB ueber Port 80 aus (INDEX.HTML,
+    Ordnerlisten, Bilder, Texte). Beim ersten Start wird *:WEB mit einer
+    Beispielseite angelegt. Das Fenster zeigt Adresse, Abrufe und die
+    letzten fuenf Anfragen.
+- Build v2.1.61, GSOS95_v2161_System.hdv:
+  * Browser: kleines JavaScript wie in den 90ern. <script> mit
+    document.write, alert/confirm/prompt, onclick bei Links und Knoepfen,
+    onsubmit (Eingaben pruefen), onload, javascript:-Links, Formularfelder
+    lesen und setzen, location.href, history.back(), Math, Datum, Texte
+    und Felder. Zahlen mit drei Nachkommastellen. <noscript> wird dann
+    weggelassen, <script src=...> nicht geladen.
+  * Startbild zeigt wieder die richtige Build-Nummer (im Image 2.1.60
+    stand dort noch 2.1.59).
 - Build v2.1.60, GSOS95_v2160_System.hdv:
   * Explorer: Doppelklick auf ein ShrinkIt-Archiv (.shk, .sdk, .bxy) entpackt
     es in einen Ordner daneben (LZW/1, LZW/2, Ressourcenzweige, Unterordner,

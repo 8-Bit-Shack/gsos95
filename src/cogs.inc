@@ -53,6 +53,37 @@ cg_probe:
 @no:    sec
         rts
 
+; CoGS suchen: erst der Slot aus NCSLOT, dann 7, 5, 4, 3, 2, 1 (von Rob Perissi).
+; Slot 6 nicht (die IWM antwortet bei $C0E0-$C0EF, ein Lesen bewegt ihre
+; Phasenleitungen). Gefunden: NCSLOT = Slot, NSLOTX gesetzt, C=0. Sonst NCSLOT wie vorher, C=1
+cg_find:
+        jsr cg_probe
+        bcc @r
+        lda NCSLOT
+        pha
+        ldx #0
+@l:     lda cg_slots,x
+        and #$00FF
+        beq @no
+        phx
+        sta NCSLOT
+        jsr cg_probe
+        plx
+        bcc @ok
+        inx
+        bra @l
+@no:    pla
+        sta NCSLOT
+        sec
+        rts
+@ok:    pla
+        clc
+@r:     rts
+        .pushseg
+        .segment "RODATA"
+cg_slots: .byte 7, 5, 4, 3, 2, 1, 0
+        .popseg
+
 ; Byte A an die Karte (wartet auf Platz)
 cg_put: pha
         ldx NSLOTX

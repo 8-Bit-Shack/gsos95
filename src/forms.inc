@@ -744,9 +744,17 @@ f_key:  lda KEYC
 @rd:    CALL redraw_cont
 @r:     rts
 
+; ---------- Knopf A angeklickt: erst onclick ----------
+f_btn:  JSLF xf_js_btn
+        bcc f_submit
+        jmp js_act
+
 ; ---------- Absenden: Feld/Knopf A ----------
 f_submit:
-        sta FSUB
+        JSLF xf_js_fsub         ; onsubmit (A bleibt)
+        bcc @js
+        rts
+@js:    sta FSUB
         jsr fld_rec
         inc a
         tay

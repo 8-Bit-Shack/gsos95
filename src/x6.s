@@ -58,10 +58,10 @@ xf_x6_tick:
         jsr tm_tick
         rtl
 
-x6_dtab: .addr nz_draw, tm_draw, tq_draw, nlw_draw, sxw_draw
-x6_ctab: .addr nz_click, tm_click, tq_click, nlw_click, sxw_click
-x6_ktab: .addr nz_key, tm_key, tq_key, nlw_key, sxw_key
-x6_ttab: .addr nz_title, tm_title, tq_title, nlw_title, sxw_title
+x6_dtab: .addr nz_draw, tm_draw, tq_draw, nlw_draw, sxw_draw, wsw_draw
+x6_ctab: .addr nz_click, tm_click, tq_click, nlw_click, sxw_click, wsw_click
+x6_ktab: .addr nz_key, tm_key, tq_key, nlw_key, sxw_key, wsw_key
+x6_ttab: .addr nz_title, tm_title, tq_title, nlw_title, sxw_title, wsw_title
 
 ; ---------- Textpuffer T6 ----------
 t6_clr: lda #0
@@ -366,6 +366,13 @@ x6_bank6:
         .include "nl.inc"
         .include "x3ext.inc"
         .include "sx.inc"
+        .include "js.inc"
+        .include "js2.inc"
+        .include "js3.inc"
+        .include "js4.inc"
+        .include "js5.inc"
+        .include "js6.inc"
+        .include "wsrv.inc"
 
 ; ---------- Variablen dieser Bank ----------
 X6N:    .res 2
