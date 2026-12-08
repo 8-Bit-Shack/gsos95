@@ -12,7 +12,7 @@ def expand(fn):
 bad = 0
 for fn in glob.glob('*.s'):
     s = expand(fn)
-    if '.segment "XCODE"' not in s and '.segment "XCODE2"' not in s and '.segment "XCODE3"' not in s and '.segment "XCODE4"' not in s and '.segment "XCODE5"' not in s and '.segment "XCODE6"' not in s and '.segment "XCODE7"' not in s and '.segment "XCODE8"' not in s and '.segment "XCODE9"' not in s and '.segment "XCODE10"' not in s: continue
+    if '.segment "XCODE"' not in s and '.segment "XCODE2"' not in s and '.segment "XCODE3"' not in s and '.segment "XCODE4"' not in s and '.segment "XCODE5"' not in s and '.segment "XCODE6"' not in s and '.segment "XCODE7"' not in s and '.segment "XCODE8"' not in s and '.segment "XCODE9"' not in s and '.segment "XCODE10"' not in s and '.segment "XCODE11"' not in s: continue
     labs = set(re.findall(r'^([A-Za-z_]\w*):', s, re.M))
     for i, line in enumerate(s.split('\n'), 1):
         m = re.match(r'\s*(?:\S+:\s*)?(jsr|jmp|jsl|jml)\s+([A-Za-z_]\w*)\b', line)

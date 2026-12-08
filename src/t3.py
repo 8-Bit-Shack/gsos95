@@ -263,7 +263,7 @@ class AppCPU(CPU):
         elif x == 0x0401: n = res(0, [0x03, 0x03])               # TLVersion
         elif x == 0x1A02:                                        # FindHandle
             bank = s.mem[sp + 2]
-            h = 0x1234 if bank < 6 or bank in (0x20, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37) else 0
+            h = 0x1234 if bank < 6 or bank in (0x20, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38) else 0
             n = res(4, [h & 0xFF, h >> 8, 0, 0])
         elif x == 0x0902:
             h = s.heap; s.heap += 0x10
@@ -274,7 +274,7 @@ class AppCPU(CPU):
             else:
                 nxt = getattr(s, 'hnext', 0x064000)
                 if (nxt & 0xFFFF) + size > 0x10000: nxt = (nxt & 0xFF0000) + 0x10000
-                BAD = (0x20, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0xE0, 0xE1)   # geladene Segmente
+                BAD = (0x20, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0xE0, 0xE1)   # geladene Segmente
                 while any(b in BAD for b in range(nxt >> 16, ((nxt + max(size, 1) - 1) >> 16) + 1)):   # 2.1.97: ganzer Bereich
                     nxt = (nxt & 0xFF0000) + 0x10000
                 ptr = nxt; s.hnext = (nxt + max(size, 0x100) + 0xFF) & ~0xFF
@@ -544,7 +544,7 @@ def load_omf(cpu, data, addrs):
 def boot_app(addr=0x052340):
     cpu = AppCPU()
     data = open('GSOS95.S16', 'rb').read()
-    load_omf(cpu, data, {1: addr, 2: 0x040000, 3: 0x050000, 4: 0x200000, 5: 0x300000, 6: 0x320000, 7: 0x330000, 8: 0x340000, 9: 0x350000, 10: 0x360000, 11: int(os.environ.get('X10AT', '370000'), 16)})
+    load_omf(cpu, data, {1: addr, 2: 0x040000, 3: 0x050000, 4: 0x200000, 5: 0x300000, 6: 0x320000, 7: 0x330000, 8: 0x340000, 9: 0x350000, 10: 0x360000, 11: int(os.environ.get('X10AT', '370000'), 16), 12: 0x380000})
     cpu.E = 0; cpu.M = cpu.XF = 0
     cpu.PBR = addr >> 16; cpu.PC = addr & 0xFFFF; cpu.DBR = 0
     cpu.D = 0x0800; cpu.S = 0x0BFF; cpu.A = 0x1234

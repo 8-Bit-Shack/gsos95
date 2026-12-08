@@ -163,7 +163,9 @@ WDEF_ON = 1
         .addr target
         .byte 0
         .pushseg
-  .if FARMODE = 10
+  .if FARMODE = 11
+        .segment "FXL"
+  .elseif FARMODE = 10
         .segment "FXK"
   .elseif FARMODE = 9
         .segment "FXJ"
@@ -190,7 +192,9 @@ WDEF_ON = 1
         .popseg
 .endmacro
 .macro FXSEG
-  .if FARMODE = 10
+  .if FARMODE = 11
+        .segment "FXL"
+  .elseif FARMODE = 10
         .segment "FXK"
   .elseif FARMODE = 9
         .segment "FXJ"
@@ -4754,6 +4758,7 @@ shutdown:
         .include "x8.s"
         .include "x9.s"
         .include "x10.s"
+        .include "x11.s"
         .include "tramp.s"
 
 code_end:
