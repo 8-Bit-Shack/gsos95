@@ -24,7 +24,20 @@ CGFW:   .res 2                  ; Firmware: Haupt-/Nebennummer
 CGLNK:  .res 2                  ; 2 = verbunden
 CGWIFI: .res 2                  ; 1 = WLAN, 0 = Kabel
 CGSMALL: .res 2                 ; FTP-Steuerung: kleiner Puffer reicht (Antwortzeilen)
+CXOP:   .res 2                  ; cg_tool: command code
+CXPN:   .res 2                  ; bytes from CXPRE sent first (0..4)
+CXPRE:  .res 4
+CXHOST: .res 2                  ; 1 = the name in WB_HOST follows
+CXTMO:  .res 2                  ; ticks to wait for each reply byte
+CXERR:  .res 2                  ; the card's error code from $93 (0 = none)
+CXLEN:  .res 2                  ; length of the reply
+CXI:    .res 2
+CXRAW:  .res 2                  ; bytes sent after CXPRE from the buffer bank at CXSRC
+CXSRC:  .res 2
+CXDST:  .res 2                  ; not 0: the reply goes to the buffer bank at CXDST
+CXDMAX: .res 2                  ; and this many bytes of it are kept
         .popseg
+CXMAX   = 96                    ; reply bytes kept (CXBUF, in bank X11 with the tools that read it)
 
 ; CoGS im Slot NCSLOT? C=0 ja (nur Lesezugriffe)
 cg_probe:
@@ -593,3 +606,114 @@ cg_poll:
         bra @b
 @ok:    clc
         rts
+
+; ---------- one command, one reply (doscogs.inc, cogspanel.inc; Rob Perissi) ----------
+; CXOP = code, CXPN bytes from CXPRE, then the name in WB_HOST if CXHOST,
+; then CXRAW bytes from the buffer bank at CXSRC (the panel's Wi-Fi join).
+; Waits for the frame CXOP+$80 and keeps its first CXMAX bytes in CXBUF,
+; or with CXDST set its first CXDMAX bytes in the buffer bank at CXDST.
+; Length in CXLEN. C=1: NERR is set; CXERR = the card's error code if it
+; answered with ERROR ($93), 0 for a timeout or Esc
+cg_tool:
+        stz CXERR
+        stz CXLEN
+        lda CXTMO
+        sta CGTMO
+        lda CXPN
+        clc
+        adc CXRAW
+        sta CXI
+        lda CXHOST
+        beq @n
+        jsr net_ptr
+        ldy #WB_HOST
+        lda [PSRC],y
+        and #$00FF
+        clc
+        adc CXI
+        sta CXI
+@n:     ldx CXI
+        stz CXI
+        lda CXOP
+        jsr cg_hdr_out
+@p:     ldx CXI
+        cpx CXPN
+        bcs @h
+        lda CXPRE,x
+        jsr cg_put
+        inc CXI
+        bra @p
+@h:     lda CXHOST
+        beq @raw
+        jsr cg_host
+@raw:   stz CXI
+@q:     lda CXI
+        cmp CXRAW
+        bcs @w
+        jsr net_ptr
+        lda CXI
+        clc
+        adc CXSRC
+        tay
+        lda [PSRC],y
+        and #$00FF
+        jsr cg_put
+        inc CXI
+        bra @q
+@w:     jsr cg_hdr
+        bcc *+3
+        rts
+        lda CGOP
+        eor CXOP
+        cmp #$0080
+        beq @got
+        jsr cg_buf
+        bcs @r
+        lda CGOP
+        cmp #$93
+        bne @w
+        lda CGBUF
+        and #$00FF
+        beq @err
+        cmp #$FF
+        bne @w
+@err:   lda CGBUF+1
+        and #$00FF
+        sta CXERR
+        jsr cg_err
+        sec
+        rts
+@got:   stz CXI
+@g:     lda CXI
+        cmp CGLEN
+        bcs @d
+        jsr cg_get
+        bcs @r
+        ldx CXDST
+        bne @big
+        ldx CXI
+        cpx #CXMAX
+        bcs @s
+        sep #$20
+        STALX CXBUF
+        rep #$20
+        bra @s
+@big:   ldx CXI
+        cpx CXDMAX
+        bcs @s
+        pha
+        jsr net_ptr
+        lda CXI
+        clc
+        adc CXDST
+        tay
+        pla
+        sep #$20
+        sta [PSRC],y
+        rep #$20
+@s:     inc CXI
+        bra @g
+@d:     lda CGLEN
+        sta CXLEN
+        clc
+@r:     rts

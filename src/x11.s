@@ -20,6 +20,7 @@ xf_x11_ping:
         inc a
         rtl
 
+        .include "doscogs.inc"          ; Netzwerkbefehle der Karte in der MS-DOS-Eingabeaufforderung
         .include "x11h.inc"
         .include "x11str.inc"
 

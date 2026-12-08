@@ -563,8 +563,8 @@ DOS = [
             'WHOIS     who owns a domain?\r\nDICT      look up a word (dict.org)\r\n'),
  ('HELP5',  'CURL      Webseite als Text\r\nWETTER    Wetterbericht, z.B. WETTER Berlin\r\nWIKI      Wikipedia-Artikel, z.B. WIKI Apple IIgs\r\nNEWS      Schlagzeilen (NEWS BBC, HEISE, adresse)\r\n',
             'CURL      web page as text\r\nWEATHER   weather report, e.g. WEATHER London\r\nWIKI      Wikipedia article, e.g. WIKI Apple IIgs\r\nNEWS      headlines (NEWS BBC, HEISE, address)\r\n'),
- ('HELP6',  'TELNET    rechner [port] im Terminal\r\nFTP       rechner[/pfad] im Browser\r\nTIME /SYNC  Uhr über das Netz stellen\r\nPfeil hoch holt den letzten Befehl zurück.\r\n',
-            'TELNET    host [port] in the terminal\r\nFTP       host[/path] in the browser\r\nTIME /SYNC  set the clock from the network\r\nUp arrow recalls the last command.\r\n'),
+ ('HELP6',  'TELNET    rechner [port] im Terminal\r\nFTP       rechner[/pfad] im Browser\r\nTIME /SYNC  Uhr über das Netz stellen\r\nPfeil hoch holt den letzten Befehl zurück. Mehr: HELP NET\r\n',
+            'TELNET    host [port] in the terminal\r\nFTP       host[/path] in the browser\r\nTIME /SYNC  set the clock from the network\r\nUp arrow recalls the last command. More: HELP NET\r\n'),
  ('SYNC',   'Uhr gestellt.\r\n', 'Clock set.\r\n'),
  ('NOTLS',  'https braucht eine Karte mit TLS (CoGS, FujiNet).\r\n', 'https needs a card with TLS (CoGS, FujiNet).\r\n'),
  ('REDIR',  'Weitergeleitet nach:', 'Redirected to:'),
@@ -631,3 +631,71 @@ open('dosstr.inc', 'w').write('\n'.join(dl) + '\n')
 open('dospg.inc', 'w').write('\n'.join(pg) + '\n')
 open('dosstr2.inc', 'w').write('\n'.join(d2) + '\n')
 print('dosstr.inc', sum(len(d) + len(e) for _, d, e in DOS))
+
+# ---------------- doscstr.inc: the CoGS card's network tools in the MS-DOS prompt (doscogs.inc, bank X11) ----------------
+# CS_ numbers start at $100: c_msg prints those from its own bank and hands the rest to d_msg
+CDOS = [
+ ('HELP',   'TRACERT   Weg zu einem Rechner (-h Abschnitte)\r\nPORTCHK   TCP-Port offen? PORTCHK rechner port\r\nMYIP      öffentliche Adresse dieses Netzes\r\nNETTEST   DNS, TCP und TLS prüfen\r\nMit CoGS-Karte: PING -t, PING -n anzahl, IPCONFIG /ALL\r\n',
+            'TRACERT   route to a host (-h hops)\r\nPORTCHK   is a TCP port open? PORTCHK host port\r\nMYIP      public address of this network\r\nNETTEST   check DNS, TCP and TLS\r\nWith a CoGS card: PING -t, PING -n count, IPCONFIG /ALL\r\n'),
+ ('NLINK',  'Die Karte hat keine Netzwerkverbindung.\r\n', 'The card is not on a network.\r\n'),
+ ('NTLS',   'TLS-Handshake fehlgeschlagen.\r\n', 'TLS handshake failed.\r\n'),
+ ('NCERT',  'Zertifikat ungültig.\r\n', 'Certificate not valid.\r\n'),
+ ('NEEDCG', 'Dieser Befehl braucht die CoGS-Karte.\r\n', 'This command needs the CoGS card.\r\n'),
+ ('OLDFW',  'Die Firmware der Karte kennt diesen Befehl nicht.\r\n', "The card's firmware does not have this command.\r\n"),
+ ('PMSTCP', 'ms (TCP-Port 80)\r\n', 'ms (TCP port 80)\r\n'),
+ ('PST1',   '\r\nPing-Statistik für ', '\r\nPing statistics for '),
+ ('PST2',   ':\r\n    Pakete: Gesendet = ', ':\r\n    Packets: Sent = '),
+ ('PST3',   ', Empfangen = ', ', Received = '),
+ ('PST4',   ', Verloren = ', ', Lost = '),
+ ('PST5',   '% Verlust),\r\n', '% loss),\r\n'),
+ ('PST6',   'Ca. Zeitangaben in Millisek.:\r\n    Minimum = ', 'Approximate round trip times in milli-seconds:\r\n    Minimum = '),
+ ('PST7',   'ms, Maximum = ', 'ms, Maximum = '),
+ ('PST8',   'ms, Mittelwert = ', 'ms, Average = '),
+ ('TRC1',   'Routenverfolgung zu ', 'Tracing route to '),
+ ('TRC2',   '\r\nüber maximal ', '\r\nover a maximum of '),
+ ('TRC3',   ' Abschnitte:\r\n\r\n', ' hops:\r\n\r\n'),
+ ('TRC4',   '     *     Zeitüberschreitung der Anforderung.\r\n', '     *     Request timed out.\r\n'),
+ ('TRC5',   '\r\nAblaufverfolgung beendet.\r\n', '\r\nTrace complete.\r\n'),
+ ('TRCMS',  ' ms  ', ' ms  '),
+ ('NSLS',   'Server:   ', 'Server:   '),
+ ('PORT',   'Port ', 'Port '),
+ ('PC1',    ' auf ', ' at '),
+ ('PC2',    ' ist offen (', ' is open ('),
+ ('PC3',    ' ms)\r\n', ' ms)\r\n'),
+ ('PC4',    ' ist geschlossen (Verbindung abgelehnt).\r\n', ' is closed (connection refused).\r\n'),
+ ('PC5',    ' antwortet nicht (gefiltert oder Zeitüberschreitung).\r\n', ' did not answer (filtered or timed out).\r\n'),
+ ('MIP1',   '   Adresse im LAN. . . : ', '   LAN Address . . . . : '),
+ ('MIP2',   '   Öffentliche Adresse : ', '   Public Address. . . : '),
+ ('MIPF',   '(nicht ermittelt)\r\n', '(lookup failed)\r\n'),
+ ('NT0',    '\r\nVerbindungstest mit example.com\r\n\r\n', '\r\nConnection test with example.com\r\n\r\n'),
+ ('NT1',    '   DNS . . . . . . . . : ', '   DNS . . . . . . . . : '),
+ ('NT2',    '   TCP, Port 80. . . . : ', '   TCP, port 80. . . . : '),
+ ('NT3',    '   TLS, Port 443 . . . : ', '   TLS, port 443 . . . : '),
+ ('NTOK',   'in Ordnung', 'OK'),
+ ('NTNA',   'mit dieser Karte nicht möglich\r\n', 'not available with this card\r\n'),
+ ('NTCRT',  ', Zertifikat geprüft\r\n', ', certificate checked\r\n'),
+ ('MS',     ' ms\r\n', ' ms\r\n'),
+ ('IPCS',   'CoGS in Slot ', 'CoGS in slot '),
+ ('IPCF',   ', Firmware ', ', firmware '),
+ ('IPC8',   '   Verbindung. . . . . : ', '   Connection. . . . . : '),
+ ('IPCW',   'WLAN "', 'Wi-Fi "'),
+ ('IPCE',   'Kabel (Ethernet)\r\n', 'Ethernet\r\n'),
+ ('DBM',    ' dBm\r\n', ' dBm\r\n'),
+ ('IPC9',   '   DNS-Server. . . . . : ', '   DNS Servers . . . . : '),
+ ('IPCM',   '   Marinetti-Adresse GS: ', '   Marinetti GS Address: '),
+ ('IPCH',   '   Kartenspeicher frei : ', '   Card Memory Free. . : '),
+ ('KB',     ' KB\r\n', ' KB\r\n'),
+ ('IPCO',   '   Offene Verbindungen : ', '   Open Connections. . : '),
+]
+cl = ['; erzeugt von mkwebstr.py - nicht von Hand aendern']
+for i, (k, de, en) in enumerate(CDOS):
+    cl.append('CS_%s = %d' % (k, 0x100 + i))
+for k, de, en in CDOS:
+    for suf, t in (('de', de), ('en', en)):
+        b = t.encode('cp437')
+        assert len(b) < 256, k
+        cl.append('cs_%s_%s: .byte %d%s' % (k.lower(), suf, len(b), ''.join(',$%02X' % x for x in b)))
+cl.append('cs_de: .addr ' + ', '.join('cs_%s_de' % k.lower() for k, _, _ in CDOS))
+cl.append('cs_en: .addr ' + ', '.join('cs_%s_en' % k.lower() for k, _, _ in CDOS))
+open('doscstr.inc', 'w').write('\n'.join(cl) + '\n')
+print('doscstr.inc', sum(len(d) + len(e) for _, d, e in CDOS))
