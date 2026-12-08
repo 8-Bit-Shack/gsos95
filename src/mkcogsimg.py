@@ -29,8 +29,10 @@
 #     tools/checkimg.py passes on the result
 #
 #   python3 mkcogsimg.py [--cogsdisk <cogsall.2mg>] [--cdev <file>] [--no-trim]
-#                        <image in> <image out> <CoGS.Web file> [GSOS95.S16]
+#                        <image in> <image out> [<CoGS.Web file> [GSOS95.S16]]
 #
+# With --cogsdisk the CoGS.Web file can be left out. It is then read from
+# the CoGS disk (COGS.WEB at its root), like the control panel.
 # --cdev takes a control panel as a file on the Mac with its resource fork
 # (what the ORCA build leaves) in place of the one on the CoGS disk.
 #
@@ -132,10 +134,20 @@ def main():
         elif o == '--cogsdisk' and args: cogsdisk = args.pop(0)
         elif o == '--cdev' and args: cdevfile = args.pop(0)
         else: print('unknown option %s' % o); sys.exit(1)
-    if len(args) < 3:
-        print('usage: mkcogsimg.py [--cogsdisk <cogsall.2mg>] [--cdev <file>] [--no-trim] <image in> <image out> <CoGS.Web> [GSOS95.S16]'); sys.exit(1)
-    src, dst, web = args[0:3]
+    if len(args) < 3 and not (len(args) == 2 and cogsdisk):
+        print('usage: mkcogsimg.py [--cogsdisk <cogsall.2mg>] [--cdev <file>] [--no-trim] <image in> <image out> [<CoGS.Web> [GSOS95.S16]]'); sys.exit(1)
+    src, dst = args[0:2]
     app = args[3] if len(args) > 3 else 'GSOS95.S16'
+    if len(args) > 2:
+        webdata = open(args[2], 'rb').read()
+    else:
+        # the program as it is on the CoGS disk
+        wv = Vol(prodos_part(open(cogsdisk, 'rb').read()))
+        we = wv.lookup(APPNAME.upper())
+        assert we, '%s is not on %s' % (APPNAME, cogsdisk)
+        webdata, _ = wv.read(we[2])
+        webdata = bytes(webdata)
+        print('%s from the CoGS disk (%d bytes)' % (APPNAME, len(webdata)))
     v = Vol(open(src, 'rb').read())
 
     # the app, as update_app.py does it
@@ -146,7 +158,7 @@ def main():
 
     # CoGS.Web at the root
     if v.lookup(APPNAME.upper()): v.delete(APPNAME.upper())
-    v.add_file('', APPNAME.upper(), 0xB3, 0x0000, open(web, 'rb').read())
+    v.add_file('', APPNAME.upper(), 0xB3, 0x0000, webdata)
     set_case(v, APPNAME.upper(), APPNAME)
 
     # the shortcut and the Start menu entry carry the full path, as act_link stores it
@@ -246,8 +258,8 @@ def main():
     d, _ = v.read(v.lookup('SYSTEM/GSOS95')[2])
     assert d == open(app, 'rb').read()
     d, _ = v.read(v.lookup(APPNAME.upper())[2])
-    assert d == open(web, 'rb').read()
+    assert bytes(d) == webdata
     open(dst, 'wb').write(v.d)
     print('ok: %s, shortcut to %s, free blocks %d' % (dst, path, v.free_count()))
 
-main()
+if __name__ == '__main__': main()
