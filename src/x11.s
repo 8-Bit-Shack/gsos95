@@ -20,6 +20,7 @@ xf_x11_ping:
         inc a
         rtl
 
+        .include "cogsdrv.inc"          ; der Treiber der Karte (Rahmen, Sockets)
         .include "doscogs.inc"          ; Netzwerkbefehle der Karte in der MS-DOS-Eingabeaufforderung
         .include "cogspanel.inc"        ; Systemsteuerung > CoGS (Fensterart 68)
         .include "cwwin.inc"            ; Internet-Fenster: Seiten von der Engine der Karte (CoGS Web)

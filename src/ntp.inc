@@ -2,7 +2,8 @@
 ; Uhrzeit per SNTP (UDP 123, pool.ntp.org): einmal je Sitzung beim ersten
 ; Seitenaufruf mit der Uthernet II. FujiNet, Marinetti und WLAN-Modem fragen
 ; per TCP den Time-Dienst (RFC 868, Port 37, time.nist.gov): 4 Bytes,
-; Sekunden seit 1900 wie bei NTP. Zeitzone in NPREF+3:
+; Sekunden seit 1900 wie bei NTP. Die CoGS-Karte wird nach ihrer eigenen
+; Ortszeit gefragt (LOCALTIME). Zeitzone in NPREF+3:
 ;   Bit 0 DHCP, Bit 1-2 Regel (0 EU-Sommerzeit, 1 keine, 2 US, 3 aus),
 ;   Bit 3-7 Stunden+16 (0 = Voreinstellung +1)
 ; Liegt in XCODE2 (wie net.s).
@@ -43,7 +44,16 @@ ntp_once:
         cmp #3
         beq @no
         jmp ntp_tcp
-@w5:    cmp #1
+@w5:    cmp #NC_COGS            ; CoGS: the card has the time of its network and its own time
+        bne @u2                 ; zone (LOCALTIME, cogsdrv.inc). No socket, WB_HOST stays
+        jsr tz_get
+        lda NT_R
+        cmp #3
+        beq @no
+        JSLF xf_gc_clock
+        clc
+        rts
+@u2:    cmp #1
         bne @no
         jsr tz_get
         lda NT_R

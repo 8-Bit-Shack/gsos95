@@ -2789,8 +2789,9 @@ cj_hdr: phx
         pla
         xba
         jmp cj_put
-; the answer to command v_op: v_fl bytes follow. Other frames are passed
-; over; the card's ERROR frame ends it. C=1: none
+; the answer to command v_op: v_fl bytes follow. A socket's frames are
+; kept for it, other frames are passed over; the card's ERROR frame for
+; no socket ends it. C=1: none
 cj_reply:
         jsr cj_get
         bcs @r
@@ -2807,16 +2808,39 @@ cj_reply:
         ora #$0080
         cmp v_fop
         beq @ok
+        lda v_fop               ; a socket's DATA, CLOSED or ERROR (mail, FTP, telnet, the
+        cmp #$91                ; Messenger): the driver keeps it for that socket (cogsdrv.inc)
+        bcc @d
+        cmp #$94
+        bcs @d
+        ldx v_fl
+        MAINB
+        sta CGOP
+        stx CGLEN
+        lda #120
+        sta CGTMO
+        jsr gc_restq
+        lda CGBUF
+        ENDB
+        bcs @gone
+        and #$00FF
+        cmp #$00FF              ; an ERROR that names no socket is this command's
+        bne cj_reply
+        lda v_fop
+        cmp #$93
+        bne cj_reply
+        bra @bad
+@gone:  lda #$E5
+        sta v_err
+        sec
+        rts
 @d:     lda v_fl
-        beq @chk
+        beq cj_reply
         jsr cj_get
         bcs @r
         dec v_fl
         bra @d
-@chk:   lda v_fop
-        cmp #$93
-        bne cj_reply
-        lda #$E3
+@bad:   lda #$E3
         sta v_err
         sec
         rts

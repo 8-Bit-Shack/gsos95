@@ -254,10 +254,6 @@ xf_wd_chars:    jsr wd_chars
         rtl
 xf_net_esc:     jsr net_esc
         rtl
-xf_cg_tool:     jsr cg_tool         ; CoGS: one command and its reply (doscogs.inc)
-        rtl
-xf_cg_flush:    jsr cg_flush
-        rtl
 ; C=0: there is a CoGS card in the machine (register reads only)
 xf_cg_there:
         jsr cg_find

@@ -23,7 +23,7 @@ FTZE:   .res 2
 FTLE:   .res 2                  ; Ende der Liste
 FTDF:   .res 2                  ; Eintrag ist ein Verzeichnis
 FTX:    .res 2                  ; Zeilenende (ohne CR)
-FTNR:   .res 2                  ; 1 = ohne auf die Antwort zu warten (CoGS)
+FTNR:   .res 2                  ; 1 = ohne auf die Antwort zu warten, 2 = CoGS: bis Daten auf Socket 1 da sind
         .popseg
 FT_RB = WB_REQ+$100             ; Antworten der Steuerverbindung
 
@@ -193,9 +193,14 @@ xf_ftp_run:
         bcs @ne                 ; (schliesst beide)
         stz NSOCK
         jsr ft_ptr
-        lda NCARD               ; CoGS: Rahmen fuer Socket 1 kaemen beim Warten
-        cmp #NC_COGS            ; auf "150" weg -> gleich die Daten lesen
+        ; CoGS: the driver keeps the frames of socket 1 that come while the
+        ; reply is waited for on socket 0 (cogsdrv.inc). The reply is read as
+        ; with the other cards, so a 550 is shown at once, and the wait ends
+        ; when data of socket 1 is here (FTNR = 2, ft_rd)
+        lda NCARD
+        cmp #NC_COGS
         bne @nr
+        lda #2
         sta FTNR
 @nr:    lda FTDIR
         beq @rt
@@ -285,10 +290,15 @@ ft_send:
         bcs @r
         lda FTNR
         beq ft_rd
+        cmp #2                  ; CoGS: read the reply, see ft_rd
+        beq @rd2
         stz FTNR
         lda #150
         clc
 @r:     rts
+@rd2:   jsr ft_rd
+        stz FTNR
+        rts
 ft_hex: lda [PSRC],y
         and #$00FF
         ora #$20
@@ -373,7 +383,17 @@ ft_rd:  jsr ft_ptr
         adc #4
         sta WPTR
         sta FTQ
-@p1:    lda WPTR
+@p1:    lda FTNR                ; CoGS, after LIST/RETR/STOR: data of socket 1
+        cmp #2                  ; is here, so the transfer has begun
+        bne @p1a
+        lda #1
+        JSLF xf_gc_kept
+        bcc @p1a
+        lda #150
+        sta FTC
+        clc
+        rts
+@p1a:   lda WPTR
         sta FTK
         JSLF xf_tcp_poll
         bcc @p2
