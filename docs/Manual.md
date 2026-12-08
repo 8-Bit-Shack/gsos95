@@ -8,7 +8,7 @@ Start menu, taskbar, Explorer, Recycle Bin, a web browser, a terminal and a hand
 
 ![Boot screen](screenshots/boot.png)
 
-> Most screenshots show the German user interface; the new ones for 2.2.x show English. Switch the language in Settings (the "Deutsch"/"English" icon).
+> The screenshots show the English user interface. Switch the language in Settings (the "Deutsch"/"English" icon).
 
 > **New in this release**
 > - **2.2.2:** GS Messenger sends and receives files; Defragment packs the disk without gaps and its progress bar follows the real work; Control Panel > Accelerator with all settings of AppleSqueezer, ZipGS and (new) TransWarp GS
@@ -128,7 +128,7 @@ A short start-up chime plays after power-on. You can switch it off in Settings >
 
 ## 2. The desktop
 
-![Start menu](screenshots/startmenu.png)
+![Start menu](screenshots/en/start_tools.png)
 
 **Desktop icons**
 
@@ -184,13 +184,13 @@ Three savers take turns: Mystify-style lines, a 3D maze (a walker follows the ri
 Option-Apple-C (or Ctrl-Apple-C) shows a convincing Windows 95 blue screen. Any key brings you back,
 and nothing actually crashes.
 
-![Blue screen](screenshots/bluescreen.png)
+![Blue screen](screenshots/en/bsod.png)
 
 ---
 
 ## 3. Explorer: files and folders
 
-![Explorer](screenshots/explorer.png)
+![Explorer](screenshots/en/mycomp.png)
 
 Double-click **My Computer** to see the drives, then double-click a drive or folder to open it. Up to
 six Explorer windows can be open at once.
@@ -216,14 +216,14 @@ type, dates and resource forks. Compression is LZW/2 like GS/ShrinkIt; ShrinkIt,
 CiderPress can open the archive. The window shows the progress and at the end how much smaller it got. Esc
 cancels.
 
-![Compress](screenshots/shrinkit_pack.png)
+![Compress](screenshots/en/shrinkit_pack.png)
 
 **Writing disk images to floppies:** double-click a 140 KB or 800 KB image (`.po`, `.2mg`, `.dsk`, `.do`).
 The window lists the matching drives (removable media of the same size only, never the drive the image is
 on). "Write" first warns that everything on the disk will be lost; a second "Write" writes it. `.dsk`/`.do`
 images (DOS 3.3 order) are reordered correctly. This turns software from the net into real disks.
 
-![Write image](screenshots/disk_image.png)
+![Write image](screenshots/en/disk_image.png)
 
 **Selecting:** click to select. Shift-click or Apple-click adds items. Ctrl-A selects everything.
 
@@ -242,7 +242,7 @@ images (DOS 3.3 order) are reordered correctly. This turns software from the net
 | Refresh | Ctrl-R |
 | Eject disk | Ctrl-L |
 
-![Properties and folder tree](screenshots/explorer_tree.png)
+![Properties and folder tree](screenshots/en/props.png)
 
 **Properties**
 
@@ -284,7 +284,7 @@ GS/OS95 offers to sort them into the right subfolders.
 
 ## 4. Settings
 
-![Settings](screenshots/settings.png)
+![Settings](screenshots/en/ctrl.png)
 
 Open Start > Settings or use the quick-launch icon.
 
@@ -327,7 +327,7 @@ the IIgs clock (fast / 1 MHz, button *Toggle* or key T). Depending on the card:
 
 ## 5. Setting up the network
 
-![Network](screenshots/network.png)
+![Network](screenshots/en/network.png)
 
 Open Settings > Network and choose the card with the − and + buttons:
 
@@ -362,7 +362,7 @@ addresses work.
 
 ## 6. Internet (web browser)
 
-![Browser](screenshots/browser.png)
+![Browser](screenshots/en/web.png)
 
 Open Start > Programs > Internet, or click the globe in the quick-launch bar.
 
@@ -379,7 +379,7 @@ Back and Home; on the right are Reload, Bookmark (star), Bookmarks (list) and Sa
 - **Status bar:** pointing at a link shows its address in the status bar (as in Netscape).
 - **90s extras:** `<marquee>` scrolls across the window, `<blink>` blinks, `<table border>` gets grid lines, and `<img align=left>` or `align=right` puts a picture beside the text, which wraps next to it.
 
-![A 90s home page](screenshots/browser_retro.png)
+![A 90s home page](screenshots/en/browser_retro.png)
 - **File upload:** a "file" field (`<input type=file>`) takes a path on the IIgs (e.g. `*:SYSTEM:README`); submitting sends the file as `multipart/form-data` (in 1 KB pieces, so large files work too).
 - **Tabs:** Ctrl-T opens a new tab with the home page, Ctrl-N switches to the next one, Ctrl-W closes the current one (up to three tabs). The title shows "(2/3)". Each tab keeps its address, history and page.
 - **Find on page:** Ctrl-F (or `/word` in the address bar), Ctrl-G finds the next match, ignoring case.
@@ -395,14 +395,14 @@ Back and Home; on the right are Reload, Bookmark (star), Bookmarks (list) and Sa
 - **Link menu:** Option-click on a link: *Open link*, *Save target*, *Copy address* (paste into Notepad with Apple-V).
 - **Downloads:** anything that is not a page goes to `*:Downloads`. Ctrl-S saves the current page; the link menu (Option-click) saves a link's target.
 
-![Form in the browser](screenshots/browser_form.png)
+![Form in the browser: the e-mail account page](screenshots/en/mail_settings.png)
 - **Protocols:** `http://`, `https://`, `gopher://`, `ftp://`, `telnet://`, `ssh://`, `irc://`, `pop://`, `pops://`, `news://`, `gemini://` (through the portal.mozz.us Gemini gateway).
 
-![Images in the browser](screenshots/browser_images.png)
+![Images in the browser](screenshots/en/browser_images.png)
 
 **JavaScript**
 
-![JavaScript in the browser](screenshots/browser_js.png)
+![JavaScript in the browser](screenshots/en/browser_js.png)
 
 The browser runs small scripts as found on late-90s home pages: inserting the date and "last modified",
 greetings, calculators and converters in forms, checking input before sending, menus made of
@@ -440,7 +440,7 @@ scripts as before.
 
 **Bookmarks, history and search**
 
-![Bookmarks](screenshots/bookmarks.png)
+![Bookmarks](screenshots/en/bookmarks.png)
 
 - **Ctrl-D** (or the star) bookmarks the page and **Ctrl-B** shows your bookmarks (`about:lz`). They can
   be sorted into folders; `[x]` deletes one and `[Home]` makes it the home page.
@@ -449,7 +449,7 @@ scripts as before.
 
 **FTP**
 
-![FTP](screenshots/ftp.png)
+![FTP](screenshots/en/ftp.png)
 
 `ftp://host/path/` lists a directory: `[folders]`, files with their size, and `[..]` to go up. Click a
 file to download it to `*:Downloads`. Without a name the login is anonymous; `ftp://name:password@host/`
@@ -459,7 +459,7 @@ Uthernet II, the CoGS, the FujiNet and through Marinetti (data runs over a secon
 **Uploading** (Uthernet II, CoGS, Marinetti): below every directory listing there is an "Upload a file" field. Type the
 path on the IIgs (e.g. `*:SYSTEM:README`) and click "Upload"; the file goes into the directory shown.
 
-![FTP with login and upload](screenshots/ftp_upload.png)
+![FTP with login and upload](screenshots/en/ftp_upload.png)
 
 **Pictures to Paint:** Ctrl-P opens the page's first picture in Paint.
 
@@ -480,14 +480,14 @@ path on the IIgs (e.g. `*:SYSTEM:README`) and click "Upload"; the file goes into
 | `about:update` | check for a new version (GitHub; needs https, so CoGS, FujiNet or a proxy) |
 | `about:cddb` | server for CD track names |
 
-![Software archive](screenshots/archive.png) ![News](screenshots/news.png)
+![Software archive](screenshots/en/archive.png) ![News](screenshots/en/news.png)
 
 **Keys:** the arrow keys and space scroll, the left arrow goes back, Ctrl-R reloads. Esc cancels
 loading or closes the window.
 
 ### Web server
 
-![Web server](screenshots/webserver.png)
+![Web server](screenshots/en/webserver.png)
 
 Start > Programs > Internet > Web Server turns the IIgs into a small web server on your network
 (with the **Uthernet II** or over **Marinetti**, so also with an Uthernet I, LANceGS or in an emulator).
@@ -507,7 +507,7 @@ e.g. `http://192.168.1.40/`, to type into any browser on the same network.
 - **Status page:** `/status` shows time, uptime, requests, visitors, KB sent, free memory, folder and
   network.
 
-![The IIgs guestbook in the browser](screenshots/webserver_guestbook.png)
+![Web server log with guestbook requests](screenshots/en/webserver_log.png)
 - A folder shows its `INDEX.HTML` (or `INDEX.HTM`), otherwise a list of its files with sizes.
 - Content types by extension: `.html`/`.htm`, `.txt`, `.gif`, `.jpg`, `.png`, `.css`, `.js`; text files
   without an extension go out as text, everything else as a download.
@@ -518,7 +518,7 @@ e.g. `http://192.168.1.40/`, to type into any browser on the same network.
 
 ### Chat
 
-![Chat](screenshots/chat.png)
+![Chat](screenshots/en/chat.png)
 
 Start > Programs > Internet > **Chat** sends short messages from IIgs to IIgs on your network – like
 WinPopup on Windows 95. When it opens, the card goes online and waits on port **6502** (receiving
@@ -598,7 +598,7 @@ shown; `XD` only counts at the start of a word.
 
 ### Network Neighborhood
 
-![Network Neighborhood](screenshots/network.png)
+![Network Neighborhood](screenshots/en/network.png)
 
 Start > Programs > Internet > **Network Places** (window: Network Neighborhood) shows every GS/OS95 computer on your network, like on
 Windows 95. Opening it makes your own machine visible (chat receiving on) and looks for the others:
@@ -616,7 +616,7 @@ list is kept in `*:SYSTEM:GSOS95.NETZ`.
 
 ### Shared folders
 
-![Shared folder](screenshots/share.png)
+![Shared folder](screenshots/en/share.png)
 
 When the [web server](#web-server) runs on a IIgs, its folder is **shared** on the network. In the Network
 Neighborhood, "Folder" opens a window with that folder like in the Explorer: double-click a folder to open
@@ -625,7 +625,7 @@ and aux type, so programs, pictures and sounds work too.
 
 ### Battleships
 
-![Battleships](screenshots/battleships.png)
+![Battleships](screenshots/en/battleships.png)
 
 Start > Programs > Games > **Battleships** plays against the computer; from the Network Neighborhood
 ("Game") against a second IIgs. Each side has five ships (5, 4, 3, 3 and 2 cells), placed at random. Click
@@ -639,11 +639,11 @@ GS/OS95 now has system sounds: a ding for chat messages and invitations, boom an
 ta-da when an archive is packed or a disk is written. They are made while playing and take no disk space.
 If sound is off in Settings, they stay silent.
 
-![Media Player](screenshots/media_player.png)
+![Media Player](screenshots/en/media_player.png)
 
 ### E-mail
 
-![Inbox](screenshots/mail_inbox.png) ![Message](screenshots/mail.png)
+![Inbox](screenshots/en/mail_inbox.png) ![Message](screenshots/en/mail.png)
 
 1. **Set up the account:** Start > Programs > Internet > E-Mail opens `about:email`. Enter the POP3
    server (incoming), SMTP server (outgoing), user name, password and your address, then click "Save".
@@ -671,13 +671,13 @@ If sound is off in Settings, they stay silent.
    file's path). The file goes out Base64-encoded as a second part of the mail. If the file does not
    exist, nothing is sent and the status bar says so.
 
-![Reply in Notepad](screenshots/mail_reply.png)
+![Reply in Notepad](screenshots/en/mail_reply.png)
 
-![E-mail in Notepad](screenshots/mail_send.png)
+![E-mail in Notepad](screenshots/en/mail_send.png)
 
 ### Newsgroups
 
-![Newsgroups](screenshots/newsgroups.png)
+![Newsgroups](screenshots/en/newsgroups.png)
 
 Enter the news server (and a login if needed) in `about:email`. Start > Programs > Internet >
 Newsgroups lists the Apple II groups (comp.sys.apple2 and others) and has a field for any other group.
@@ -689,13 +689,13 @@ A group shows its last 30 articles; "Older articles" at the bottom goes further 
 from `about:email` (with a login if name and password are set; port 563 is encrypted and needs the
 CoGS card). The status bar says "Article posted." or e.g. "The server does not allow posting."
 
-![Reply in a newsgroup](screenshots/news_reply.png)
+![Reply in a newsgroup](screenshots/en/news_reply.png)
 
 ---
 
 ## 7. Terminal, Telnet and SSH
 
-![Terminal](screenshots/terminal.png)
+![BBS phone book](screenshots/en/bbsbook.png)
 
 Start > Programs > Internet > Terminal opens the BBS phone book (up to 8 entries, or "connect directly").
 You can also type `telnet://host:port` in the address bar.
@@ -711,7 +711,7 @@ You can also type `telnet://host:port` in the address bar.
 
 **SSH** (FujiNet only): `ssh://user@host`. The terminal then asks for the password.
 
-![SSH](screenshots/ssh.png)
+![SSH](screenshots/en/ssh.png)
 
 **IRC:** `irc://host/channel` runs in the browser window, a little like mIRC. The address bar is the input line.
 `irc://name@host/channel` logs in with your own nickname (`name:password@` also sends a password); otherwise
@@ -732,7 +732,7 @@ you are GS95 plus four digits. If the nickname is taken, a `_` is appended.
 
 ## 8. MS-DOS prompt
 
-![MS-DOS](screenshots/msdos.png)
+![MS-DOS](screenshots/en/msdos.png)
 
 Start > Programs > System Tools > MS-DOS opens a full-screen prompt like DOS. Drive C: is the boot volume.
 
@@ -761,7 +761,7 @@ similar commands are harmless.
 
 ### ProDOS prompt
 
-![ProDOS](screenshots/prodos.png)
+![ProDOS](screenshots/en/prodos.png)
 
 Start > Programs > System Tools > ProDOS: the same full screen with a `]` prompt. Paths are written the ProDOS
 way with `/` (`/SYSTEM.DISK/SYSTEM`) and are relative to the prefix.
@@ -779,7 +779,7 @@ Anything else gets the proper answer: `?SYNTAX ERROR`.
 
 ## 9. Paint
 
-![Paint](screenshots/paint.png)
+![Paint](screenshots/en/paint.png)
 
 Open Start > Programs > Tools > Paint. Pictures are 320 × 200 in the 16 desktop colours.
 
@@ -798,7 +798,7 @@ ellipse, colour picker (goes back to the previous tool afterwards) and text.
 
 To open a picture, press B in the picture viewer. In the browser, Ctrl-P opens a web page's picture.
 
-![Web picture in Paint](screenshots/paint_from_web.png)
+![Properties with a picture preview](screenshots/en/props.png)
 
 ---
 
@@ -861,11 +861,11 @@ To open a picture, press B in the picture viewer. In the browser, Ctrl-P opens a
 > Older **TransWarp GS** cards are DMA-capable only with the "2B" GAL. Other accelerators (e.g. ZipGS) have
 > not been tested yet – please report your experience. The same note is in the built-in help (Start > Help).
 
-![FreeCell](screenshots/freecell.png) ![Hearts](screenshots/hearts.png) ![Pinball](screenshots/pinball.png) ![System Monitor](screenshots/sysmon.png) ![Drives](screenshots/drives.png) ![ScanDisk](screenshots/scandisk.png) ![Defrag](screenshots/defrag.png) ![Crash](screenshots/crash.png)
+![FreeCell](screenshots/en/freecell.png) ![Hearts](screenshots/en/hearts.png) ![Pinball](screenshots/en/pinball.png) ![System Monitor](screenshots/en/sysmon.png) ![Drives](screenshots/en/drives.png) ![ScanDisk](screenshots/en/scandisk.png) ![Defrag](screenshots/en/defrag.png) ![Crash](screenshots/en/crash.png)
 
 #### ScanDisk
 
-![ScanDisk with errors](screenshots/scandisk_check.png)
+![ScanDisk with errors](screenshots/en/scandisk_check.png)
 
 ScanDisk (Tools > ScanDisk or the button in the Drives window) checks ProDOS volumes **read only**.
 After the pass over the grid it walks the volume directory and all subfolders, reads every file's
@@ -902,7 +902,7 @@ Esc stops between two files. Restart afterwards.
 the drive first. Y opens "Back up drive", N carries on without a backup, any other key cancels. It asks
 once per open window.
 
-![Notepad](screenshots/notepad.png) ![Date/Time](screenshots/calendar.png) ![Solitaire](screenshots/solitaire.png) ![Calculator](screenshots/calculator.png) ![CD Player](screenshots/cdplayer.png)
+![Notepad](screenshots/en/notepad.png) ![Date/Time](screenshots/en/calendar.png) ![Solitaire](screenshots/en/solitaire.png) ![Calculator](screenshots/en/calc.png) ![CD Player](screenshots/en/cdplayer.png)
 
 ---
 
@@ -961,7 +961,7 @@ accessory you clicked last, and Esc closes it.
 
 Start > Help shows the complete list.
 
-![Help](screenshots/help.png)
+![Help](screenshots/en/keys.png)
 
 ---
 

@@ -124,7 +124,7 @@ T = [
  # Beschleuniger (acc.inc)
  ('ac_ttl', 'Beschleuniger: ', 'Accelerator: '),
  ('ac_n0', 'keiner erkannt', 'none detected'),
- ('ac_tw', '(Eine TransWarp GS ist nicht erkennbar.)', '(A TransWarp GS cannot be detected.)'),
+ ('ac_tw', '(siehe Systemsteuerung > Beschleuniger)', '(see Control Panel > Accelerator)'),
  ('ac_n1', 'AppleSqueezer', None),
  ('ac_n2', 'AppleSqueezer GS', None),
  ('ac_n3', 'AppleSqueezer GS Turbo', None),

@@ -150,40 +150,40 @@ GS/OS95 is free software under the [GNU General Public License v3](LICENSE).
 | <img src="docs/screenshots/en/messenger_contacts.png" width="280"><br>**Contact list with status** | <img src="docs/screenshots/en/accelerator.png" width="280"><br>**Control Panel > Accelerator (2.2.2)** | <img src="docs/screenshots/en/accelerator_zip.png" width="280"><br>**Every ZipGS switch** |
 | <img src="docs/screenshots/en/defrag.png" width="280"><br>**Disk Defragmenter packing the disk** | <img src="docs/screenshots/en/chess.png" width="280"><br>**Chess** | <img src="docs/screenshots/en/start_internet.png" width="280"><br>**Start menu: Internet** |
 
-> The galleries below show the German user interface. English is one click away in the Control Panel.
+> All screenshots show the English user interface; German is one click away in the Control Panel.
 
 ### Desktop
 
 | | | |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/startmenu.png" width="280"><br>**Start menu with submenus** | <img src="docs/screenshots/explorer.png" width="280"><br>**Explorer with folder tree** | <img src="docs/screenshots/explorer_tree.png" width="280"><br>**Properties dialog** |
-| <img src="docs/screenshots/settings.png" width="280"><br>**Control Panel** | <img src="docs/screenshots/network.png" width="280"><br>**Network settings** | <img src="docs/screenshots/help.png" width="280"><br>**Built-in help** |
+| <img src="docs/screenshots/en/start_tools.png" width="280"><br>**Start menu with submenus** | <img src="docs/screenshots/en/mycomp.png" width="280"><br>**Explorer with folder tree** | <img src="docs/screenshots/en/details.png" width="280"><br>**Details view** |
+| <img src="docs/screenshots/en/ctrl.png" width="280"><br>**Control Panel** | <img src="docs/screenshots/en/network.png" width="280"><br>**Network settings** | <img src="docs/screenshots/en/keys.png" width="280"><br>**Built-in help** |
 
 ### Internet
 
 | | | |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/browser.png" width="280"><br>**Web browser start page** | <img src="docs/screenshots/browser_images.png" width="280"><br>**GIF images inline** | <img src="docs/screenshots/bookmarks.png" width="280"><br>**Bookmarks with folders** |
-| <img src="docs/screenshots/ftp.png" width="280"><br>**FTP directory listing** | <img src="docs/screenshots/archive.png" width="280"><br>**Asimov software archive** | <img src="docs/screenshots/news.png" width="280"><br>**RSS news** |
-| <img src="docs/screenshots/terminal.png" width="280"><br>**ANSI terminal with ZMODEM** | <img src="docs/screenshots/ssh.png" width="280"><br>**SSH over FujiNet** | <img src="docs/screenshots/msdos.png" width="280"><br>**MS-DOS prompt with FINGER** |
-| <img src="docs/screenshots/mail_inbox.png" width="280"><br>**E-mail inbox (POP3)** | <img src="docs/screenshots/mail.png" width="280"><br>**Reading a message** | <img src="docs/screenshots/newsgroups.png" width="280"><br>**comp.sys.apple2 over NNTP** |
-| <img src="docs/screenshots/browser_js.png" width="280"><br>**JavaScript on a 90s home page** | <img src="docs/screenshots/webserver.png" width="280"><br>**Web server on the IIgs** | <img src="docs/screenshots/browser_form.png" width="280"><br>**Forms with check boxes and passwords** |
-| <img src="docs/screenshots/mail_reply.png" width="280"><br>**Replying to an e-mail** | <img src="docs/screenshots/mail_settings.png" width="280"><br>**about:email account settings** | <img src="docs/screenshots/ftp_upload.png" width="280"><br>**FTP with login and upload** |
-| <img src="docs/screenshots/browser_retro.png" width="280"><br>**Marquee, blink, framed table, picture beside the text** | <img src="docs/screenshots/webserver_guestbook.png" width="280"><br>**The IIgs guestbook, served by the IIgs** | |
+| <img src="docs/screenshots/en/web.png" width="280"><br>**Web browser start page** | <img src="docs/screenshots/en/browser_images.png" width="280"><br>**GIF images inline** | <img src="docs/screenshots/en/bookmarks.png" width="280"><br>**Bookmarks with folders** |
+| <img src="docs/screenshots/en/ftp.png" width="280"><br>**FTP directory listing** | <img src="docs/screenshots/en/archive.png" width="280"><br>**Asimov software archive** | <img src="docs/screenshots/en/news.png" width="280"><br>**RSS news** |
+| <img src="docs/screenshots/en/bbsbook.png" width="280"><br>**BBS phone book for the ANSI terminal** | <img src="docs/screenshots/en/ssh.png" width="280"><br>**SSH over FujiNet** | <img src="docs/screenshots/en/msdos.png" width="280"><br>**MS-DOS prompt with FINGER** |
+| <img src="docs/screenshots/en/mail_inbox.png" width="280"><br>**E-mail inbox (POP3)** | <img src="docs/screenshots/en/mail.png" width="280"><br>**Reading a message** | <img src="docs/screenshots/en/newsgroups.png" width="280"><br>**comp.sys.apple2 over NNTP** |
+| <img src="docs/screenshots/en/browser_js.png" width="280"><br>**JavaScript on a 90s home page** | <img src="docs/screenshots/en/webserver.png" width="280"><br>**Web server on the IIgs** | <img src="docs/screenshots/en/mail_settings.png" width="280"><br>**Forms: the e-mail account page** |
+| <img src="docs/screenshots/en/mail_reply.png" width="280"><br>**Replying to an e-mail** | <img src="docs/screenshots/en/mail_settings.png" width="280"><br>**about:email: e-mail and newsgroups** | <img src="docs/screenshots/en/ftp_upload.png" width="280"><br>**FTP with login and upload** |
+| <img src="docs/screenshots/en/browser_retro.png" width="280"><br>**Marquee, blink, framed table, picture beside the text** | <img src="docs/screenshots/en/webserver_log.png" width="280"><br>**Web server log: guestbook requests** | |
 
 ### Programs
 
 | | | |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/paint.png" width="280"><br>**Paint** | <img src="docs/screenshots/paint_from_web.png" width="280"><br>**A web picture in Paint** | <img src="docs/screenshots/solitaire.png" width="280"><br>**Solitaire** |
-| <img src="docs/screenshots/notepad.png" width="280"><br>**Notepad** | <img src="docs/screenshots/calendar.png" width="280"><br>**Date/Time with calendar** | <img src="docs/screenshots/calculator.png" width="280"><br>**Calculator** |
-| <img src="docs/screenshots/cdplayer.png" width="280"><br>**CD Player** | <img src="docs/screenshots/screensaver.png" width="280"><br>**Mystify-style screen saver** | <img src="docs/screenshots/freecell.png" width="280"><br>**FreeCell, game #1** |
-| <img src="docs/screenshots/hearts.png" width="280"><br>**Hearts** | <img src="docs/screenshots/pinball.png" width="280"><br>**Pinball** | <img src="docs/screenshots/mail_send.png" width="280"><br>**Writing an e-mail in Notepad** | |
-| <img src="docs/screenshots/sysmon.png" width="280"><br>**System Monitor** | <img src="docs/screenshots/drives.png" width="280"><br>**Drive properties with pie chart** | <img src="docs/screenshots/scandisk.png" width="280"><br>**ScanDisk** |
-| <img src="docs/screenshots/defrag.png" width="280"><br>**Disk Defragmenter** | <img src="docs/screenshots/prodos.png" width="280"><br>**ProDOS prompt** | <img src="docs/screenshots/crash.png" width="280"><br>**"Program not responding" (opt-in)** |
+| <img src="docs/screenshots/en/paint.png" width="280"><br>**Paint** | <img src="docs/screenshots/en/props.png" width="280"><br>**Properties with a picture preview** | <img src="docs/screenshots/en/solitaire.png" width="280"><br>**Solitaire** |
+| <img src="docs/screenshots/en/notepad.png" width="280"><br>**Notepad** | <img src="docs/screenshots/en/calendar.png" width="280"><br>**Date/Time with calendar** | <img src="docs/screenshots/en/calc.png" width="280"><br>**Calculator** |
+| <img src="docs/screenshots/en/cdplayer.png" width="280"><br>**CD Player** | <img src="docs/screenshots/en/screensaver.png" width="280"><br>**Mystify-style screen saver** | <img src="docs/screenshots/en/freecell.png" width="280"><br>**FreeCell, game #1** |
+| <img src="docs/screenshots/en/hearts.png" width="280"><br>**Hearts** | <img src="docs/screenshots/en/pinball.png" width="280"><br>**Pinball** | <img src="docs/screenshots/en/mail_send.png" width="280"><br>**Writing an e-mail in Notepad** | |
+| <img src="docs/screenshots/en/sysmon.png" width="280"><br>**System Monitor** | <img src="docs/screenshots/en/drives.png" width="280"><br>**Drive properties with pie chart** | <img src="docs/screenshots/en/scandisk.png" width="280"><br>**ScanDisk** |
+| <img src="docs/screenshots/en/defrag.png" width="280"><br>**Disk Defragmenter** | <img src="docs/screenshots/en/prodos.png" width="280"><br>**ProDOS prompt** | <img src="docs/screenshots/en/crash.png" width="280"><br>**"Program not responding" (opt-in)** |
 
 <div align="center">
-<img src="docs/screenshots/bluescreen.png" width="480"><br>
+<img src="docs/screenshots/en/bsod.png" width="480"><br>
 <b>The boss key. Nothing actually crashes. 😉</b>
 </div>
 
@@ -385,7 +385,7 @@ GS/OS95 brings its **own drivers** and does not need Marinetti, though it can us
 - **90s extras**: `<marquee>` scrolls, `<blink>` blinks, `<table border>` gets grid lines, and
   `<img align=left>` / `align=right` puts a picture beside the text, which flows around it.
 
-![A 90s home page: marquee, picture beside the text, framed table, scrolling status text](docs/screenshots/browser_retro.png)
+![A 90s home page: marquee, picture beside the text, framed table, scrolling status text](docs/screenshots/en/browser_retro.png)
 
 **Forms:** text fields with a real cursor, password fields (shown as stars), hidden fields, check
 boxes and radio buttons you can click, buttons, `<select>` and `<textarea>`; GET and POST.
@@ -401,7 +401,7 @@ scrolling status text. Long-running pages clean up their memory between timer ru
 point with three decimals. No external `<script src>` files. A script with an error is skipped; the
 rest of the page shows as before.
 
-![JavaScript in the browser](docs/screenshots/browser_js.png)
+![JavaScript in the browser](docs/screenshots/en/browser_js.png)
 
 **Protocols:** `http`, `https`, `gopher`, `ftp`, `telnet`, `ssh`, `irc`.
 
@@ -683,7 +683,7 @@ experience – nothing really crashes.
 
 Every game has its own icon in *Start > Programs > Games*.
 
-![Games in the Start menu](docs/screenshots/games_menu.png)
+![Games in the Start menu](docs/screenshots/en/start_games.png)
 
 - **FreeCell**: game numbers 1–32000 deal exactly like Windows (Microsoft's random number
   generator). Click a card, then where it goes; double-click puts a card in a free cell. Several cards
