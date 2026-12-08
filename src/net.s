@@ -262,6 +262,26 @@ xf_cg_flush:    jsr cg_flush
 xf_cg_there:
         jsr cg_find
         rtl
+; Device Manager: is the card in slot A a CoGS card? C=0 yes. Three register
+; reads; the slot and card the network uses stay as they are. Slot 6 is
+; not read (the IWM answers there)
+xf_cg_at:
+        cmp #6
+        beq @no6
+        tax
+        lda NCSLOT
+        pha
+        lda NSLOTX
+        pha
+        stx NCSLOT
+        jsr cg_probe
+        pla
+        sta NSLOTX
+        pla
+        sta NCSLOT
+        rtl
+@no6:   sec
+        rtl
 ; the same at startup (app.s). With another card chosen in Settings > Network
 ; no slot is read: C=1
 xf_cg_boot:

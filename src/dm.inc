@@ -782,8 +782,15 @@ dm_slot:
         jsr t7_sl
         lda #1
         rts
-@sp:    lda #dm_tsp
+@sp:    jsr dm_cogs             ; (eine CoGS-Karte hat SmartPort-Firmware)
+        bcc @cg
+        lda #dm_tsp
         ldx #dm_tsp_en
+        jsr t7_sl
+        lda #0
+        rts
+@cg:    lda #dm_tcogs
+        ldx #dm_tcogs_en
         jsr t7_sl
         lda #0
         rts
@@ -805,10 +812,18 @@ dm_slot:
         jsr t7_sl
         lda #0
         rts
-@no:    lda #dm_tnone
+@no:    jsr dm_cogs
+        bcc @cg
+        lda #dm_tnone
         ldx #dm_tnone_en
         jsr t7_sl
         lda #0
+        rts
+; CoGS-Karte in Steckplatz DMI? C=0 ja. Nur dort gefragt, wo sonst "SmartPort-Karte"
+; oder "leer" stuende: Laufwerks-, SCSI- und serielle Karten werden nicht angefasst
+dm_cogs:
+        LDAL DMI
+        JSLF xf_cg_at
         rts
 
 ; Geraeteart A (GS/OS-Kennung) an T7
