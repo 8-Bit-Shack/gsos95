@@ -638,6 +638,14 @@ asr_nomsg:
         JSLF xf_rd_load             ; RAM-Laufwerk wiederherstellen (rdsave.inc)
         JSLF xf_qs_boot             ; Schnellstart: Kopie auf dem RAM-Laufwerk (qs.inc)
         JSLF xf_im_auto         ; 2.1.83: woechentliche Sicherung (drvimg.inc)
+        ; CoGS: the card's ROM puts "CoGS Config" in the Control-Apple-Esc menu
+        ; once the Window Manager is started (its sign that the desktop is up).
+        ; GS/OS95 starts it with the first desk accessory; with a CoGS card in
+        ; the machine it is started here, so the CDA is there from startup
+        JSLF xf_cg_boot
+        bcs @nocg
+        jsr desk_init
+@nocg:
         JSLF xf_boot_chime          ; Startklang nur kurz nach dem Einschalten
         JSLF xf_idle_reset
 
@@ -2907,7 +2915,7 @@ titles: .word 0,ti_1,ti_2,ti_3,ti_4,ti_5,ti_6,ti_7,ti_8,ti_9,ti_10,ti_11,ti_12,t
 titles_en: .word 0,ti_1_en,ti_2_en,ti_3_en,ti_4_en,ti_5_en,ti_6_en,ti_7_en,ti_8_en,ti_9_en,ti_10_en,ti_11_en,ti_12_en,ti_13_en,ti_14_en,ti_15_en,ti_16_en,ti_17_en,ti_18_en,ti_19_en,ti_20_en,ti_21_en,ti_22_en,ti_23_en,ti_24_en,ti_25_en,ti_26_en,ti_27_en,ti_28_en,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28
 
 ; ================= Fenster =================
-wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg   ; 2.2.2: 67 Beschleuniger; 2.1.98: 65, 66 Messenger; 2.1.84: 55-60 (g9.inc, X5), 2.1.85: 61, 2.1.89: 62, 2.1.90: 63, 64
+wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg   ; 2.2.2: 67 Beschleuniger; 2.1.98: 65, 66 Messenger; 2.1.84: 55-60 (g9.inc, X5), 2.1.85: 61, 2.1.89: 62, 2.1.90: 63, 64
 wc_mine: JSLF xf_mine_draw
         rts
 wc_web: JSLF xf_web_draw

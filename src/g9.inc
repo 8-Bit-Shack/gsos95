@@ -1,7 +1,7 @@
 ; ================================================================
 ; GS/OS95 2.1.84: Fensterarten 55-60 (Bank X5, Weg ueber X7/X8)
 ; 55 Selbsttest, 56 Protokoll, 57 Musik (X6), 58 Lupe, 59 Zeichentabelle,
-; 60 Designs, 61 Startpruefung (2.1.85, rb.inc in X9)
+; 60 Designs, 61 Startpruefung (2.1.85, rb.inc in X9), 68 CoGS (cogspanel.inc in X11)
 ; ================================================================
 G9K0 = 55
 
@@ -44,11 +44,11 @@ xf_g9_title:
         jsr t5_sl
         jsr t5_draw
         rtl
-g9_dt:  .addr stt_draw, lg_draw, mu5_draw, lu_draw, zt_draw, ds_draw, rb5_draw, mm5_draw, sc5_draw, cm_draw, ms5_draw, mc5_draw, aw5_draw
-g9_ct:  .addr g9_rts, lg_click, mu5_click, g9_rts, zt_click, ds_click, rb5_click, mm5_click, sc5_click, g9_rts, ms5_click, mc5_click, aw5_click
-g9_kt:  .addr st_key, lg_key, mu5_key, lu_key, zt_key, ds_key, rb5_key, mm5_key, sc5_key, cm_key, ms5_key, mc5_key, aw5_key
-g9_tt:  .addr st_ttl, lg_ttl, mu_ttl, lu_ttl, zt_ttl, ds_ttl, rb_ttl, mu_ttl, sc_ttl, cm_ttl, ms_ttl5, mc_ttl5, aw_ttl5
-g9_tte: .addr st_ttl_en, lg_ttl_en, mu_ttl_en, lu_ttl_en, zt_ttl_en, ds_ttl_en, rb_ttl_en, mu_ttl_en, sc_ttl_en, cm_ttl_en, ms_ttl5_en, mc_ttl5_en, aw_ttl5_en
+g9_dt:  .addr stt_draw, lg_draw, mu5_draw, lu_draw, zt_draw, ds_draw, rb5_draw, mm5_draw, sc5_draw, cm_draw, ms5_draw, mc5_draw, aw5_draw, cg5_draw
+g9_ct:  .addr g9_rts, lg_click, mu5_click, g9_rts, zt_click, ds_click, rb5_click, mm5_click, sc5_click, g9_rts, ms5_click, mc5_click, aw5_click, cg5_click
+g9_kt:  .addr st_key, lg_key, mu5_key, lu_key, zt_key, ds_key, rb5_key, mm5_key, sc5_key, cm_key, ms5_key, mc5_key, aw5_key, cg5_key
+g9_tt:  .addr st_ttl, lg_ttl, mu_ttl, lu_ttl, zt_ttl, ds_ttl, rb_ttl, mu_ttl, sc_ttl, cm_ttl, ms_ttl5, mc_ttl5, aw_ttl5, pn_ttl5
+g9_tte: .addr st_ttl_en, lg_ttl_en, mu_ttl_en, lu_ttl_en, zt_ttl_en, ds_ttl_en, rb_ttl_en, mu_ttl_en, sc_ttl_en, cm_ttl_en, ms_ttl5_en, mc_ttl5_en, aw_ttl5_en, pn_ttl5_en
 g9_rts: rts
 rb5_draw:  JSLF xf_rb_draw         ; 2.1.85: Startpruefung (X9)
         rts
@@ -61,6 +61,12 @@ ms5_draw:  JSLF xf_msn_draw        ; 2.1.98: GS Messenger (X10)
 ms5_click: JSLF xf_msn_click
         rts
 ms5_key:   JSLF xf_msn_key
+        rts
+cg5_draw:  JSLF xf_pn_draw         ; 68: CoGS (cogspanel.inc, X11)
+        rts
+cg5_click: JSLF xf_pn_click
+        rts
+cg5_key:   JSLF xf_pn_key
         rts
 aw5_draw:  JSLF xf_acw_draw        ; 2.2.2: Beschleuniger (X6)
         rts

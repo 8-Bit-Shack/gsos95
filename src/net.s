@@ -262,6 +262,17 @@ xf_cg_flush:    jsr cg_flush
 xf_cg_there:
         jsr cg_find
         rtl
+; the same at startup (app.s). With another card chosen in Settings > Network
+; no slot is read: C=1
+xf_cg_boot:
+        lda NCSEL
+        beq @f
+        cmp #NC_COGS
+        bne @no
+@f:     jsr cg_find
+        rtl
+@no:    sec
+        rtl
 ; ---------- the CoGS panel (cogspanel.inc) ----------
 ; C=0: there is a CoGS card and the panel may talk to it. C=1: A=1 no card
 ; (or no memory for the buffer bank), A=2 the network runs on another card

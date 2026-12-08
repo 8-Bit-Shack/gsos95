@@ -37,7 +37,7 @@ CPCW  = 68
 CPCH  = 36
 CPX0  = WX+12
 CPY0  = WY+32
-CPN   = 8                       ; Eintraege (2.2.2: + Beschleuniger)
+CPN   = 9                       ; Eintraege (2.2.2: + Beschleuniger; 8: CoGS, gezeichnet von cogspanel.inc)
 
 ; ---------- Fenster "Systemsteuerung" ----------
         .pushseg
@@ -53,9 +53,16 @@ wc_ctrl:
 @l:     lda CPI
         cmp #CPN
         bcc @go
-        TEXT WX+8,WY+WH-14,t_obj7,BLACK
+        JSLF xf_pn_cpobj        ; "9 Objekt(e)" (cogspanel.inc, X11)
         rts
 @go:    jsr cp_cell             ; IX/IY = Zellenecke
+        lda CPI
+        cmp #8                  ; CoGS: eigenes Symbol und Name (cogspanel.inc, X11)
+        bne @ico
+        JSLF xf_pn_cell
+        inc CPI
+        jmp @l
+@ico:
         lda IX
         clc
         adc #22
@@ -286,7 +293,11 @@ cp_kind: .word 16, 17, 15, 18
         .popseg
 cp_open:
         sta CPSEL
-        cmp #7                  ; 2.2.2: Beschleuniger
+        cmp #8                  ; CoGS (cogspanel.inc, X11)
+        bne @n8
+        JSLF xf_pn_open
+        rts
+@n8:    cmp #7                  ; 2.2.2: Beschleuniger
         bne @n7
         JSLF xf_acw_open
         rts

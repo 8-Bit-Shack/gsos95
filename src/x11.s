@@ -21,6 +21,7 @@ xf_x11_ping:
         rtl
 
         .include "doscogs.inc"          ; Netzwerkbefehle der Karte in der MS-DOS-Eingabeaufforderung
+        .include "cogspanel.inc"        ; Systemsteuerung > CoGS (Fensterart 68)
         .include "x11h.inc"
         .include "x11str.inc"
 
