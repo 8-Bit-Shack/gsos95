@@ -52,7 +52,8 @@ def boot():
     def settle(maxn=40_000_000):
         run(cpu, 30)
         while True:
-            if run(cpu, maxn, stop_at=ML) and not cpu.events: return
+            if run(cpu, maxn, stop_at=ML) and not cpu.events: break
+        __import__('t3').ms_hook(cpu, lbl, ADDR, run, ML)   # 2.1.95: MUSTRESS=1
     return cpu, settle
 cpu, settle = boot()
 settle()

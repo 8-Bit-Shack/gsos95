@@ -1,5 +1,5 @@
 ; ================================================================
-; GS/OS95: Hearts (Fensterart 34), Bank X5
+; GS/OS95: Hearts (Fensterart 34), Bank X9 (seit 2.1.85)
 ; Du (Sueden) gegen Westen, Norden, Osten. Regeln wie unter Windows:
 ; drei Karten weitergeben (links, rechts, gegenueber, keine), Kreuz 2
 ; spielt aus, Farbe bedienen, Herz erst nach dem ersten Herz ausspielen,
@@ -20,7 +20,7 @@ HC2    = 1*4+0                  ; Kreuz 2
 
 xf_hc_open:
         lda #HCKIND
-        jsr x5_find
+        jsr y9_find
         bcs @o
         LDAL ZHCON
         bne @o
@@ -28,13 +28,13 @@ xf_hc_open:
 @o:     lda #HCKIND
         ldx #HC_W
         ldy #HC_H
-        jsr x5_open
+        jsr y9_open
         rtl
 
 hh_title:
         lda #hc_ttl
         ldx #hc_ttl
-        jmp t5_sl
+        jmp u9_sl
 
 ; ---------- Spielablauf ----------
 hc_newgame:
@@ -60,7 +60,7 @@ hc_deal:
         STAL ZHI
 @m:     LDAL ZHI                 ; Fisher-Yates
         inc a
-        jsr x5_rndn
+        jsr y9_rndn
         STAL ZHT3                ; j
         tax
         LDALX ZHDK
@@ -1031,7 +1031,7 @@ hc_draw:
         lda #HC_H-17
         sta RH
         lda #FC_BG
-        jsr x5_fill
+        jsr y9_fill
         lda #1                  ; Gegner: Name, Karten, Punkte
 @o:     pha
         jsr hc_otext
@@ -1043,7 +1043,7 @@ hc_draw:
         jsr hc_otext
         lda #0                  ; Stich
 @t:     pha
-        jsr x5_x2a
+        jsr y9_x2a
         LDALX ZHT
         cmp #$FFFF
         beq @tn
@@ -1068,7 +1068,7 @@ hc_draw:
         bcc @t
         jsr hc_hand
         jmp hc_stat
-x5_x2a: asl
+y9_x2a: asl
         tax
         rts
 hc_tx:  .word WX+143, WX+100, WX+143, WX+186
@@ -1084,7 +1084,7 @@ hc_otext:
         sta SX
         LDALX hc_ny
         sta SY
-        jsr t5_clr
+        jsr u9_clr
         lda 1,s
         asl
         tax
@@ -1093,28 +1093,28 @@ hc_otext:
         LDALX hc_namee
         bra @s
 @d:     LDALX hc_named
-@s:     jsr t5_s
+@s:     jsr u9_s
         lda #' '
-        jsr t5_ch
+        jsr u9_ch
         lda 1,s
         asl
         tax
         LDALX ZHSC
         ldx #0
-        jsr t5_num
+        jsr u9_num
         lda LANG
         bne @p
         lda #hc_tpk
-        jsr t5_s
+        jsr u9_s
 @p:     pla
         cmp #0                  ; du: Text unten mittig
         bne @c
         lda #WHITE
         CALL setcolor
-        jmp t5_draw
+        jmp u9_draw
 @c:     lda #WHITE
         CALL setcolor
-        jmp t5_draw
+        jmp u9_draw
 hc_named: .addr hc_n0, hc_n1, hc_n2, hc_n3
 hc_namee: .addr hc_n0_en, hc_n1_en, hc_n2_en, hc_n3_en
 hc_tpk:   .byte 4," Pkt"
@@ -1197,17 +1197,17 @@ hc_stat:
         lda #11
         sta RH
         lda #GRAY
-        jsr x5_fill
-        jsr t5_clr
+        jsr y9_fill
+        jsr u9_clr
         LDAL ZHST
         bne @p
         jsr hc_brect            ; Knopf, dann die Richtung als Text
-        jsr t5_clr
+        jsr u9_clr
         lda #hc_tgo
         ldx #hc_tgo_en
-        jsr t5_sl
-        jsr x5_btn
-        jsr t5_clr
+        jsr u9_sl
+        jsr y9_btn
+        jsr u9_clr
         LDAL ZHPASS
         asl
         tax
@@ -1216,7 +1216,7 @@ hc_stat:
         LDALX hc_tpase
         bra @s
 @d:     LDALX hc_tpas
-@s:     jsr t5_s
+@s:     jsr u9_s
         bra @w
 @p:     cmp #1
         bne @h
@@ -1224,17 +1224,17 @@ hc_stat:
         bne @w
         lda #hc_tyou
         ldx #hc_tyou_en
-        jsr t5_sl
+        jsr u9_sl
         bra @w
 @h:     cmp #2
         bne @g
         lda #hc_tend
         ldx #hc_tend_en
-        jsr t5_sl
+        jsr u9_sl
         bra @w
 @g:     lda #hc_tover           ; Spiel vorbei: Sieger = wenigste Punkte
         ldx #hc_tover_en
-        jsr t5_sl
+        jsr u9_sl
         jsr hc_best
         asl
         tax
@@ -1243,17 +1243,17 @@ hc_stat:
         LDALX hc_namee
         bra @gs
 @gd:    LDALX hc_named
-@gs:    jsr t5_s
+@gs:    jsr u9_s
         lda #hc_tnew
         ldx #hc_tnew_en
-        jsr t5_sl
+        jsr u9_sl
 @w:     lda #WX+6
         sta SX
         lda #HC_SY
         sta SY
         lda #BLACK
         CALL setcolor
-        jmp t5_draw
+        jmp u9_draw
 hc_tpas:  .addr hc_tp0, hc_tp1, hc_tp2
 hc_tpase: .addr hc_tp0_en, hc_tp1_en, hc_tp2_en
 ; Spieler mit den wenigsten Punkten -> A
@@ -1309,7 +1309,7 @@ hc_click:
         cmp #3
         bne @r
         lda #1
-        jsr x5_bev
+        jsr y9_bev
         jsr hc_dopass
         CALL redraw_win
         jsr hc_run

@@ -1,10 +1,21 @@
-# GS/OS95 – Quelltexte (Stand v2.18.0)
+# GS/OS95 – Quelltexte (Stand v2.18.0, Build 2.2.2)
+
+> Aktueller Aufbau (Build 2.2.2): SYSTEM:GSOS95 ist eine OMF-Datei von 1.094.829 Bytes mit zwölf Segmenten:
+> Hauptbank, Grafik + XCODE, XCODE2 bis XCODE10 (je bis 64 KB; u. a. `net.s` in XCODE3, `x4.s` … `x10.s`) und Stapel.
+> Bauen: `CC65_BIN=… sh buildapp.sh` (farcheck, Assets, ca65, `mkomf2.py`, Prüfung der Sprungweiten).
+> Neue Programme ab 2.1.76 liegen in XCODE5 (Selbsttest, Protokoll-Betrachter, Vergleichen, Zeichentabelle, Lupe, Designs),
+> XCODE6 (Systemsteuerung > Beschleuniger `acw.inc`, seit 2.2.2), XCODE7 (Geräte-Manager, RAM-Disk-Sicherung, Protokoll, Suchen),
+> XCODE8 (Laufwerk sichern, HDMI, Defragmentierung mit Verdichtung, ScanDisk-Reparatur, Schach-Engine),
+> XCODE9 (Hilfe, FreeCell, Hearts, Spider, Startprüfung, Musik) und XCODE10 (GS Messenger `msn.inc` mit
+> Smileys `msemo.inc` aus `tools/mkemo.py` und Dateiübertragung `mft.inc`, Eröffnungsbuch, S3M/XM-Umsetzer,
+> Task-Manager, Startmenü-Symbole, AppleSqueezer-Treiberschalter `asrv.inc`). Einzelheiten je Build: `docs/Entwicklernotizen.md`.
+> Die Abschnitte unten beschreiben den Stand bis v2.18 und gelten weiter für die genannten Dateien.
 
 Autor: Marc Golombeck. 65816-Assembler fuer ca65/ld65 (cc65), Hilfsskripte in Python 3.
 
 ## Aufbau
 - `app.s` (+ alle eingebundenen `*.s`): die Oberflaeche GS/OS95 (SYSTEM:GSOS95, Typ $B3)
-  - drei Code-Segmente: Hauptbank, Grafik, XCODE2 (Fernaufrufe ueber `JSLF xf_*` / `tramp.s`)
+  - Code-Segmente: Hauptbank, Grafik, XCODE2 bis XCODE10 (Fernaufrufe ueber `JSLF xf_*` / `tramp.s`)
   - `farcheck.py` prueft: im XCODE nur jsr/jmp zu Labels derselben Datei
 - `init95/`: das Systemmodul GSOS95.INIT (Typ $B6, *:System:System.Setup)
   - `init95.s` (Fensterrahmen, Dispatcher-Haken), `sf95.s` (Oeffnen/Speichern), `ctl95.s` (Knoepfe, Ankreuzfelder)
@@ -30,7 +41,10 @@ Autor: Marc Golombeck. 65816-Assembler fuer ca65/ld65 (cc65), Hilfsskripte in Py
   Test: `python3 tcd.py` (cdsim.py: SCSI-2- und Apple-Laufwerk), `python3 tcd0.py` (ohne Laufwerk)
 - `cddb.inc` (in cd.inc): CD-Titelnamen per CDDB/HTTP (Disc-ID, query/read, Latin-1/UTF-8), Anfrage NWB:$7000,
   Antwort NWB:0; Server/E-Mail in GSOS95.NET +1700/+1764 (about:cddb in fav.inc). Test: `python3 tcddb.py`
-- System 6.1 (nur Fehlerkorrekturen): `python3 tools/apply61.py <GSOS61_HardDisk_32MB-2.2mg> <image> sys/START.GS.OS.95`
+- System 6.1 (nur Fehlerkorrekturen): `python3 tools/apply61.py <GSOS61_HardDisk_32MB.2mg> <image> --fst <FST_Update.2mg> [--pascal] [--p8] [--dry]`
+  Quelle bis 2.2.0: Build 17; seit 07.12.2026: Build 25 = `sys61/GSOS61_B25_HardDisk_32MB.2mg`, FSTs aus `sys61/GSOS61_B25_FST_Update.2mg`. Die Look-Stellen je Build stehen in `SITES`, die Pruefung `REST`
+  meldet neue. START.GS.OS und PRODOS werden nicht mehr kopiert (6.1 hat dort seit Build 17 nur die Build-Nummer geaendert).
+  `--fst`: HS.FST ersetzen, MSDOS.FST 1.01 (FAT16) anlegen; DOS3.3.FST (Brutal Deluxe, mit Formatieren) und HFS 1.04b bleiben.
   kopiert die 6.1-Systemdateien (Liste FILES) ins Image und stellt an den neuen Battery-RAM-Abfragen ($5E Look, $5F Flamme)
   fest "Standard" ein (Liste LOOK). Startbild: `python3 boot95/patch.py sys61/START.GS.OS.61 sys/START.GS.OS.95`
   (6.1-Original in sys61/; Bootbild ab $7919 statt gepacktem Logo, boot95b.bin ab $76B0, Variablen $7686;

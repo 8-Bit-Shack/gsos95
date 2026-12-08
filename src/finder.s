@@ -281,7 +281,7 @@ drop_count:
         tax
         lda dcount-2,x
         rts
-dcount: .word 9,3,8,1,8,5
+dcount: .word 10,3,9,1,10,5
 
 ; Eintrag k (A) -> Text (A), Kuerzel in TMP2, Aktion in ACT
 drop_item:
@@ -364,11 +364,13 @@ dm0:    .word fm_new,fm_new_en,sc_n,1, fm_ren,fm_ren_en,sc_e,2
         .word fm_close,fm_close_en,sc_esc,5
         .word fm_dup,fm_dup_en,0,21, fm_print,fm_print_en,0,22
         .word fm_find,fm_find_en,0,23, fm_findn,fm_findn_en,0,24
+        .word fm_shk,fm_shk_en,0,30
 dm1:    .word fm_cut,fm_cut_en,sc_x,6, fm_copy,fm_copy_en,sc_c,7
         .word fm_paste,fm_paste_en,sc_v,8
 dm2:    .word fm_refr,fm_refr_en,sc_r,9, fm_up,fm_up_en,sc_del,10
         .word fm_large,fm_large_en,0,15, fm_details,fm_details_en,0,16
         .word fm_tree,fm_tree_en,0,29
+        .word $FFFF,$FFFF,0,31  ; 2.1.86: Zwei Fenster untereinander (Text aus X9)
         .word fm_sname,fm_sname_en,0,17, fm_ssize,fm_ssize_en,0,18
         .word fm_stype,fm_stype_en,0,19
 dm3:    .word fm_about,fm_about_en,0,11
@@ -377,6 +379,8 @@ dm4:    .word fm_open,fm_open_en,0,25, fm_cut,fm_cut_en,sc_x,6
         .word fm_copy,fm_copy_en,sc_c,7, fm_del,fm_del_en,sc_d,3
         .word fm_ren,fm_ren_en,sc_e,2, fm_prop,fm_prop_en,sc_i,4
         .word fm_link,fm_link_en,0,26, fm_prgadd,fm_prgadd_en,0,27
+        .word fm_shk,fm_shk_en,0,30
+        .word $FFFF,$FFFF,0,32  ; 2.1.90: Vergleichen (Text aus X9)
 dm5:    .word fm_paste,fm_paste_en,sc_v,8, fm_new,fm_new_en,sc_n,1
         .word fm_refr,fm_refr_en,sc_r,9, fm_large,fm_large_en,0,15
         .word fm_details,fm_details_en,0,16
@@ -487,8 +491,13 @@ draw_drop_item:
         bra @f2
 @n2:    lda #BLACK
 @f2:    jsr setcolor
-        jsr blit1
-        jsr drop_mark           ; Punkt vor der aktiven Ansicht / Sortierung
+        lda SPR                 ; 2.1.86: Eintrag ohne Bildtext -> Schrift
+        cmp #$FFFF
+        bne @bl
+        JSLF xf_two_txt
+        bra @mk
+@bl:    jsr blit1
+@mk:    jsr drop_mark           ; Punkt vor der aktiven Ansicht / Sortierung
         ; Kuerzel rechtsbuendig
         lda IY
         jsr drop_item           ; TMP2 neu (blit1 hat TMP2 benutzt)
@@ -676,13 +685,21 @@ do_action:
 @nbin:  sta ACT
         cmp #21
         bcc @a2x
-        cmp #30
+        cmp #31
         bcs @a2x
         asl
         tax
         jmp (exttab-42,x)
 @a2x:   lda ACT
-        cmp #20
+        cmp #31                 ; 2.1.86: zwei Explorer-Fenster untereinander
+        bne @a2c
+        jmp act_two
+@a2c:   cmp #32                 ; 2.1.90: zwei Dateien vergleichen (X5)
+        bne @a2y
+        stz DROP
+        JSLF xf_cm_open
+        rts
+@a2y:   cmp #20
         bne @a20
         lda MODE
         beq @a20r
@@ -1098,8 +1115,10 @@ edit_ok:
         lda #dstpath
         sta chpath_pb+6
         GSOS $2004,chpath_pb    ; ChangePath
-        bcc @ok
+        bcc @okr
         jmp fail
+@okr:   JSLF xf_un_rec          ; 2.1.84: Strg-Z
+        bra @ok
 @ok:    lda MODE
         bne @ok2
         GSOS $200E,expand_pb    ; Startvolume neu bestimmen
@@ -1124,78 +1143,13 @@ act_confirm:
         jsr win_open
         jmp redraw_all
 
-wc_confirm:
-        lda CONFACT
-        cmp #6
-        bne @c6
-        JSLF xf_wc_sys
+; nach Bank X7 verschoben (mainx.inc)
+wc_confirm:  JSLF xf_mf_wc_confirm
         rts
-@c6:    cmp #5
-        bne @c5
-        JSLF xf_wc_dcopy
+confirm_btns:  JSLF xf_mf_confirm_btns
         rts
-@c5:    cmp #4
-        bne @c0
-        ICON WX+14,WY+30,i_hdd
-        TEXT WX+40,WY+34,t_cerase,BLACK
-        TEXT WX+40,WY+46,t_cerase2,BLACK
-        jmp confirm_btns
-@c0:    ICON WX+14,WY+30,i_bin
-        lda CONFACT
-        cmp #3
-        bne @c1
-        TEXT WX+40,WY+34,t_cempty,BLACK
-        jmp confirm_btns
-@c1:    cmp #1
-        bne @c2
-        TEXT WX+40,WY+34,t_cbin,BLACK
-        bra @nm
-@c2:    TEXT WX+40,WY+34,t_cdel,BLACK
-@nm:    lda MSELN
-        beq @nm1
-        lda #WX+40
-        sta SX
-        lda #WY+46
-        sta SY
-        lda #BLACK
-        jsr setcolor
-        lda MSELN
-        jsr drawnum
-        LSPR t_nobj
-        jsr blit1
-        jmp confirm_btns
-@nm1:   lda SEL2
-        jsr entep
-        jsr ep_nm
-        ldy #2
-        lda [EP],y
-        and #$00FF
-        sta STRN
-        lda #WX+40
-        sta SX
-        lda #WY+50
-        sta SY
-        lda #NAVY
-        jsr setcolor
-        jsr drawstr
-@btn:
-confirm_btns:
-        BUTTON WX+WW-136,WY+WH-26,56,15
-        TEXTC WX+WW-108,WY+WH-22,t_yes,BLACK
-        BUTTON WX+WW-72,WY+WH-26,62,15
-        TEXTC WX+WW-41,WY+WH-22,t_no,BLACK
+confirm_click:  JSLF xf_mf_confirm_click
         rts
-
-confirm_click:
-        HIT WX+WW-136,WY+WH-26,56,15
-        bcc @n
-        jmp confirm_yes
-@n:     HIT WX+WW-72,WY+WH-26,62,15
-        bcc @r
-        jmp confirm_no
-@r:     rts
-
-; "Nein": beim Systemordner trotzdem ablegen (nicht einsortiert)
 confirm_no:
         lda CONFACT
         cmp #6
@@ -1287,6 +1241,7 @@ del_one:
         sta chpath_pb+6
         GSOS $2004,chpath_pb
         bcs @e
+        JSLF xf_un_rec              ; 2.1.84: Strg-Z
         JSLF xf_bin_note            ; Herkunft merken (Wiederherstellen)
         rts
 @e:     rts
@@ -1470,7 +1425,10 @@ xfer:
         lda #dstpath
         sta chpath_pb+6
         GSOS $2004,chpath_pb
-        rts
+        bcs @mr
+        JSLF xf_un_rec          ; 2.1.84: Strg-Z
+        clc
+@mr:    rts
 @copy:  lda XFTYPE
         cmp #$000F
         bne @cf
@@ -1500,7 +1458,11 @@ copy_tree:
         lda #$0050              ; Ziel liegt im Quellordner
         sec
         rts
-@c0:    jsr mkdir_dst
+@c0:    lda CTSKIP              ; Ziel gibt es schon (RAM-Laufwerk wiederherstellen)
+        bne @c1
+        jsr mkdir_dst
+        bcc @c1
+        jsr ct_dupok
         bcc @c1
         rts
 @c1:    stz DEPTH
@@ -1524,7 +1486,8 @@ copy_tree:
         php
         GSOS $2014,wclose_pb
         plp
-        bcs @up
+        bcc *+5
+        jmp @up
         lda #wname+1
         sta EP
         jsr epmy
@@ -1536,10 +1499,23 @@ copy_tree:
         jsr pappend
         ldy #dstpath
         jsr pappend
-        lda wdirent_pb+16
+        lda CTDEL               ; Abgleich: in der Quelle geloescht?
+        beq @nd
+        JSLF xf_rd_gone         ; C=1: hier entfernt, gleicher Index noch einmal
+        bcc @nd
+        ldy #srcpath
+        jsr pstrip
+        ldy #dstpath
+        jsr pstrip
+        jmp @loop
+@nd:    lda wdirent_pb+16
         cmp #$000F
         bne @file
+        lda CTDEL
+        bne @md
         jsr mkdir_dst
+        bcc @md
+        jsr ct_dupok
         bcc @md
         rts
 @md:    lda DEPTH
@@ -1555,7 +1531,13 @@ copy_tree:
         lda #1
         sta nstack,x
         jmp @loop
-@file:  jsr copy_file
+@file:  lda CTDEL
+        bne @strip
+        lda CTSYNC              ; Abgleich: unveraendert -> ueberspringen
+        beq @cp
+        JSLF xf_rd_same
+        bcs @strip
+@cp:    jsr copy_file
         bcc @strip
         rts
 @strip: ldy #srcpath
@@ -1574,6 +1556,19 @@ copy_tree:
 @done:  clc
         rts
 
+CTSKIP: .word 0
+CTSYNC: .word 0                 ; 1: nur Geaendertes kopieren (rdsave.inc)
+CTDEL:  .word 0                 ; 1: Eintraege loeschen, die es im Ziel nicht gibt
+; C=0 wenn der Fehler A "gibt es schon" ist und abgeglichen wird
+ct_dupok:
+        cmp #$0047
+        bne @n
+        ldx CTSYNC
+        beq @n
+        clc
+        rts
+@n:     sec
+        rts
 mkdir_dst:
         lda #$000F
         sta create_pb+8
@@ -1668,7 +1663,15 @@ copy_file0:
         sta FCOUNT
         jsr copy_fork
         bcs @r
-@ok:    clc
+@ok:    lda #7                  ; Datum, Typ und Zugriff wie die Quelle
+        sta gfi_pb
+        lda #$2005
+        ldx #gfi_pb
+        ldy #dstpath
+        jsr gsosp
+        lda #12
+        sta gfi_pb
+        clc
 @r:     rts
 
 ; Fork FCOUNT kopieren
@@ -1743,6 +1746,7 @@ copy_fork:
 
 ; ---------- Eigenschaften ----------
 act_props:
+        JSLF xf_ptd_reset       ; 2.1.83: Karte Allgemein
         lda SEL2
         bmi @r
         sta IDX
@@ -1764,126 +1768,16 @@ act_props:
         jsr gsosp
         bcc @ok
         jmp fail
-@ok:    JSLF xf_pv_load         ; Textvorschau laden
+@ok:    JSLF xf_ptd_calc        ; 2.1.83: Fragmente fuer die Karte Details
+        JSLF xf_pv_load         ; Textvorschau laden
         lda #13
         jsr win_open
         jmp redraw_all
 @r:     rts
 
-wc_props:
-        lda SEL2
-        jsr entep
-        lda [EP]
-        jsr type_icon
-        sta SPR
-        lda #WX+14
-        sta SX
-        lda #WY+28
-        sta SY
-        jsr blit4
-        TEXT WX+40,WY+32,p_name,BLACK
-        jsr ep_nm
-        ldy #2
-        lda [EP],y
-        and #$00FF
-        sta STRN
-        lda #WX+100
-        sta SX
-        lda #WY+32
-        sta SY
-        jsr drawstr
-        TEXT WX+40,WY+46,p_type,BLACK
-        ; Typbeschreibung
-        lda [EP]
-        jsr type_icon
-        lda TYPN
-        sta SPR
-@tt:    lda #WX+100
-        sta SX
-        lda #WY+46
-        sta SY
-        jsr blit1
-        ; ($XX), nicht bei Laufwerken
-        lda [EP]
-        cmp #$0100
-        bcc @hx
-        jmp @nosz
-@hx:    lda SX
-        clc
-        adc W
-        adc #6
-        sta SX
-        lda #'$'
-        jsr putch
-        lda [EP]
-        and #$00FF
-        jsr puthex2
-        ; Groesse (nur Dateien)
-        lda [EP]
-        cmp #$000F
-        beq @nosz
-        cmp #$0100
-        bcc *+5
-        jmp @nosz
-        TEXT WX+40,WY+60,p_size,BLACK
-        lda #WX+100
-        sta SX
-        lda #WY+60
-        sta SY
-        lda gfi_pb+36
-        sta NUMLO
-        lda gfi_pb+38
-        sta NUMHI
-        jsr putdec32
-        LSPR p_bytes
-        jsr blit1
-@nosz:  lda [EP]                ; Laufwerk ohne Datentraeger: kein Datum
-        cmp #$0101
-        bcc @dt
-        jmp @nodt
-@dt:    ; Aenderungsdatum
-        TEXT WX+40,WY+74,p_mod,BLACK
-        lda #WX+100
-        sta SX
-        lda #WY+74
-        sta SY
-        lda gfi_pb+28           ; Tag (0-basiert) / Monat (0-basiert)
-        and #$00FF
-        inc a
-        jsr put2dec
-        lda #'.'
-        jsr putch
-        lda gfi_pb+29
-        and #$00FF
-        inc a
-        jsr put2dec
-        lda #'.'
-        jsr putch
-        lda gfi_pb+27           ; Jahr seit 1900
-        and #$00FF
-        clc
-        adc #1900
-        sta NUMLO
-        stz NUMHI
-        jsr putdec32
-        lda #' '
-        jsr putch
-        lda #' '
-        jsr putch
-        lda gfi_pb+26           ; Stunde
-        and #$00FF
-        jsr put2dec
-        lda #':'
-        jsr putch
-        lda gfi_pb+25           ; Minute
-        and #$00FF
-        jsr put2dec
-@nodt:  JSLF xf_props_lock_draw
-        JSLF xf_props_type_draw
-        JSLF xf_pv_draw
-        jmp okbtn
-
-; Zeichen A an SX,SY
+; nach Bank X7 verschoben (mainx.inc)
+wc_props:  JSLF xf_mf_wc_props
+        rts
 putch:  jsr glyphptr
         sta SPR
         jsr blit1
@@ -1964,7 +1858,14 @@ act_erase:
         bpl @g
         jmp redraw_all
 @g:     sta IDX
-        jsr entep
+        asl                     ; 2.1.82: CDs nie formatieren
+        tax
+        lda voldev,x
+        JSLF xf_cd_isrom
+        bcc @ncd
+        lda #27
+        jmp show_msg
+@ncd:   jsr entep
         lda [EP]
         cmp #$0101
         beq @unf
@@ -2040,7 +1941,7 @@ do_erase:
         jsr reload_view
         jmp redraw_all
 
-exttab: .word act_dup_m, act_print_m, act_find_m, act_findnext_m, act_open_m, act_link_m, act_prgadd_m, act_restore_m, act_tree
+exttab: .word act_dup_m, act_print_m, act_find_m, act_findnext_m, act_open_m, act_link_m, act_prgadd_m, act_restore_m, act_tree, act_shk_m
 
 ; Ordnerbaum ein/aus
 act_tree:
@@ -2069,3 +1970,93 @@ act_view:
         jsr save_prefs
         jsr sort_entries
         jmp redraw_win
+
+; ---------- 2.1.86: zwei Explorer-Fenster untereinander ----------
+; Das vordere Explorer-Fenster bekommt die obere Haelfte; ein zweites
+; Fenster mit demselben Ordner die untere (gibt es schon ein zweites
+; Explorer-Fenster, wird nur angeordnet). Ziehen zwischen beiden kopiert
+; bzw. verschiebt wie gewohnt.
+act_two:
+        jsr win_save
+        lda NWIN                ; anderes Explorer-Fenster suchen (von oben)
+        dec a
+        sta TWA                 ; vorderes
+        dec a
+        sta TWI
+@f:     lda TWI
+        bmi @new
+        jsr recaddr
+        sta PB
+        lda (PB)
+        cmp #1
+        beq @hav
+        cmp #4
+        beq @hav
+        dec TWI
+        bra @f
+@new:   ldx #pathbuf            ; neues Fenster mit demselben Ordner
+        ldy #srcpath
+        jsr pcopy
+        lda MODE
+        sta TWM
+        jsr new_explorer
+        bcc @nw
+        jmp redraw_all
+@nw:    lda TWM
+        sta MODE
+        stz ISBIN
+        ldx #srcpath
+        ldy #pathbuf
+        jsr pcopy
+        stz VOLOK
+        jsr reload_view
+        jsr win_save
+        lda NWIN
+        dec a
+        sta TWI                 ; neues = unten
+        dec a
+        sta TWA
+        bra @arr
+@hav:                           ; vorhandenes unten, vorderes oben
+@arr:   lda TWA                 ; oben: 0..92
+        jsr recaddr
+        sta PB
+        lda #0
+        ldy #R_X
+        sta (PB),y
+        ldy #R_Y
+        sta (PB),y
+        lda #320
+        ldy #R_W
+        sta (PB),y
+        lda #93
+        ldy #R_H
+        sta (PB),y
+        lda #0
+        ldy #R_MAXI
+        sta (PB),y
+        lda TWI                 ; unten: 93..185
+        jsr recaddr
+        sta PB
+        lda #0
+        ldy #R_X
+        sta (PB),y
+        lda #93
+        ldy #R_Y
+        sta (PB),y
+        lda #320
+        ldy #R_W
+        sta (PB),y
+        lda #93
+        ldy #R_H
+        sta (PB),y
+        lda #0
+        ldy #R_MAXI
+        sta (PB),y
+        lda NWIN
+        dec a
+        jsr win_load
+        jmp redraw_all
+TWA:    .res 2
+TWI:    .res 2
+TWM:    .res 2

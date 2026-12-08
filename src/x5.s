@@ -22,7 +22,11 @@ x5_kb:  sta LP2                 ; LP2 = A in dieser Bank
 ; ---------- Einspruenge der Fensterarten ab 29 ----------
 xf_x5_draw:
         lda WIN
-        cmp #38                 ; ab 38: Bank X6
+        cmp #52                 ; ab 52: Bank X7 (fs.inc)
+        bcc @x6
+        JSLF xf_x7w_draw
+        rtl
+@x6:    cmp #38                 ; ab 38: Bank X6
         bcc @a
         JSLF xf_x6_draw
         rtl
@@ -34,7 +38,11 @@ xf_x5_draw:
         rtl
 xf_x5_click:
         lda WIN
-        cmp #38
+        cmp #52                 ; ab 52: Bank X7 (fs.inc)
+        bcc @x6
+        JSLF xf_x7w_click
+        rtl
+@x6:    cmp #38
         bcc @a
         JSLF xf_x6_click
         rtl
@@ -46,7 +54,11 @@ xf_x5_click:
         rtl
 xf_x5_key:
         lda WIN
-        cmp #38
+        cmp #52                 ; ab 52: Bank X7 (fs.inc)
+        bcc @x6
+        JSLF xf_x7w_key
+        rtl
+@x6:    cmp #38
         bcc @a
         JSLF xf_x6_key
         rtl
@@ -58,7 +70,11 @@ xf_x5_key:
         rtl
 xf_x5_title:
         lda WIN
-        cmp #38
+        cmp #52
+        bcc @x6
+        JSLF xf_x7w_title
+        rtl
+@x6:    cmp #38
         bcc @a
         JSLF xf_x6_title
         rtl
@@ -74,7 +90,13 @@ xf_x5_title:
 ; jeder Durchlauf der Hauptschleife
 xf_x5_frame:
         JSLF xf_ws_poll         ; Webserver (X6)
+        JSLF xf_ch_poll         ; Chat (X6)
+        JSLF xf_js_tick         ; Browser: Zeitgeber, Maus, Lauftext (X6)
         JSLF xf_mine_tick
+        LDAL HMON               ; 2.1.83: HDMI-Anzeige (X8), nur wenn an
+        beq @nh
+        JSLF xf_hm_tick
+@nh:    jsr g9_frame            ; 2.1.84: Lupe, Musik
         LDAL MRGO               ; E-Mail-Antwort: Editor oeffnen
         beq @r
         pha
@@ -93,10 +115,19 @@ xf_x5_tick:
         JSLF xf_x6_tick
         rtl
 
-x5_dtab: .addr fc_draw, mo_draw, lw_draw, sk_draw, cr_draw, hc_draw, pb_draw, sp_draw, sf_draw
-x5_ctab: .addr fc_click, mo_click, lw_click, sk_click, cr_click, hc_click, pb_click, sp_click, sf_click
-x5_ktab: .addr fc_key, mo_key, lw_key, sk_key, cr_key, hh_key, pb_key, sp_key, sf_key
-x5_ttab: .addr fc_title, mo_title, lw_title, sk_title, cr_title, hh_title, pb_title, sp_title, sf_title
+x5_dtab: .addr x5g_draw, mo_draw, lw5_draw, sk5_draw, cr_draw, x5g_draw, pb_draw, x5g_draw, sf_draw
+x5_ctab: .addr x5g_click, mo_click, lw5_click, sk5_click, cr_click, x5g_click, pb_click, x5g_click, sf_click
+x5_ktab: .addr x5g_key, mo_key, lw5_key, sk5_key, cr_key, x5g_key, pb_key, x5g_key, sf_key
+x5_ttab: .addr x5g_title, mo_title, lw5_title, sk5_title, cr_title, x5g_title, pb_title, x5g_title, sf_title
+; 2.1.85: FreeCell, Herz, Spider liegen in Bank X9 (Flipper seit 2.1.86 wieder hier)
+x5g_draw:  JSLF xf_x9g_draw
+        rts
+x5g_click: JSLF xf_x9g_click
+        rts
+x5g_key:   JSLF xf_x9g_key
+        rts
+x5g_title: JSLF xf_x9g_title
+        rts
 
 ; ---------- GS/OS-Aufruf: A = Nummer, X = Parameterblock in dieser Bank ----------
 x5_gsos:
@@ -110,6 +141,7 @@ x5_gsos:
         LDAL X5N
         pha
         jsl $E100B0
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
 
 ; ---------- Textpuffer T5 (Laengenbyte + Zeichen) ----------
@@ -472,18 +504,22 @@ x5_rndn:
 
         .include "x5str.inc"
         .include "mon.inc"
-        .include "drv.inc"
-        .include "scan.inc"
-        .include "fc.inc"
+        .include "acc.inc"
+        .include "dskst.inc"
+        .include "g9.inc"
+        .include "st.inc"
+        .include "lg.inc"
+        .include "cmp.inc"              ; 2.1.90: Dateien vergleichen
+        .include "zt.inc"
+        .include "lu.inc"
+        .include "ds.inc"
         .include "crash.inc"
         .include "x5net.inc"
         .include "x5mail.inc"
         .include "x5ftp.inc"
         .include "x5reply.inc"
-        .include "hc.inc"
-        .include "pb.inc"
-        .include "sp.inc"
         .include "sf.inc"
+        .include "pb.inc"
 
 ; ---------- Variablen dieser Bank ----------
 X5N:    .res 2

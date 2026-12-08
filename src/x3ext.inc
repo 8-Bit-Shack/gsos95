@@ -22,14 +22,7 @@ xf_spl_pic:     jsr spl_pic
         rtl
 xf_spl_save:    jsr spl_save
         rtl
-xf_keys_ptr:    lda #w_keys
-        ldx LANG
-        beq :+
-        lda #w_keys_en
-:       sta PDST
-        jsr x3bank
-        sta PDST+2
-        rtl
+; xf_keys_ptr: seit 2.1.81 in x8.s (Hilfeseite in Bank X8)
 
         .pushseg
         .segment "BSS"
@@ -989,5 +982,3 @@ waitvb3:
         rts
 splpath: .byte 19,0,"*:System:GSOS95.SPL"
 
-; ---------- Hilfeseite Tastenkuerzel ----------
-        .include "keyhtml.inc"

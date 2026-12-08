@@ -116,6 +116,7 @@ lz_gs:  sta LZT
         lda LZT
         pha
         jsl $E100B0
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
 
 ; Datei lesen; gibt es sie nicht: alte Favoriten uebernehmen

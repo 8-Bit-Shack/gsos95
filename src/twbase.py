@@ -42,7 +42,8 @@ def boot():
 def settle(maxn=60_000_000):
     run(cpu, 30)
     while True:
-        if run(cpu, maxn, stop_at=ML) and not cpu.events: return
+        if run(cpu, maxn, stop_at=ML) and not cpu.events: break
+    t3.ms_hook(cpu, lbl, ADDR, run, ML)       # 2.1.95: MUSTRESS=1
 DPV = {'WIN': 0xB4, 'PAGE': 0x1C}
 def w(n):
     if n in DPV: return cpu.rd16(cpu.D + DPV[n])

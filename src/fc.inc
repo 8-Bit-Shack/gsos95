@@ -1,5 +1,5 @@
 ; ================================================================
-; GS/OS95: FreeCell (Fensterart 29), Bank X5
+; GS/OS95: FreeCell (Fensterart 29), Bank X9 (seit 2.1.85)
 ; Spielnummern 1..32000 geben dieselben Verteilungen wie FreeCell von
 ; Windows (Microsofts Zufallsfolge). Bedienung wie dort: Karte anklicken,
 ; dann das Ziel anklicken; Doppelklick legt in eine freie Zelle.
@@ -22,7 +22,7 @@ FC_BG  = 5                      ; Tisch (gruen)
 
 xf_fc_open:
         lda #FCKIND
-        jsr x5_find
+        jsr y9_find
         bcs @o
         LDAL FCGAME
         bne @o
@@ -30,20 +30,20 @@ xf_fc_open:
 @o:     lda #FCKIND
         ldx #FC_W
         ldy #FC_H
-        jsr x5_open
+        jsr y9_open
         rtl
 
 fc_title:
         lda #fc_ttl
         ldx #fc_ttl
-        jsr t5_sl
+        jsr u9_sl
         LDAL FCGAME
         ldx #0
-        jmp t5_num
+        jmp u9_num
 
 ; neues Spiel mit zufaelliger Nummer
 fc_newn:
-        jsr x5_rnd
+        jsr y9_rnd
         and #$7FFF
         ldx #32000
         CALL gdiv
@@ -671,7 +671,7 @@ fc_draw:
         lda #FC_H-17
         sta RH
         lda #FC_BG
-        jsr x5_fill
+        jsr y9_fill
         ldx #0                  ; obere Reihe
 @t:     phx
         jsr fc_slot
@@ -911,23 +911,23 @@ fc_stat:
         lda #11
         sta RH
         lda #GRAY
-        jsr x5_fill
-        jsr t5_clr
+        jsr y9_fill
+        jsr u9_clr
         LDAL FCWON
         beq @n
         lda #fc_twon
         ldx #fc_twon_en
-        jsr t5_sl
+        jsr u9_sl
         bra @d
 @n:     lda #fc_tgame
         ldx #fc_tgame_en
-        jsr t5_sl
+        jsr u9_sl
         LDAL FCGAME
         ldx #0
-        jsr t5_num
+        jsr u9_num
         lda #fc_tleft
         ldx #fc_tleft_en
-        jsr t5_sl
+        jsr u9_sl
         ldx #8                  ; Karten noch nicht abgelegt
         lda #0
         STAL FCT3
@@ -943,17 +943,17 @@ fc_stat:
         sec
         SBCL FCT3
         ldx #0
-        jsr t5_num
+        jsr u9_num
         lda #fc_thelp
         ldx #fc_thelp_en
-        jsr t5_sl
+        jsr u9_sl
 @d:     lda #WX+6
         sta SX
         lda #FC_SY
         sta SY
         lda #BLACK
         CALL setcolor
-        jmp t5_draw
+        jmp u9_draw
 
 ; ---------- Klick ----------
 ; Stapel unter der Maus -> A ($FFFF keiner)

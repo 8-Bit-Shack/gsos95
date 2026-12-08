@@ -28,6 +28,7 @@ mo_title:
 
 ; ---------- Werte sammeln ----------
 mo_scan:
+        jsr acc_det             ; Beschleunigerkarte (acc.inc)
         pha                     ; TotalMem
         pha
         TOOL $1D02
@@ -133,6 +134,10 @@ mo_draw:
         lda #MO_W
         ldx #MO_H
         jsr x5_bg
+        jsr mo_lines
+        jmp mo_draw2
+; 2.1.84: Textzeilen (Prozessor bis Uhr), auch fuer den Selbsttest (STCAP)
+mo_lines:
         lda #WX+6
         sta SX
         lda #WY+19              ; Prozessor
@@ -144,12 +149,19 @@ mo_draw:
         lda $E0C036
         and #$0080
         beq @sl
-        lda #mo_fast
+        LDAL ACCT               ; 2.1.80: AppleSqueezer -> deren Tempo
+        beq @fa
+        cmp #4
+        bcs @fa
+        jsr ac_mhz
+        bra @sq
+@fa:    lda #mo_fast
         ldx #mo_fast_en
         bra @sp
 @sl:    lda #mo_slow
         ldx #mo_slow_en
 @sp:    jsr t5_sl
+@sq:    jsr mo_bshow            ; gemessenes Tempo (Taste B)
         jsr mo_line
         jsr t5_clr              ; Speicher
         lda #mo_mem
@@ -225,7 +237,8 @@ mo_draw:
         lda NWIN
         ldx #0
         jsr t5_num
-        jsr mo_line
+        jmp mo_line
+mo_draw2:
         ; Bankraster
         lda #WX+6
         sta SX
@@ -346,21 +359,33 @@ mo_draw:
         jsr t5_draw
         INCL MOI
         bra @ml
-@me:    ; Schalter
+@me:    lda #WX+6               ; Beschleuniger (acc.inc)
+        sta SX
+        lda #WY+139
+        sta SY
+        jsr mo_acc
+        jsr mo_accb
+        ; Schalter
         lda #WX+6
         sta RX
-        lda #WY+146
+        lda #WY+162
         sta RY
         lda CRPREF
         and #$00FF
         jsr x5_chk
         lda #WX+19
         sta SX
-        lda #WY+146
+        lda #WY+162
         sta SY
         lda #mo_scr
         ldx #mo_scr_en
         jsr t5_at
+        jsr mo_bmrect           ; Knopf "Tempo messen"
+        jsr t5_clr
+        lda #mo_bmb
+        ldx #mo_bmb_en
+        jsr t5_sl
+        jsr x5_btn
         lda #0                  ; Knoepfe
         jsr mo_brect
         jsr t5_clr
@@ -383,7 +408,10 @@ mo_stab_en: .addr mo_s0_en, mo_s1_en, mo_s2_en, mo_s3_en, mo_s4_en, mo_s5_en, mo
 
 ; Zeile T5 an SX/SY schreiben, SY weiter
 mo_line:
-        lda #BLACK
+        LDAL STCAP              ; 2.1.84: Selbsttest sammelt die Zeilen
+        beq @d
+        jmp st_cap
+@d:     lda #BLACK
         CALL setcolor
         lda #WX+6
         sta SX
@@ -429,6 +457,17 @@ mo_brect:
         rts
 mo_bx:  .word WX+176, WX+250
 mo_bw:  .word 68, 58
+; Knopf "Tempo messen" rechts in der Zeile Kern/Werkzeuge
+mo_bmrect:
+        lda #WX+MO_W-70
+        sta RX
+        lda #WY+37
+        sta RY
+        lda #64
+        sta RW
+        lda #13
+        sta RH
+        rts
 
 ; Art der Karte in Slot A -> A (Index in mo_stab)
 mo_stype:
@@ -494,14 +533,14 @@ mo_stype:
 mo_click:
         lda #WX+6               ; Schalter (Kaestchen und Text)
         sta RX
-        lda #WY+145
+        lda #WY+161
         sta RY
-        lda #200
+        lda #164
         sta RW
         lda #11
         sta RH
         CALL inrect
-        bcc @b
+        bcc @a
         lda CRPREF
         eor #1
         and #$00FF
@@ -509,6 +548,15 @@ mo_click:
         sta CRPREF
         rep #$20
         CALL save_prefs
+        CALL redraw_win
+        rts
+@a:     jsr mo_accc             ; Tempo - / + (acc.inc)
+        bcc @a2
+        rts
+@a2:    jsr mo_bmrect           ; Tempo messen
+        CALL inrect
+        bcc @b
+        jsr mo_bench
         CALL redraw_win
         rts
 @b:     lda #0
@@ -539,6 +587,20 @@ mo_key: lda KEYC
         beq @cr
         cmp #'C'
         beq @cr
+        cmp #'+'                ; + / -: Tempo des Beschleunigers
+        beq @f
+        cmp #'='
+        beq @f
+        cmp #'-'
+        beq @s
+        cmp #'b'                ; B: Tempo messen
+        beq @bm
+        cmp #'B'
+        beq @bm
+        cmp #'t'                ; T: IIgs-Takt schnell / 1 MHz
+        beq @tk
+        cmp #'T'
+        beq @tk
         cmp #'r'                ; R: neu messen
         beq @r
         cmp #'R'
@@ -549,6 +611,18 @@ mo_key: lda KEYC
 @c:     CALL close_win
         rts
 @cr:    jmp cr_now
+@f:     lda #1
+        bra @st
+@s:     lda #0
+@st:    jsr acc_step
+        CALL redraw_win
+        rts
+@tk:    jsr acc_sys
+        CALL redraw_win
+        rts
+@bm:    jsr mo_bench
+        CALL redraw_win
+        rts
 
 ; ---------- Uhrzeit (ReadTimeHex) -> X5Y, X5MO, X5D, X5HH, X5MI ----------
 x5_time:
@@ -626,3 +700,137 @@ X5MO:   .res 2
 X5D:    .res 2
 X5HH:   .res 2
 X5MI:   .res 2
+
+; ================================================================
+; Tempo messen (Taste B): Zaehlschleife bekannter Laenge eine Sekunde
+; lang. Die Sekunde misst der Tick-Zaehler (GetTick); ob er 50- oder
+; 60-mal pro Sekunde zaehlt, wird vorher an der Uhr (ReadTimeHex)
+; bestimmt. Eine Runde = 16384 x (dex, bne) = 81920 Takte, also
+; MHz*10 = Runden * 0,8192 (hier Runden*41/50).
+; ================================================================
+mo_bench:
+        jsr bm_sec              ; Tickrate: Ticks waehrend einer Uhrsekunde
+        STAL MOBSZ
+        jsr bm_tick
+        STAL MOBTZ
+@w1:    jsr bm_sec
+        CMPL MOBSZ
+        bne @s1
+        jsr bm_tick
+        sec
+        SBCL MOBTZ
+        cmp #150
+        bcc @w1
+        bra @r60                ; Uhr steht (Emulator): 60 annehmen
+@s1:    STAL MOBSZ
+        jsr bm_tick
+        STAL MOBTZ
+@w2:    jsr bm_sec
+        CMPL MOBSZ
+        bne @s2
+        jsr bm_tick
+        sec
+        SBCL MOBTZ
+        cmp #150
+        bcc @w2
+@r60:   lda #60
+        bra @rt
+@s2:    jsr bm_tick
+        sec
+        SBCL MOBTZ
+        cmp #55
+        lda #50
+        bcc @rt
+        lda #60
+@rt:    STAL MOBRZ
+        jsr bm_tick             ; auf den naechsten Tick warten
+        STAL MOBTZ
+@w3:    jsr bm_tick
+        CMPL MOBTZ
+        beq @w3
+        STAL MOBTZ
+        lda #0
+        STAL MOBNZ
+@m:     ldx #16384
+@i:     dex
+        bne @i
+        LDAL MOBNZ
+        inc a
+        STAL MOBNZ
+        jsr bm_tick
+        sec
+        SBCL MOBTZ
+        CMPL MOBRZ
+        bcc @m
+        LDAL MOBNZ               ; *41
+        asl
+        asl
+        asl
+        sta GMC
+        asl
+        asl
+        clc
+        adc GMC
+        sta GMC
+        LDAL MOBNZ
+        clc
+        adc GMC
+        ldx #50
+        CALL gdiv
+        lda GMC
+        bne *+3
+        inc a
+        STAL MOBMZ
+        rts
+bm_tick:
+        pha
+        pha
+        TOOL $2503              ; GetTick
+        pla
+        plx
+        rts
+bm_sec: pha
+        pha
+        pha
+        pha
+        TOOL $0D03              ; ReadTimeHex
+        pla
+        plx
+        plx
+        plx
+        and #$00FF              ; Sekunde
+        rts
+; hinter der Prozessorzeile: ", gemessen 7,9 MHz" bzw. Hinweis auf Taste B
+mo_bshow:
+        LDAL MOBMZ
+        bne @v
+        lda #mo_bmh
+        ldx #mo_bmh_en
+        jmp t5_sl
+@v:     lda #mo_bm
+        ldx #mo_bm_en
+        jsr t5_sl
+        LDAL MOBMZ
+        ldx #10
+        CALL gdiv
+        lda GMR
+        pha
+        lda GMC
+        ldx #0
+        jsr t5_num
+        lda #','
+        ldx LANG
+        beq *+5
+        lda #'.'
+        jsr t5_ch
+        pla
+        clc
+        adc #'0'
+        jsr t5_ch
+        lda #ac_mhzs
+        jmp t5_s
+MOBMZ:   .word 0                 ; gemessenes Tempo in 1/10 MHz (0 = noch nicht)
+MOBRZ:   .word 0
+MOBSZ:   .word 0
+MOBTZ:  .word 0
+MOBNZ:   .word 0

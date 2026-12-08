@@ -466,9 +466,9 @@ wd_overlay:
         stx C2
         CALL bevel
         jsr wd_brect
-        lda RX
+        lda RX                  ; Kreuz mittig (1 Punkt Rand links und rechts)
         clc
-        adc #3
+        adc #2
         sta SX
         lda RY
         inc a

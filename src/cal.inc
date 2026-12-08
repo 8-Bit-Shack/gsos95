@@ -561,6 +561,41 @@ xf_cal_draw:
         lda #WY+116
         sta SY
         jsr cb_draw
+        ; 2.1.86: Kaestchen "Uhr per Netz" (beim Start stellen)
+        lda #WX+6
+        sta RX
+        lda #WY+132
+        sta RY
+        lda #9
+        sta RW
+        sta RH
+        jsr cal_sunk
+        lda NPREF+2003
+        and #$0001
+        beq @nx
+        jsr cb_clr
+        lda #'x'
+        jsr cb_ch
+        lda #BLACK
+        CALL setcolor
+        lda #WX+8
+        sta SX
+        lda #WY+132
+        sta SY
+        jsr cb_draw
+@nx:    jsr cb_clr
+        lda #cal_tnet
+        ldx LANG
+        beq *+5
+        lda #cal_tnet_en
+        jsr cb_s
+        lda #BLACK
+        CALL setcolor
+        lda #WX+19
+        sta SX
+        lda #WY+132
+        sta SY
+        jsr cb_draw
         ; Knoepfe
         lda #0
         jsr cal_btn
@@ -937,7 +972,18 @@ cal_line:
 
 ; ---------- Klick ----------
 xf_cal_click:
-        CALL lmx
+        lda #WX+4               ; 2.1.86: Kaestchen "Uhr per Netz"
+        sta RX
+        lda #WY+130
+        sta RY
+        lda #100
+        sta RW
+        lda #13
+        sta RH
+        CALL inrect
+        bcc @nn
+        jmp cal_tnet_tg
+@nn:    CALL lmx
         sec
         sbc #WX
         sta CALI
@@ -1033,7 +1079,12 @@ xf_cal_key:
         beq cal_close
         cmp #$0D
         beq cal_close
-        cmp #'h'                ; H: heute
+        cmp #'n'                ; 2.1.86: N = Uhr per Netz beim Start
+        beq @tn
+        cmp #'N'
+        bne @kh
+@tn:    jmp cal_tnet_tg
+@kh:    cmp #'h'                ; H: heute
         beq @hy
         cmp #'H'
         beq @hy
@@ -1049,7 +1100,31 @@ xf_cal_key:
 @rd:    CALL redraw_win
 @r:     rtl
 
+; 2.1.86: "Uhr per Netz beim Start" umschalten und merken
+cal_tnet_tg:
+        lda NPREF+2003
+        eor #$0001
+        sep #$20
+        sta NPREF+2003
+        rep #$20
+        CALL save_prefs
+        CALL redraw_win
+        rtl
+; beim Start (app.s): Uhr per Netz stellen, wenn eingeschaltet und Karte da
+xf_cal_boot:
+        lda NPREF+2003
+        and #$0001
+        beq @r
+        lda NCARD
+        beq @r
+        JSLF xf_net_start
+        bcs @r
+        JSLF xf_ntp_once
+@r:     rtl
+
 ; ---------- Texte ----------
+cal_tnet:    .byte 12,"Uhr per Netz"
+cal_tnet_en: .byte 9,"Net clock"
 cal_tl:  .byte 1,"<"
 cal_tr:  .byte 1,">"
 cal_tok: .byte 2,"OK"

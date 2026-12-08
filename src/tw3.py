@@ -67,7 +67,7 @@ def clink(i):   # i-te Zeile (0 = oberste sichtbare) anklicken
 click(10, 193)
 click(20 + 40, 186 - (7 * 18 + 12) + 3 + 8)     # Programme
 sy = cpu.rd16(ADDR + lbl['SUBY'])
-click(114 + 30, sy + 2 + 12 * 1 + 5)            # Gruppe Internet
+click(114 + 30, sy + 2 + 12 * 2 + 5)            # Gruppe Internet (2.1.85: dritte Zeile)
 s2y = cpu.rd16(ADDR + lbl['S2Y'])
 click(222 + 30, s2y + 2 + 5)                    # Internet
 check(w('WIN') == 21, 'Startmenue > Programme > Internet')

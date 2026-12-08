@@ -834,6 +834,473 @@ v2.18.0 - Software-Archiv, Dateiuebertragung, Nachrichten
   Programmdatei SYSTEM:GSOS95 ist von 428 KB auf 278 KB geschrumpft: die
   rund 23.000 Verschiebe-Eintraege stehen jetzt gepackt (SUPER-Datensaetze,
   gut 1 Byte statt 7-8 Bytes je Eintrag). Am Programm aendert sich nichts.
+- Build v2.2.2, GSOS95_v2202_System.hdv:
+  * GS Messenger: Knopf "Datei..." sendet Dateien an andere GS-Messenger-
+    Teilnehmer (Annehmen/Ablehnen, Fortschritt, Ablage in *:EMPFANGEN).
+  * Defragmentieren schiebt die Platte zusammen: Dateien vorn, freier Platz
+    hinten am Stueck. Der Balken folgt der echten Arbeit.
+  * Systemsteuerung > Beschleuniger: AppleSqueezer, ZipGS und neu die
+    TransWarp GS mit allen Einstellungen, die im Betrieb moeglich sind.
+- Build v2.2.1, GSOS95_v2201_System.hdv:
+  * GS Messenger: Verlauf mit 100 Zeilen, zurueckblaettern mit Pfeil
+    hoch/runter oder der Bildlaufleiste; Umbruch zwischen ganzen Woertern.
+  * 30 Smileys (Knopf mit dem Gesicht oeffnet die Auswahl), Kuerzel wie
+    :-P 8-) <3 (y) (c); Emojis von PC/Handy werden zu Bildchen.
+  * Smileys gingen unter GSSquared nicht: der Prozessor kam dort im
+    Dezimalmodus an. GS/OS95 schaltet ihn jetzt selbst aus.
+  * Die blinkende Eingabemarke laesst den Mauszeiger nicht mehr flackern.
+- Build v2.2.0, GSOS95_v2200_System.hdv:
+  * Messenger: Verbindet sich Socket 2 der Uthernet II nicht (so in
+    GSSquared: "Server not reached (5)"), nimmt er Socket 0. Solange
+    der Messenger angemeldet ist, kein Seitenladen im Browser.
+- Build v2.1.99, GSOS95_v2199_System.hdv:
+  * Klick auf ein verdecktes Fenster holt es nach vorn, auch wenn
+    Minesweeper oben ist (vorher nur ueber die Taskleiste).
+  * Mauszeiger flackert bei laufender Musik nicht mehr: er wird nur noch
+    fuer die eine Flaeche versteckt, die ihn trifft.
+  * Messenger: Anmeldeschritte und Fehlernummern sichtbar, blinkende
+    Eingabemarke, Kopf und Eingabefeld ausgerichtet.
+- Build v2.1.98, GSOS95_v2198_System.hdv:
+  * Neu: GS Messenger (Start > Programme > Internet). Sofortnachrichten
+    ueber IRC, Kanal #gsos95 auf irc.libera.chat: Kontaktliste mit
+    Status, Gespraechsfenster, Smileys, Anstupsen, "ist jetzt online".
+    Eigene Verbindung (Uthernet II, Marinetti, CoGS), Browser bleibt frei.
+  * Musik: gut halb so viel Rechenzeit je Takt - bei 2,8 MHz leiert die
+    Musik nicht mehr, wenn nebenbei ein Programm startet.
+- Build v2.1.97, GSOS95_v2197_System.hdv:
+  * S3M/XM: Die Lautstaerkespalte geht nicht mehr verloren (eigene
+    Ebene neben den Mustern). Vorher klangen Stuecke wie INSIDEOUT.S3M
+    zerhackt. Beim Umsetzen ein Fortschrittsbalken, Umsetzen schneller.
+  * Schach: Stufen Anfaenger und Meister (bis 90 s Bedenkzeit).
+  * Startmenue: jedes Programm hat ein eigenes Symbol.
+  * Mauszeiger flackert bei laufender Musik nicht mehr.
+  * Defragmentieren: die gerade geschriebene Stelle leuchtet in der
+    Karte; ist nichts zu tun, steht "Schon defragmentiert" da.
+  * Englisch: "Network Places", "Calendar & Alarm" (passen ins Menue).
+- Build v2.1.96, GSOS95_v2196_System.hdv:
+  * Musik spielt auch .S3M (Scream Tracker 3) und .XM (FastTracker 2).
+    Sie werden beim Laden in ein MOD umgesetzt: bis 8 Kanaele, je
+    Instrument das erste Sample, die meisten Effekte uebersetzt
+    (Huellkurven und Panning fallen weg). Die Datei bleibt unveraendert.
+  * Behoben: der Seitenabstand eines Kanals blieb vom vorigen Stueck
+    stehen (Tonhoehe eines stillen Oszillators falsch, nicht hoerbar).
+- Build v2.1.95, GSOS95_v2195_System.hdv:
+  * Behoben (wichtig): falsche Sprungweiten - im Schach beim Sichern/
+    Laden (2.1.94) und im Fortschrittsbalken von ScanDisk und
+    Defragmentieren (2.1.92-2.1.94) wurde auf echter Hardware ein
+    zufaelliger Befehl ausgefuehrt. Der Build prueft das jetzt immer.
+  * Defragmentieren liest jeden geschriebenen Block zurueck und
+    vergleicht; vor dem Umstellen eines Eintrags wird der Ordnerblock
+    geprueft. Abweichung: Abbruch, nichts umgestellt, Ziel wieder frei.
+  * Schach: Umwandlung waehlen, Eroeffnungsbuch, Remis (dreifache
+    Wiederholung, 50 Zuege).
+  * Musik: Zufall spielt jedes Stueck einmal, dann neu gemischt.
+  * Neue Codebank (Segment 11): 64 KB mehr Speicherbedarf.
+  * Neue Testliste fuer echte Hardware (docs/Hardware-Testliste.md).
+- Build v2.1.94, GSOS95_v2194_System.hdv:
+  * ScanDisk: Ordner-Warteschlange als Ring - vorher las ScanDisk nach
+    192 Ordnern nicht weiter und meldete deren Bloecke als "verloren"
+    (falscher Fehlerbericht bei grossen Platten). Ebenso Defragmentieren
+    (128). Kann nicht alles gelesen werden: Meldung "Nicht alles
+    gelesen", verlorene Bloecke "unsicher" (kein Fehler). Vor R und
+    Defragmentieren jedes Mal "Vorher sichern?".
+  * Player merkt Ansicht und Lautstaerke. Klangspeicher-Seiten 1-7
+    werden beim Abspielen gesichert und mitbenutzt (1,75 KB mehr).
+  * Schach: Zugliste, geschlagene Figuren, Sichern (S) und Laden (L).
+- Build v2.1.93, GSOS95_v2193_System.hdv:
+  * Wichtiger Fehler behoben: Der Takt des MOD-Players (Interrupt)
+    verstellte einen Zeiger des Programms. Lief Musik, konnten ScanDisk,
+    Reparieren und Defragmentieren falsche Fehler melden und einen
+    Verzeichnisblock an die falsche Stelle schreiben (Datentraeger
+    beschaedigt); auch andere Programme konnten betroffen sein.
+  * ScanDisk/Defragmentieren: Fortschrittsbalken folgt der echten Arbeit.
+  * Player: Spektrum zusaetzlich zu den Balken (Taste S, Knopf
+    +Spektrum), Knopf Ansicht (wie O). Kleiner Player blendet den grossen
+    aus und schreibt die Position sauber neu. Note grau, wenn nichts
+    spielt.
+- Build v2.1.92, GSOS95_v2192_System.hdv:
+  * Musik: Instrumentnummer ohne Note wechselt das Sample erst beim
+    naechsten Anschlag (vorher Tonhoehe/Schleife danach falsch). Samples
+    dichter im Klangspeicher (58 statt 52 KB, grosse Tabellen zuerst, ein
+    Sample belegt nur seine Seiten): viel seltener halbiert oder stumm.
+    Samples ueber 32 KB halbiert statt abgeschnitten. Alle 32 Oszillatoren
+    eingeschaltet (wie NinjaTrackerPlus), das Paar 30/31 bleibt frei.
+  * Player: Taste O schaltet Pegel, Oszilloskop und neu das Spektrum.
+    Die Live-Anzeige zeichnet nur noch, wenn der Player oben liegt
+    (vorher malte sie in verdeckende Fenster und den Hintergrund).
+  * Infobereich: Note immer sichtbar (Klick: Player), keine schwarze
+    Linie mehr ueber der Uhr.
+  * Schach: Zurueck (Taste U) und Stufe Leicht/Mittel/Schwer.
+  * Designs: 4 neue Farbschemata, 7 neue Hintergrundbilder.
+  * ScanDisk/Defragmentieren: Laufwerk mit < > waehlen.
+- Build v2.1.91, GSOS95_v2191_System.hdv:
+  * Musik: die Live-Anzeige (Pegel, Position) zeichnet direkt und nur,
+    was sich geaendert hat - etwa ein Zehntel der Rechenzeit; der
+    Schreibtisch bleibt beim Abspielen fluessig.
+  * Schach: der Computer denkt schneller (laufend mitgefuehrte
+    Bewertung, Schlagzuege nach Wert sortiert und begrenzt). Taktische
+    Stellungen, die vorher ueber zwei Minuten brauchten, dauern jetzt
+    wenige Sekunden.
+  * Vergleichen: gleiche Zeilen werden als "..." zusammengefasst (je eine
+    Zeile Umgebung), damit auch grosse Dateien ganz in die Liste passen.
+- Build v2.1.90, GSOS95_v2190_System.hdv:
+  * Schach (Start > Programme > Spiele > Schach): gegen den Computer
+    (Sie spielen Weiss, er denkt 3 bis 9 Sekunden) oder "Uebers Netz"
+    gegen einen zweiten IIgs. Gegner ist die im Chat eingetragene
+    Gegenstelle; der Einladende spielt Weiss, beim Gegner oeffnet sich
+    das Brett von selbst. Figur anklicken, dann das Ziel. Rochade,
+    en passant, Umwandlung (immer Dame), Schach/Matt/Patt werden
+    erkannt. Knoepfe: Gegen PC, Uebers Netz, Aufgeben, Drehen.
+  * Dateien vergleichen: im Explorer zwei Dateien markieren (Apfel- oder
+    Umschalt-Klick), Kontextmenue (Wahltaste-Klick) > Vergleichen.
+    Textdateien zeilenweise wie diff: "-" rot = nur in der ersten,
+    "+" gruen = nur in der zweiten Datei; bis 250 Zeilen bzw. 32 KB je
+    Datei. Dateien mit Null-Bytes werden byteweise verglichen.
+    Blaettern mit Pfeil hoch/runter, Esc schliesst.
+- Build v2.1.89, GSOS95_v2189_System.hdv:
+  * Mini-Player: Klick auf die Note im Infobereich oeffnet ein kleines
+    Fenster ueber der Uhr mit Titel, Position, Fortschritt und den
+    Knoepfen Pause/Spielen, Weiter, Stopp, Player (Tasten Leertaste, N,
+    S, P; Esc schliesst, die Musik spielt weiter). Ohne Musik oeffnet
+    die Note den grossen Player.
+  * Oszilloskop im Player (Taste O): die Wellenform jedes Kanals, direkt
+    aus dem Klangchip gelesen. Nochmal O: wieder Pegel.
+  * Bildschirmschoner "Fliegende Fenster": Fenster-Flaggen fliegen auf
+    den Betrachter zu. Spielt Musik, wird er immer gewaehlt und fliegt im
+    Takt des Pegels schneller oder langsamer.
+  * Korrektur: die Live-Anzeige des Players (Pegel, Position) stand mit
+    dem Interrupt-Takt von 2.1.88 still.
+- Build v2.1.88, GSOS95_v2188_System.hdv:
+  * Musik: der Takt kommt jetzt aus dem Bildschirm-Interrupt (60 Hz,
+    Heartbeat) statt aus der Abfrage der Oberflaeche - das Tempo bleibt
+    gleichmaessig, auch waehrend gezeichnet wird. Zugriffe auf den
+    Klangchip sind gegen Interrupts gesperrt (sonst konnte das Sound Tool
+    Set zwischen Registernummer und Wert dazwischenfunken: Knackser,
+    falsche Toene). Lautstaerke je Kanal mit Reserve (hoechstens 192).
+    Kommt 0,5 s lang kein Interrupt, fragt der Player wieder selbst ab.
+- Build v2.1.87, GSOS95_v2187_System.hdv:
+  * Musik klingt richtig: die Frequenz war bei Samples ab 512 Bytes um
+    Oktaven zu hoch (Aufloesung des Klangchips je Tabellengroesse jetzt
+    richtig, gerundet). Schleifen laufen ohne Luecke und ohne Knacken
+    (zwei Oszillatoren je Kanal im Swap-Modus, Schleife auf die
+    Tabellengroesse umgerechnet). Passt nicht alles in den Klangchip,
+    wird nur das groesste Sample verkleinert, nicht alle.
+  * Musik-Dateiliste: Knoepfe "Hoch" und "Laufwerke", Ordner und
+    Laufwerke oeffnen mit einem Klick, *:MUSIK wird aufgeloest (Hoch geht
+    jetzt), Amiga-Namen MOD.xxx werden angezeigt, bis 96 Eintraege,
+    Module bis 1,25 MB. Module mit mehr als 8 Kanaelen (z. B. 28CH):
+    Meldung "Zu viele Kanaele".
+  * Selbsttest: jede Zeile beginnt wieder am linken Rand.
+  * Explorer: Diskettenlaufwerke haben links im Baum ein kleines und
+    rechts ein grosses Diskettensymbol.
+  * Infobereich: neues Netzwerksymbol (zwei Rechner).
+  * Startmenue: eine Gruppe (z. B. Systemprogramme) verschwindet sofort,
+    wenn ein Programm gestartet wird. Systemprogramme haben eigene
+    Symbole (auch Musik und Lupe unter Extras).
+- Build v2.1.86, GSOS95_v2186_System.hdv:
+  * Fehler behoben: Defragmentieren stuerzte mit "System memory was
+    damaged" ($0681) ab, sobald es zu arbeiten begann (Parameterblock
+    fuer DRead 2 Bytes zu kurz). ScanDisk und die Laufwerksdiagnose
+    hatten dieselbe Luecke (falsche Zaehler).
+  * Musik: alle ProTracker-Effekte, Feinstimmung, Stereo, 4/6/8 Kanaele,
+    alte 15-Instrumente-Module, zu grosse Module werden beim Laden
+    verkleinert. P zeigt die Noten (Musteransicht). Note im Infobereich,
+    solange Musik spielt (Klick oeffnet die Musik).
+  * Explorer: Ansicht > Zwei Fenster (untereinander).
+  * Uhr: Kaestchen "Uhr per Netz" im Datum/Uhrzeit-Fenster stellt die
+    Uhr bei jedem Start ueber das Netz.
+- Build v2.1.85, GSOS95_v2185_System.hdv:
+  * Startmenue: Programme ist geteilt in Werkzeuge und Systemprogramme.
+    Zu lange Gruppen ragten ueber den Bildschirmrand; Eintraege liessen
+    sich dann nicht anklicken und das Menue schloss nicht mehr.
+  * Musik neu: Dateiliste mit Ordnern und allen Datentraegern, Pegel je
+    Kanal, Position, Lautstaerke, Knoepfe Spielen/Stopp/Weiter, Modus
+    Einzeln/Alle/Zufall. Vier weitere eigene Beispiel-MODs in MUSIK.
+  * Designs: Liste der Hintergrundbilder zum Anklicken, mit Vorschau.
+  * Startpruefung: nach dem Ausschalten ohne Beenden fragt GS/OS95 beim
+    naechsten Start (ScanDisk, letzte funktionierende Einstellungen).
+  * Editor: Apfel-L geht zu einer Zeile.
+  * Intern: neue Codebank X9 (Spiele und Hilfeseite dorthin verlegt).
+- Build v2.1.84, GSOS95_v2184_System.hdv:
+  * Neue Gruppe Start > Programme > Extras:
+    - Selbsttest: Bericht ueber Build, Speicher, Beschleuniger,
+      Steckplaetze und Geraete (auch ob die CD als CD-ROM erkannt wird);
+      M misst RAM-Laufwerk und SD-Karte, S speichert *:GSOS95.TEST.
+    - Protokoll-Betrachter: GSOS95.LOG (1) und GSOS95.ABSTURZ (2);
+      K schreibt *:FEHLERBERICHT.TXT zum Mitschicken.
+    - Musik: spielt 4-Kanal-MOD-Dateien ueber den Ensoniq-Klangchip,
+      auch im Hintergrund. Dateien in *:MUSIK, Doppelklick auf .MOD.
+    - Lupe (vier- oder zweifach um den Mauszeiger).
+    - Zeichentabelle: Zeichen sammeln und in die Ablage kopieren.
+    - Designs: acht Farbschemata und Hintergrundbilder aus IIgs-Bildern
+      ($C1) im Ordner *:HINTERGRUND.
+  * Explorer: Strg-Z nimmt Umbenennen und Verschieben (auch in den
+    Papierkorb) zurueck.
+  * HDMI: zweites Apfel-H zeigt einen Sternenflug (Bildschirmschoner);
+    laeuft Musik, zeigt HDMI vier Pegelsaeulen.
+  * ScanDisk R und Defragmentieren fragen vorher, ob gesichert werden
+    soll (J oeffnet Laufwerk sichern, N macht weiter).
+  * Neu auf dem Abbild: Ordner MUSIK (Beispiel-MOD) und HINTERGRUND
+    (zwei Beispielbilder).
+- Build v2.1.83, GSOS95_v2183_System.hdv:
+  * HDMI-Anzeige (Apfel-H): grosse Uhr, Datum, freier Speicher und Zahl
+    der Fenster am HDMI-Ausgang der AppleSqueezer GS Turbo. Solange sie
+    an ist, oeffnen sich IIgs-Bilder ($C1) auf HDMI.
+  * Bildschirmfoto (Apfel-#): Schreibtisch als *:FOTOnn.BMP (256 Farben).
+  * ScanDisk R behebt auch doppelt benutzte Bloecke (Kopie fuer eine der
+    beiden Dateien).
+  * Defragmentieren: auch Dateien mit Ressourcenzweig; Dateien ruecken
+    nach vorn, der freie Platz kommt hinten zusammen.
+  * Laufwerk sichern: A schaltet eine woechentliche Sicherung beim Start
+    ein.
+  * Mehrere gewaehlte Dateien/Ordner in ein ShrinkIt-Archiv.
+  * Eigenschaften: Karte Details mit Speicherart, Zweigen, Bloecken,
+    Fragmenten und Zugriff.
+  * Intern: Laufwerke/ScanDisk/Defragmentieren von Bank X5 nach X8.
+- Build v2.1.82, GSOS95_v2182_System.hdv:
+  * ScanDisk repariert: nach einer Pruefung behebt R die Fehler, die
+    sich gefahrlos beheben lassen (benutzt-aber-frei immer; verlorene
+    Bloecke und falsche Blockzahlen nur bei sonst heilem Datentraeger),
+    und prueft noch einmal. Danach neu starten.
+  * Defragmentieren arbeitet jetzt wirklich: nach fehlerfreier Pruefung
+    wird jede zerstueckelte Datei an einem Stueck in freien Platz
+    kopiert, erst dann der Ordnereintrag umgestellt und der alte Platz
+    freigegeben. Ein Stromausfall laesst hoechstens verlorene Bloecke.
+  * HDMI-Bilder als Diashow: Pfeil rechts oder Leertaste zeigt die
+    naechste .BMP im Ordner, Pfeil links die vorige. Fuenf Beispielbilder
+    im Ordner HDMI.BILDER (erzeugt mit src/tools/mkbmpdemo.py).
+  * Eine CD, die GS/OS nicht lesen kann, wird nie mehr zum Formatieren
+    angeboten - auch wenn der CD-Treiber (etwa ein anderer als der mitgelieferte) das
+    Laufwerk nicht als CD-ROM meldet. GS/OS95 fragt dann das Laufwerk
+    selbst (SCSI INQUIRY) und zeigt "Diese Daten-CD kann GS/OS nicht
+    lesen". Formatieren im Arbeitsplatz lehnt CDs ab.
+- Build v2.1.81, GSOS95_v2181_System.hdv:
+  * Task-Manager: Ctrl-Apfel-Entf (oder Zubehoer > Task-Manager) zeigt
+    die offenen Fenster und den freien Speicher; Return oder Entf
+    schliesst das gewaehlte Fenster.
+  * Laufwerk sichern (Zubehoer): schreibt ein Laufwerk als ProDOS-Abbild
+    nach *:ABBILDER:NAME.PO (freie Bloecke kosten keinen Platz) oder in
+    ein Abbild auf der SD-Karte der AppleSqueezer; Z und J spielt es
+    zurueck (nie auf das Startlaufwerk).
+  * Tempo pro Programm: in *:SYSTEM:GSOS95.TEMPO Zeilen NAME=MHz, z. B.
+    APPLEWORKS.GS=7. GS/OS95 stellt die AppleSqueezer vor dem Start des
+    Programms auf dieses Tempo. Die mitgelieferte Datei hat nur Beispiele.
+  * Suchen: auch mit Apfel-F; ein # vor dem Suchwort sucht im Inhalt von
+    Text- und Quelltextdateien.
+  * Hilfe in die neunte Codebank verlegt und um die neuen Teile ergaenzt.
+  * Versuch: BMP-Bilder mit 256 Farben (320 x 200) am HDMI-Ausgang der
+    AppleSqueezer GS Turbo (Kern 27); Doppelklick auf die .BMP-Datei,
+    eine Taste schaltet zurueck.
+- Build v2.1.80, GSOS95_v2180_System.hdv:
+  * Absturzprotokoll: *:SYSTEM:GSOS95.LOG bekommt eine Zeile bei Start,
+    Ende, Datentraegerwechsel, CD erkannt/abspielen, Meldungen und
+    Programmstart (jede Zeile sofort geschrieben). Endet ein Lauf ohne
+    Beenden (Absturz oder Ausschalten), wird beim naechsten Start
+    SYSTEM:GSOS95.ABSTURZ daraus; der Geraete-Manager zeigt es an.
+  * RAM-Laufwerk sichern: nur noch Neues und Geaendertes wird kopiert,
+    Geloeschtes verschwindet aus der Sicherung. Kopien behalten das
+    Datum des Originals (auch beim Kopieren im Explorer).
+  * Schnellstart (Geraete-Manager, Taste Q): GS/OS95 legt eine Kopie von
+    sich auf dem RAM-Laufwerk ab (GSOS95.SCHNELL). Das neue Startprogramm
+    SYSTEM:START startet diese Kopie, wenn sie zum Original passt;
+    Programme kehren dann vom RAM-Laufwerk zurueck.
+  * Suchen: Start > Programme > Zubehoer > Suchen. Namensteil eingeben,
+    Return sucht auf allen Laufwerken (ohne 5,25 Zoll), Return auf einem
+    Treffer oeffnet seinen Ordner.
+  * SD-Karte der AppleSqueezer: Abbilder (Treiber ASSDDriver) heissen im
+    Arbeitsplatz "SD-Abbild"; fehlt der Treiber, sagt es der
+    Geraete-Manager. ASSDDriver (Brutal Deluxe) liegt jetzt abgeschaltet
+    auf dem Abbild und wird bei einer passenden Karte eingeschaltet.
+  * RAM-Laufwerk auf die SD-Karte sichern: am Mac mit
+    python3 src/tools/mksdimage.py /Volumes/KARTE [32|224]
+    die Datei RAMDISK.PO auf der Karte anlegen. Dann kopiert GS/OS95 beim
+    Herunterfahren das RAM-Laufwerk Block fuer Block dorthin und beim
+    Start zurueck (bei ProDOS nur die belegten Bloecke). Ohne Abbild wie
+    bisher Dateien nach *:RAM.SICHERUNG, mit Platzpruefung.
+  * RAM-Laufwerk 32 MB (ProDOS) oder 224 MB (HFS): Taste G im
+    Geraete-Manager, wirksam nach dem Neustart. 224 MB lassen sich nur
+    blockweise auf ein 224-MB-Abbild sichern.
+  * Taste M im Geraete-Manager misst RAM-Laufwerk und SD-Karte und zeigt,
+    wie lange eine Sicherung von 32 bzw. 224 MB dauert.
+  * Sichern ist jetzt von Anfang an eingeschaltet (A schaltet aus). Nach
+    dem Einschalten wird das leere RAM-Laufwerk erst formatiert, dann die
+    Sicherung zurueckgespielt.
+  * Daten-CD: Doppelklick (auch links im Baum) oeffnet die Dateien oder
+    meldet, dass GS/OS die CD nicht lesen kann - nie mehr die
+    CD-Wiedergabe. Ein Laufwerk, das unter zwei SCSI-Nummern antwortet
+    (CD300), erscheint nur einmal. Kleine Symbole fuer CD und RAM-Laufwerk
+    im Ordnerbaum.
+  * Einstellungen aus dem Systemmonitor (Tempo merken, Abstuerze
+    simulieren) und die neuen RAM-/Schnellstart-Einstellungen werden jetzt
+    wirklich gespeichert (SYSTEM:GSOS95.NET wird beim Start gelesen und bei
+    jeder Einstellung geschrieben). Systemmonitor zeigt das Tempo der
+    AppleSqueezer. Geraete-Manager: leere Laufwerksplaetze (z. B. CFFA) in
+    einer Zeile, Slot-5-Laufwerke der AppleSqueezer als "(SD-Karte)".
+- Build v2.1.79, GSOS95_v2179_System.hdv:
+  * RAM-Laufwerk der AppleSqueezer: Der Treiber von der AppleSqueezer-
+    Diskette (RAM.DRIVER/DRIVER.A) wurde disassembliert, neu aufgebaut und
+    korrigiert (Quelle src/asram). Er liegt abgeschaltet als
+    SYSTEM:DRIVERS:ASRAMDISK auf dem Abbild. Findet GS/OS95 beim Start eine
+    AppleSqueezer GS (Kern 7 oder neuer), schaltet es den Treiber ein und
+    meldet: nach dem naechsten Neustart ist das RAM-Laufwerk (32 MB,
+    :AppleSqueezer) da. Ohne Karte wird er wieder abgeschaltet. Der
+    Geraete-Manager zeigt den Zustand. Korrigiert: Uebertragungen ueber die
+    16-MB-Grenze landeten auf Block 0 (Startblock/Verzeichnis), kein Test
+    auf das Ende der 32 MB, Geraet ohne Karte, Formatieren bei jedem Fehler
+    beim Start.
+- Build v2.1.78, GSOS95_v2178_System.hdv:
+  * RAM-Laufwerk sichern: im Geraete-Manager mit Taste A einschalten.
+    Beim Herunterfahren kopiert GS/OS95 das RAM-Laufwerk nach
+    *:RAM.SICHERUNG (die vorige Sicherung bleibt bis zum Erfolg als
+    RAM.SICHERUNG.ALT), beim naechsten Start kommt der Inhalt zurueck,
+    wenn das RAM-Laufwerk leer ist. Taste S sichert sofort. Ein leeres
+    RAM-Laufwerk ueberschreibt nie eine Sicherung. Ausschalten ohne
+    Herunterfahren verliert die Aenderungen seit der letzten Sicherung.
+    Es wird jedes Mal alles kopiert (nicht nur Geaendertes).
+  * CD-ROM: Eine Daten-CD, die noch anlaeuft, gilt nicht mehr als
+    Audio-CD. GS/OS95 prueft das Inhaltsverzeichnis, spielt nichts ab und
+    liest die CD ein paar Sekunden spaeter noch einmal. Im Arbeitsplatz
+    steht bis dahin "Daten-CD".
+  * Geraete-Manager: Steckplatz 14/15 als 6/7, Art $0002 als "Laufwerk
+    (Firmware)", bei jedem Laufwerk Groesse und Datentraegername.
+  * Schliessen-Knopf: Kreuz mittig.
+- Build v2.1.77, GSOS95_v2177_System.hdv:
+  * Systemmonitor: Knopf "Tempo messen" (wie Taste B).
+  * RAM-Laufwerke (auch das RAM-Laufwerk der AppleSqueezer, das ihr
+    eigener Treiber im 224-MB-Fenster anlegt) haben im Arbeitsplatz ein
+    eigenes Symbol. GS/OS95 baut keinen eigenen Treiber dafuer, weil sich
+    zwei Treiber im selben Speicher gegenseitig ueberschreiben wuerden.
+  * Geraete-Manager: bei AppleSqueezer GS (ab Kern 14) und GS Turbo die
+    SD-Karte, deren Abbilder (Name, Groesse, Zustand) und ein Hinweis zum
+    RAM-Laufwerk; bei jedem RAM-Laufwerk die Groesse.
+  * Beenden-Dialog: Hinweis, dass der Inhalt von RAM-Laufwerken beim
+    Ausschalten verloren geht (ein Reset uebersteht er).
+- Build v2.1.76, GSOS95_v2176_System.hdv:
+  * Geraete-Manager (Start > Programme > Zubehoer): Steckplaetze (auch
+    "interner Anschluss"), Beschleuniger mit DMA, alle GS/OS-Geraete mit
+    Art und Steckplatz, bei SCSI-Geraeten die Kennung des Laufwerks.
+    Geraete ohne GS/OS-Treiber erscheinen nicht.
+  * Systemmonitor: Taste B misst das echte Tempo (eine Sekunde).
+  * Gemeinsame Zwischenablage: Netzwerkumgebung, Rechner waehlen,
+    "Ablage" - der Text der Ablage (bis 200 Zeichen) geht an den
+    anderen IIgs.
+  * Update ueber das Netz: auf dem Mac im Ordner gsos95
+    "python3 src/tools/updateserver.py" starten. In der Netzwerkumgebung
+    erscheint "Update-Server"; in dessen Ordner gibt es bei neuerem Build
+    den Knopf "Update" (Taste U). Das alte Programm bleibt als
+    SYSTEM:GSOS95.ALT. Danach neu starten. Hinweis: nur das Programm
+    wird ersetzt, nicht die Startdateien.
+  * CD-Wiedergabe: Hinweis jetzt "DMA aus: SCSI-Schalter 1 oben" (auf
+    echter Hardware bestaetigt).
+- Build v2.1.75, GSOS95_v2175_System.hdv:
+  * Arbeitsplatz zeigt CD-ROM-Laufwerke jetzt immer: Daten-CD als
+    Laufwerk mit CD-Symbol, Audio-CD als "Audio-CD" mit Musik-CD-Symbol
+    (Doppelklick oeffnet die CD-Wiedergabe), leeres Laufwerk als
+    "CD-Laufwerk". Vorher fehlte ein Laufwerk ohne lesbare Daten-CD.
+- Build v2.1.74, GSOS95_v2174_System.hdv:
+  * "Info ueber GS/OS95" (Explorer und Hilfe) zeigt jetzt die aktuelle
+    Build-Nummer statt der alten festen "Version 2.18.0".
+- Build v2.1.73, GSOS95_v2173_System.hdv:
+  * CD-Wiedergabe: Knoepfe und Titelknoepfe werden beim Klicken kurz
+    eingedrueckt gezeigt, damit man sieht, dass der Klick angekommen ist.
+- Build v2.1.72, GSOS95_v2172_System.hdv:
+  * CD-Wiedergabe: Nimmt ein Laufwerk oder Treiber den Abspielbefehl
+    PLAY AUDIO MSF ($47) nicht an, versucht GS/OS95 ihn auch ueber
+    DStatus und danach PLAY AUDIO TRACK/INDEX ($48) und PLAY AUDIO(10)
+    ($45). Klappt nichts, steht in der ersten Zeile der Fehler, z. B.
+    "Fehler $0027 bei $47, Sense 05/24/00" (GS/OS-Fehler, SCSI-Befehl,
+    Sense-Key/ASC/ASCQ). Bitte diese Zeile melden.
+  * Laufwerksname mit Leerzeichen: "MATSHITA CD-ROM CR-8004".
+- Build v2.1.71, GSOS95_v2171_System.hdv:
+  * Kaestchen "merken" im Systemmonitor neben "-"/"+": das gewaehlte
+    Tempo wird bei jedem Start von GS/OS95 wieder eingestellt (nur bei
+    derselben Kartenart; GS nie unter 3 MHz). Beim Verlassen kommt wie
+    bisher das Tempo aus dem Kontrollfeld der Karte zurueck.
+- Build v2.1.70, GSOS95_v2170_System.hdv:
+  * Tempo im laufenden Betrieb: Im Systemmonitor stellen die Knoepfe
+    "-" und "+" (oder die Tasten - und +) das Tempo sofort um.
+    AppleSqueezer: Stufen wie im Kontrollfeld (GS 3-14 MHz, nie unter
+    3 MHz; GS Turbo 2,8-48 MHz) ueber das Tempo-Register. ZipGS: Schritte
+    von 6,25 %. T schaltet den IIgs-Takt schnell / 1 MHz. Beim Verlassen
+    von GS/OS95 kommt das gespeicherte Tempo zurueck.
+  * Beschleunigung, RAM und XRAM der AppleSqueezer lassen sich im
+    laufenden Betrieb nicht umschalten (kein Register dafuer): nur im
+    Kontrollfeld der Karte und mit Ctrl-Apfel-Reset. GS/OS95 schreibt
+    nie in den Flash der Karte.
+- Build v2.1.69, GSOS95_v2169_System.hdv:
+  * Systemmonitor: zeigt die Beschleunigerkarte. AppleSqueezer (v1, GS,
+    GS Turbo) mit Kernversion, Tempo, RAM/XRAM und DMA - die Einstellungen
+    werden nur aus dem Flash gelesen, nie geschrieben. ZipGS mit Tempo in
+    Prozent, Cache und DMA. Eine TransWarp GS ist nicht erkennbar.
+  * CD-Wiedergabe: warnt selbst ("Ohne DMA: SCSI auf Pseudo-DMA"), wenn
+    ein Beschleuniger ohne DMA und eine SCSI-Karte zusammen stecken.
+  * Intern: selten benutzte Dialoge (Beenden, Info, Eigenschaften,
+    Zubehoer, Rueckfrage) liegen jetzt in einer fernen Codebank; in der
+    Hauptbank sind rund 2,7 KB frei geworden.
+- Build v2.1.68, GSOS95_v2168_System.hdv:
+  * Hinweis zur CD-Wiedergabe: Die Apple High-Speed-SCSI-Karte arbeitet
+    mit DMA. Mit Beschleunigern ohne DMA (z. B. AppleSqueezer GS bei
+    eingeschalteter Beschleunigung) laeuft die CD-Wiedergabe nicht.
+    Abhilfe: Beschleuniger zum CD-Hoeren abschalten (AppleSqueezer:
+    transparenter Modus) oder die SCSI-Karte ohne DMA im Pseudo-DMA-
+    Modus betreiben (DMA-Schalter 1 der Karte; sollte gehen, noch nicht
+    getestet). Aeltere TransWarp GS brauchen fuer
+    DMA den GAL "2B". Steht auch in der eingebauten Hilfe.
+- Build v2.1.67, GSOS95_v2167_System.hdv:
+  * Netzwerkumgebung (Start > Programme > Internet): zeigt die anderen
+    GS/OS95-Rechner im Netz (Rundsendung mit der Uthernet II, sonst
+    Nachfrage an eingetragene Adressen). Von dort: Chat, Ordner, Spiel.
+  * Ordnerfreigabe: den Webserver-Ordner eines anderen IIgs wie im
+    Explorer ansehen und Dateien mit Dateityp nach *:Downloads kopieren.
+  * Schiffe versenken: gegen den Computer (Spiele) oder gegen einen
+    zweiten IIgs im Netz.
+  * Datei > Komprimieren (ShrinkIt): packt Dateien und Ordner zu NAME.SHK
+    (LZW/2 wie GS/ShrinkIt, mit Ressourcenzweigen).
+  * Diskettenabbilder (.po, .2mg, .dsk, .do; 140 KB/800 KB) per Doppelklick
+    auf eine echte Diskette schreiben (mit Warnung vor dem Ueberschreiben).
+  * Klaenge: Ding bei Chat-Nachrichten, Bumm/Platsch beim Spiel, Tada wenn
+    etwas fertig ist; Medienwiedergabe fuer WAV-Dateien.
+- Build v2.1.66, GSOS95_v2166_System.hdv:
+  * ScanDisk prueft jetzt wirklich (nur lesen): es laeuft durch alle Ordner
+    und Dateien (auch grosse Dateien und Dateien mit Ressourcenzweig),
+    hakt jeden benutzten Block ab und vergleicht mit der Belegungstabelle.
+    Es meldet verlorene Bloecke, doppelt benutzte Bloecke, benutzte Bloecke
+    die als frei markiert sind, Eintraege mit falscher Blockzahl und
+    ungueltige Blockzeiger. Fehlerzeilen sind rot; repariert wird nichts.
+  * Neu: Chat (Start > Programme > Internet > Chat). Kurze Nachrichten von
+    IIgs zu IIgs im eigenen Netz, wie WinPopup. Empfang auf Port 6502 mit
+    der Uthernet II oder ueber Marinetti, Senden mit jeder Netzwerkkarte.
+    Kommt eine Nachricht, springt das Fenster nach vorn und piept; ist "An:"
+    leer, wird die Adresse des Absenders eingetragen. Gegenstelle und Name
+    stehen in *:SYSTEM:GSOS95.CHAT.
+- Build v2.1.65, GSOS95_v2165_System.hdv:
+  * Jedes Spiel hat im Startmenue ein eigenes Symbol (FreeCell, Hearts,
+    Flipper, Spider, Abfahrt).
+  * Bluescreen und "Programm reagiert nicht" nennen jedes Mal eine andere
+    Ausnahme, 24-Bit-Adresse (Bank/Adresse, z. B. E1/5BD0) und ein anderes
+    Modul.
+  * Achte Codebank: JavaScript und Browser-Extras sind umgezogen, damit ist
+    wieder Platz fuer neue Programme.
+  * Abfahrt: Pfeiltasten lenken wieder, Esc oder ein Klick haelt an (die
+    Tasten kommen jetzt aus der Ereignisschlange, der Event Manager hatte sie
+    vorher abgefangen). Flipper: Esc geht, die Kugel rutscht nicht mehr oben
+    links durch die Wand. Mauszeiger neben der Spielflaeche sichtbar.
+  * Defragmentierung ohne Vorfuehr-Hinweis.
+- Build v2.1.64, GSOS95_v2164_System.hdv:
+  * JavaScript: Bildwechsel beim Ueberfahren (onmouseover/onmouseout bei
+    Links, document.NAME.src, document.images[n].src, new Image() zum
+    Vorladen), window.status und defaultStatus, setTimeout/setInterval/
+    clearTimeout (bis 4 Zeitgeber, z. B. Lauftext in der Statuszeile).
+    Zwischen zwei Laeufen raeumt der Interpreter seinen Speicher auf.
+  * Browser: die Statuszeile zeigt das Ziel des Links unter der Maus.
+    <marquee> laeuft, <blink> blinkt, <table border> hat Rahmenlinien,
+    <img align=left|right> steht neben dem Text.
+  * Webserver 2.0: auch ueber Marinetti; Ordner frei waehlbar (Klick auf
+    die Zeile "Ordner:", gemerkt in *:SYSTEM:GSOS95.WEBSRV);
+    <!--#counter--> und <!--#date--> in HTML-Dateien; Gaestebuch unter
+    /guestbook (Eintraege in GUESTBOOK.TXT); Statusseite /status.
+  * Fehler behoben: nach einer Tabelle war der Rest der Seite zentriert;
+    der Webserver lieferte "/" nach einer Anfrage mit "/.." als 404.
 - Build v2.1.63, GSOS95_v2163_System.hdv (Fehlerbehebungen von Rob Perissi,
   aus seinem CoGS-Port uebernommen, danke!):
   * Startbild auf echter Hardware ohne bunte Streifen (Bildspeicher wird vor

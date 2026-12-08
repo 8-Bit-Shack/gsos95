@@ -38,3 +38,40 @@ if os.path.exists('x6texte.py'):
             if en is not None: emit(f, name + '_en', en)
         for name, t in R:
             emit(f, name, t)
+
+# Texte der Bank X7 (x7str.inc) aus x7texte.py, gleiche Form
+if os.path.exists('x7texte.py'):
+    T = []; exec(open('x7texte.py').read())
+    with open('x7str.inc', 'w') as f:
+        f.write('; erzeugt von mkx5str.py aus x7texte.py - nicht von Hand aendern\n')
+        for name, de, en in T:
+            emit(f, name, de)
+            if en is not None: emit(f, name + '_en', en)
+
+# Texte der Bank X8 (x8str.inc) aus x8texte.py, gleiche Form
+if os.path.exists('x8texte.py'):
+    T = []
+    exec(open('x8texte.py').read())
+    with open('x8str.inc', 'w') as f:
+        f.write('; erzeugt von mkx5str.py aus x8texte.py - nicht von Hand aendern\n')
+        for name, de, en in T:
+            emit(f, name, de)
+            if en is not None: emit(f, name + '_en', en)
+
+# Texte der Bank X9 (x9str.inc) aus x9texte.py, gleiche Form (seit 2.1.85)
+if os.path.exists('x9texte.py'):
+    T = []; exec(open('x9texte.py').read())
+    with open('x9str.inc', 'w') as f:
+        f.write('; erzeugt von mkx5str.py aus x9texte.py - nicht von Hand aendern\n')
+        for name, de, en in T:
+            emit(f, name, de)
+            if en is not None: emit(f, name + '_en', en)
+
+# Texte der Bank X10 (x10str.inc) aus x10texte.py (seit 2.1.95)
+if os.path.exists('x10texte.py'):
+    T = []; exec(open('x10texte.py').read())
+    with open('x10str.inc', 'w') as f:
+        f.write('; erzeugt von mkx5str.py aus x10texte.py - nicht von Hand aendern\n')
+        for name, de, en in T:
+            emit(f, name, de)
+            if en is not None: emit(f, name + '_en', en)

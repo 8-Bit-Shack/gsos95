@@ -6,7 +6,7 @@ cpu = boot(); settle()
 def buf():
     p = cpu.rd16(ADDR + lbl['EDP']) | cpu.mem[ADDR + lbl['EDP'] + 2] << 16
     return bytes(cpu.mem[p:p + w('EDLEN')])
-key(9); key(0x15); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x0A); key(0x0A); key(0x0D)   # Werkzeuge > Editor
+key(9); key(0x15); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x0D)   # Werkzeuge > Editor
 check(w('WIN') == 28, 'Start > Programme > Werkzeuge > Editor (WIN %d)' % w('WIN'))
 typ('Hallo Welt'); key(0x0D); typ('zweite Zeile')
 check(buf() == b'Hallo Welt\rzweite Zeile', 'Tippen und Return: %r' % buf())

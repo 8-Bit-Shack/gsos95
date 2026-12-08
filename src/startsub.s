@@ -32,7 +32,7 @@ SUBX = MNX+MNW-2
 SUBW = 112
 S2X  = SUBX+SUBW-2              ; Gruppe (zweites Untermenue)
 S2W  = 320-S2X
-SGN  = 3                        ; Gruppen in Programme: Werkzeuge, Internet, Spiele
+SGN  = 5                        ; Gruppen in Programme: Werkzeuge, Systemprogramme, Internet, Spiele, Extras (2.1.85)
 SPRG = SGN+1                    ; erste Programmzeile (nach Arbeitsplatz)
 SUBRH = 12
 SUBMV = 14                      ; hoechstens so viele Zeilen sichtbar, sonst blaettern
@@ -604,14 +604,14 @@ S2I:    .res 2
         .popseg
         .pushseg
         .segment "RODATA"
-sg_icon:   .addr i_tfold, i_tfold, i_tfold, i_qcomp
-sg_text:   .addr ws_gtools, ws_ginet, ws_ggames
-sg_text_en: .addr ws_gtools_en, ws_ginet_en, ws_ggames_en
-sg_n:      .byte 12, 8, 7
-sg_first:  .byte 0, 12, 20
-si_icon:   .addr i_mcalc, i_mcd, i_mdos, i_mdos, i_mpaint, i_medit, i_qcomp, i_mdisk, i_mdisk, i_mdisk, i_medit, i_medit, i_qweb, i_qterm, i_mmail, i_mnews, i_marc, i_mnews, i_mwx, i_qweb, i_qmine, i_msol, i_msol, i_msol, i_qmine, i_msol, i_qmine
-si_text:   .addr ws_calc, ws_cdp, ws_dos, ws_prodos, ws_paint, ws_edit, ws_mon, ws_drv, ws_scan, ws_defrag, ws_note, ws_appt, ws_inet, ws_term, ws_mail, ws_ngrp, ws_arc, ws_news, ws_wx, ws_wsrv, ws_mine, ws_sol, ws_fcell, ws_hearts, ws_pinball, ws_spider, ws_ski
-si_text_en: .addr ws_calc_en, ws_cdp_en, ws_dos_en, ws_prodos_en, ws_paint_en, ws_edit_en, ws_mon_en, ws_drv_en, ws_scan_en, ws_defrag_en, ws_note_en, ws_appt_en, ws_inet_en, ws_term_en, ws_mail_en, ws_ngrp_en, ws_arc_en, ws_news_en, ws_wx_en, ws_wsrv_en, ws_mine_en, ws_sol_en, ws_fcell_en, ws_hearts_en, ws_pinball_en, ws_spider_en, ws_ski_en
+sg_icon:   .addr i_tfold, i_tfold, i_tfold, i_tfold, i_tfold, i_qcomp
+sg_text:   .addr ws_gtools, ws_gsys, ws_ginet, ws_ggames, ws_gext
+sg_text_en: .addr ws_gtools_en, ws_gsys_en, ws_ginet_en, ws_ggames_en, ws_gext_en
+sg_n:      .byte 6, 10, 11, 9, 6
+sg_first:  .byte 0, 6, 16, 27, 36
+si_icon:   .addr i_mcalc, i_mcd, i_mpaint, i_medit, 10, 11, i_mdos, 15, 1, i_mdisk, 2, 3, 4, 5, 6, 7, i_qweb, i_qterm, i_mmail, i_mnews, i_marc, 17, i_mwx, 16, i_mchat, i_mnet, 20, i_qmine, i_msol, i_mfcell, i_mheart, i_mpin, i_mspid, i_mski, i_mship, 9, 19, 12, 8, 18, 13, 14   ; 2.1.97: jedes Programm sein eigenes Symbol
+si_text:   .addr ws_calc, ws_cdp, ws_paint, ws_edit, ws_note, ws_appt, ws_dos, ws_prodos, ws_mon, ws_drv, ws_scan, ws_defrag, ws_dm, ws_find, ws_imgb, ws_task, ws_inet, ws_term, ws_mail, ws_ngrp, ws_arc, ws_news, ws_wx, ws_wsrv, ws_chat, ws_netz, ws_msn, ws_mine, ws_sol, ws_fcell, ws_hearts, ws_pinball, ws_spider, ws_ski, ws_ship, ws_chess, ws_selft, ws_logv, ws_music, ws_lupe, ws_ztab, ws_dsgn
+si_text_en: .addr ws_calc_en, ws_cdp_en, ws_paint_en, ws_edit_en, ws_note_en, ws_appt_en, ws_dos_en, ws_prodos_en, ws_mon_en, ws_drv_en, ws_scan_en, ws_defrag_en, ws_dm_en, ws_find_en, ws_imgb_en, ws_task_en, ws_inet_en, ws_term_en, ws_mail_en, ws_ngrp_en, ws_arc_en, ws_news_en, ws_wx_en, ws_wsrv_en, ws_chat_en, ws_netz_en, ws_msn_en, ws_mine_en, ws_sol_en, ws_fcell_en, ws_hearts_en, ws_pinball_en, ws_spider_en, ws_ski_en, ws_ship_en, ws_chess_en, ws_selft_en, ws_logv_en, ws_music_en, ws_lupe_en, ws_ztab_en, ws_dsgn_en
         .popseg
 
 ; Symbol A links in der Zeile (RY), Text danach (SX/SY)
@@ -624,8 +624,17 @@ ss_icon:
         clc
         adc #2
         sta SX
-        CALL blit4
-        lda RX
+        lda SPR                 ; 2.1.87: kleine Nummer = Symbol aus Bank X8
+        cmp #$0100
+        bcs @bl
+        cmp #10                 ; 2.1.97: 10..19 aus Bank X10
+        bcs @k10
+        JSLF xf_ss_kicon
+        bra @bx
+@k10:   JSLF xf_ss_kicon10
+        bra @bx
+@bl:    CALL blit4
+@bx:    lda RX
         clc
         adc #14
         sta SX
@@ -680,6 +689,12 @@ s2_open:
         lda sg_first,x
         and #$00FF
         sta S2A
+        lda S2N                 ; 2.1.85: nie hoeher als der Schirm (sonst
+        cmp #15                 ; Klicks daneben, Menue schliesst nicht)
+        bcc @nk
+        lda #14
+        sta S2N
+@nk:
         lda S2G
         dec a
         sec
@@ -892,9 +907,10 @@ s2_key: lda KEYC
 s2_action:
         clc
         adc S2A
+        pha
+        jsr s2_close            ; 2.1.87: Gruppe sofort wegraeumen (vor dem Laden)
+        pla                     ; (Neuzeichnen benutzt S2I als Zaehler)
         sta S2I
-        stz S2G
-        stz S2F
         stz SUBM
         stz MENU
         lda #$FFFF
@@ -904,7 +920,7 @@ s2_action:
         asl
         tax
         jmp (@t,x)
-@t:     .addr @calc, @cd, @dos, @pdos, @paint, @edit, @mon, @drv, @scan, @dfr, @note, @appt, @web, @term, @mail, @ngrp, @arc, @news, @wx, @wsrv, @mine, @sol, @fc, @hc, @pb, @sp, @sf
+@t:     .addr @calc, @cd, @paint, @edit, @note, @appt, @dos, @pdos, @mon, @drv, @scan, @dfr, @dm, @find, @imgb, @task, @web, @term, @mail, @ngrp, @arc, @news, @wx, @wsrv, @chat, @netz, @msn, @mine, @sol, @fc, @hc, @pb, @sp, @sf, @ship, @chess, @selft, @logv, @music, @lupe, @ztab, @dsgn
 @calc:  JSLF xf_calc_open
         rts
 @cd:    JSLF xf_cd_open
@@ -926,6 +942,16 @@ s2_action:
 @wx:    JSLF xf_wx_open
         rts
 @wsrv:  JSLF xf_ws_open
+        rts
+@chat:  JSLF xf_ch_open
+        rts
+@netz:  JSLF xf_nb_open
+        rts
+@msn:   JSLF xf_msn_open        ; 2.1.98
+        rts
+@ship:  JSLF xf_sv_menu
+        rts
+@chess: JSLF xf_sc_open         ; 2.1.90
         rts
 @mine:  JSLF xf_mine_new
         lda #20
@@ -961,6 +987,26 @@ s2_action:
 @appt:  JSLF xf_tm_open
         rts
 @sf:    JSLF xf_sf_open
+        rts
+@find:  JSLF xf_fs_open
+        rts
+@imgb:  JSLF xf_im_open
+        rts
+@selft: JSLF xf_st_open         ; 2.1.84: Extras
+        rts
+@logv:  JSLF xf_lg_open
+        rts
+@music: JSLF xf_mu_open
+        rts
+@lupe:  JSLF xf_lu_open
+        rts
+@ztab:  JSLF xf_zt_open
+        rts
+@dsgn:  JSLF xf_ds_open
+        rts
+@task:  JSLF xf_qm_open
+        rts
+@dm:    JSLF xf_dm_open
         rts
 
 FARMODE .set 0

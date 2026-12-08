@@ -443,7 +443,7 @@ about_more:
         bne @no
         jsr net_ptr0
         stz HO
-        JSLF xf_keys_ptr        ; PDST = Seite (XCODE3)
+        JSLF xf_keys_ptr        ; PDST = Seite (seit 2.1.84 Bank X6)
         ldy #0
 @l:     lda [PDST],y
         and #$00FF

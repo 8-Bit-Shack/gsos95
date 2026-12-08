@@ -8,7 +8,7 @@ def show(): print('\n'.join(r.rstrip() for r in scr() if r.strip()))
 def cmd(t): typ(t); key(0x0D)
 def has(t): return any(t in r for r in scr())
 cpu = boot(); settle()
-key(9); key(0x15); key(0x15); key(0x0A); key(0x0A); key(0x0D)   # Programme > Werkzeuge > MS-DOS
+key(9); key(0x15); key(0x0A); key(0x15); key(0x0D)   # Programme > Werkzeuge > MS-DOS
 check(w('VTON') == 1 and w('DOSON') == 1, 'Start > Werkzeuge > MS-DOS: Vollbild')
 check(has('MS-DOS-Eingabeaufforderung') and scr()[4].startswith('C:\\>'), 'Begruessung und C:\\>')
 render(cpu, 'tdos_0.png', 3)
@@ -46,7 +46,7 @@ render(cpu, 'tdos_3.png', 3)
 key(9); key(0x15); key(0x15); render(cpu, 'tdos_m.png', 3); key(0x1B); key(0x1B); key(0x1B)
 # aus dem Browser: about:msdos, EXIT laesst das Fenster offen
 key(0x1B)
-key(9); key(0x15); key(0x0A); key(0x15); key(0x0D)
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x15); key(0x0D)
 print('WIN', w('WIN'))
 typ('about:msdos'); key(0x0D)
 check(w('DOSON') == 1, 'about:msdos im Browser')

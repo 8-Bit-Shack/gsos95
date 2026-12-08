@@ -526,6 +526,16 @@ new_explorer:
 
 show_msg_nr:
         sta ERRMSG
+        and #$00FF              ; Protokoll: Nummer * 256 + Fehler
+        xba
+        pha
+        lda ERRC
+        and #$00FF
+        ora 1,s
+        tax
+        pla
+        lda #5
+        JSLF xf_log_ev
         lda #9
         jsr win_open
         rts
@@ -700,7 +710,7 @@ tb_count:
         bcs @c
         lda #3
 @c:     tax
-        lda #267-TBX0           ; bis zum Infobereich (Netzwerksymbol, Uhr)
+        lda #255-TBX0           ; bis zum Infobereich (Musik, Netzwerksymbol, Uhr)
         jsr gdiv
         sta TBWV
         rts
@@ -1248,9 +1258,16 @@ redraw_rect:
         jmp @e
         jsr off_alloc
         lda CURVIS
+        beq @hv                 ; Zeiger ohnehin unsichtbar
+        jsr rr_curhit           ; Zeiger ausserhalb: stehen lassen, kein Flackern
+        bcs @hh
+        lda #0
+@hv:    pha
+        bra @hs
+@hh:    lda CURVIS
         pha
         jsr cur_hide
-        jsr scr_off
+@hs:    jsr scr_off
         lda #1
         sta OFFON
         jsr redraw_core
@@ -1319,6 +1336,42 @@ redraw_rect:
         beq @e
         jsr cur_show
 @e:     jmp clip_full
+
+; C=1 wenn der gezeichnete Zeiger (SAVB/SAVY, 7 Bytes x 17 Zeilen)
+; den Bereich KL..KR/KT..KB beruehrt (1 Byte Rand)
+rr_curhit:
+        lda KL
+        lsr
+        pha                     ; KL/2 auf dem Stapel (TMP gehoert dem Aufrufer)
+        lda SAVB
+        clc
+        adc #8
+        cmp 1,s
+        bcc @n1
+        beq @n1
+        pla
+        lda KR
+        inc a
+        lsr
+        inc a
+        cmp SAVB
+        bcc @n
+        beq @n
+        lda SAVY
+        clc
+        adc #17
+        cmp KT
+        bcc @n
+        beq @n
+        lda KB
+        cmp SAVY
+        bcc @n
+        beq @n
+        sec
+        rts
+@n1:    pla
+@n:     clc
+        rts
 
 ; Startmenue geschlossen: nur dessen Flaeche + Taskleiste
 redraw_menu:

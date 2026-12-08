@@ -1,3 +1,4 @@
+import os
 import sys, struct; sys.path.insert(0, '.')
 from emu import CPU, OPS, render
 
@@ -75,8 +76,11 @@ class AppCPU(CPU):
             ch, blk, did = DEVINFO.get(d, (0x0004, 1600, 4))
             disk = DISKS.setdefault(d, bytearray(blk * 512))
             if num == 0x202F: s.mem[buf:buf + n] = disk[b * 512:b * 512 + n]
-            else: disk[b * 512:b * 512 + n] = s.mem[buf:buf + n]
+            else:
+                disk[b * 512:b * 512 + n] = s.mem[buf:buf + n]
+                if BADWRITE and BADWRITE(d, b): disk[b * 512 + 7] ^= 0x5A   # 2.1.95: defekte Platte nachbilden
             s.dio = getattr(s, 'dio', 0) + 1
+            if s.rd16(pb) >= 6: s.wr16(pb + 18, n); s.wr16(pb + 20, 0)   # transferCount wie GS/OS (2.1.86)
             return 0
         if num == 0x2016:
             s.opened[s.rd16(pb + 2)][1] = s.rd16(pb + 6) | s.rd16(pb + 8) << 16; return 0
@@ -113,9 +117,12 @@ class AppCPU(CPU):
                 else: return 0x46
             ty = e[1]; data = FILES.get(s.norm(p).upper(), b'')
             s.wr16(pb + 8, ty); s.wr16(pb + 10, AUX.get(s.norm(p).upper().rsplit(':',1)[-1], 1 if ty == 0xC0 else 0)); s.wr16(pb + 12, 0)
-            s.wr16(pb + 14, 0x0D if ty == 0x0F else 1)
+            rk = s.norm(p).upper() + '#R'
+            s.wr16(pb + 14, 0x0D if ty == 0x0F else (5 if rk in FILES else 1))
+            if s.rd16(pb) >= 11:
+                rl = len(FILES.get(rk, b'')); s.wr16(pb + 44, rl & 0xFFFF); s.wr16(pb + 46, rl >> 16)
             s.mem[pb + 24:pb + 32] = bytes([10, 42, 13, 126, 14, 10, 0, 1])
-            s.wr16(pb + 36, len(data)); s.wr16(pb + 38, 0)
+            s.wr16(pb + 36, len(data) & 0xFFFF); s.wr16(pb + 38, len(data) >> 16)
             s.wr16(pb + 6, ACCESS.get(s.norm(p).upper(), 0xC3))
             return 0
         if num == 0x2018:
@@ -135,6 +142,7 @@ class AppCPU(CPU):
             if s.find(p)[1]: return 0x47
             st = s.rd16(pb + 14); ty = s.rd16(pb + 8)
             FS[k].append((nm, 0x0F if st == 0x0D else ty))
+            if s.rd16(pb) >= 4: AUX[nm.upper()] = s.rd16(pb + 10)
             if st == 0x0D: FS[k + ':' + nm] = []
             else: FILES[p.upper()] = b''
             return 0
@@ -181,7 +189,7 @@ class AppCPU(CPU):
             return 0
         if num in (0x2012, 0x2013):
             ref = s.rd16(pb + 2); o = s.opened[ref]
-            buf = s.ptr(pb + 4); n = s.rd16(pb + 8)
+            buf = s.ptr(pb + 4); n = s.rd16(pb + 8) | s.rd16(pb + 10) << 16   # 2.1.97: 32 Bit (vorher nur 16)
             key = o[0].upper()
             if num == 0x2013:
                 cur = FILES.get(key, b''); m0 = o[1]
@@ -190,10 +198,11 @@ class AppCPU(CPU):
                 d = FILES.get(key, b'')[o[1]:o[1] + n]
                 if not d: return 0x4C
                 s.mem[buf:buf + len(d)] = d; o[1] += len(d); n = len(d)
-            s.wr16(pb + 12, n); return 0
+            s.wr16(pb + 12, n & 0xFFFF); s.wr16(pb + 14, n >> 16); return 0
         if num == 0x2010:
             p = s.norm(s.rdstr(s.ptr(pb + 4)))
             ref = len(s.opened) + 20 + s.icount % 1000
+            while ref in s.opened: ref += 1          # 2.2.1: nie eine offene Nummer doppelt vergeben
             if s.dirkey(p) is not None:
                 s.opened[ref] = [s.dirkey(p), 0]
             elif p.upper() in FILES or s.find(p)[1]:
@@ -224,6 +233,7 @@ class AppCPU(CPU):
             if s.rd16(pb) >= 13:
                 s.wr16(pb + 44, AUX.get(nm.upper(), 0)); s.wr16(pb + 46, 0)
             return s.wrres(s.ptr(pb + 10), nm)
+        if num == 0x2015: return 0                    # Flush
         if num == 0x2014:
             s.opened.pop(s.rd16(pb + 2), None); return 0
         if num == 0x202E:
@@ -253,7 +263,7 @@ class AppCPU(CPU):
         elif x == 0x0401: n = res(0, [0x03, 0x03])               # TLVersion
         elif x == 0x1A02:                                        # FindHandle
             bank = s.mem[sp + 2]
-            h = 0x1234 if bank < 6 or bank in (0x20, 0x30, 0x31, 0x33) else 0
+            h = 0x1234 if bank < 6 or bank in (0x20, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37) else 0
             n = res(4, [h & 0xFF, h >> 8, 0, 0])
         elif x == 0x0902:
             h = s.heap; s.heap += 0x10
@@ -264,10 +274,13 @@ class AppCPU(CPU):
             else:
                 nxt = getattr(s, 'hnext', 0x064000)
                 if (nxt & 0xFFFF) + size > 0x10000: nxt = (nxt & 0xFF0000) + 0x10000
-                while (nxt >> 16) in (0x20, 0x30, 0x31, 0x32, 0x33, 0xE0, 0xE1): nxt = (nxt & 0xFF0000) + 0x10000   # geladene Segmente
+                BAD = (0x20, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0xE0, 0xE1)   # geladene Segmente
+                while any(b in BAD for b in range(nxt >> 16, ((nxt + max(size, 1) - 1) >> 16) + 1)):   # 2.1.97: ganzer Bereich
+                    nxt = (nxt & 0xFF0000) + 0x10000
                 ptr = nxt; s.hnext = (nxt + max(size, 0x100) + 0xFF) & ~0xFF
             s.wr16(h, ptr & 0xFFFF); s.mem[h + 2] = ptr >> 16
             s.allocs = getattr(s, 'allocs', []) + [(ptr, size)]
+            if os.environ.get('TRNH'): print('NewHandle', hex(size), hex(ptr))
             n = res(12, list(struct.pack('<I', h)))
         elif x == 0x1002: n = 4
         elif x in DESKSTUB:
@@ -305,6 +318,13 @@ class AppCPU(CPU):
             elif x == 0x0E08:
                 pb = s.rd16(sp) | s.mem[sp + 2] << 16
                 s.ffsound = (s.rd16(sp + 4), bytes(s.mem[pb:pb + 18]))
+                s.sounds = getattr(s, 'sounds', []) + [s.ffsound]
+            elif x == 0x1203:                                     # SetHeartBeat
+                hp = s.rd16(sp) | s.mem[sp + 2] << 16
+                s.hb = getattr(s, 'hb', []) + [hp]; s.hbnext = s.icount + getattr(s, 'hbint', 40000)
+            elif x == 0x1303:                                     # DelHeartBeat
+                hp = s.rd16(sp) | s.mem[sp + 2] << 16
+                if hp in getattr(s, 'hb', []): s.hb.remove(hp)
             elif x == 0x2503:
                 tk = s.icount // 40000 + getattr(s, 'tickofs', 0)
                 out = list(struct.pack('<I', tk))
@@ -383,6 +403,29 @@ class AppCPU(CPU):
 
     def step(s):
         full = (s.PBR << 16) | s.PC
+        # 2.1.88: Bildschirm-Interrupt -> Heartbeat-Aufgaben (wie Misc Tools)
+        if getattr(s, 'hb', None) and s.icount >= s.hbnext and not s.I and not getattr(s, 'inirq', None):
+            s.hbnext = s.icount + getattr(s, 'hbint', 40000)
+            due = []
+            for hp in s.hb:
+                c = s.rd16(hp + 4)
+                if c: c -= 1; s.wr16(hp + 4, c)
+                if c == 0: due.append(hp)
+            if due:
+                s.inirq = (s.A, s.X, s.Y, s.D, s.DBR, s.getP(), s.E, s.S, s.PC, s.PBR, due[1:])
+                s.irqs = getattr(s, 'irqs', 0) + 1
+                s.irq_go(due[0])
+                return
+        if getattr(s, 'inirq', None) and full == 0xE1FFF0:
+            st = s.inirq
+            if st[10]:
+                s.inirq = st[:10] + (st[10][1:],); s.irq_go(st[10][0]); return
+            assert s.S == st[7], 'Heartbeat: Stapel %04X statt %04X' % (s.S, st[7])
+            s.A, s.X, s.Y, s.D, s.DBR = st[0], st[1], st[2], st[3], st[4]
+            s.E = st[6]; s.setP(st[5]); s.S, s.PC, s.PBR = st[7], st[8], st[9]
+            s.inirq = None
+            s.hbnext = s.icount + getattr(s, 'hbint', 40000)   # Abstand ab Ende
+            return
         if full == 0xE10000:
             s.icount += 1; return s.tool(s.X)
         if full == 0xE10094:   # ToBRAMSetup: mode, carry and data bank at the call are kept
@@ -401,6 +444,15 @@ class AppCPU(CPU):
             return
         return super().step()
 
+def _irq_go(s, hp):
+    # wie der Interrupt-Verteiler: 8-Bit nativ, JSL zur Aufgabe (Kopf + 8),
+    # Ruecksprung auf $E1FFF0 (dort stellt der Emulator alles wieder her)
+    s.E = 0; s.setP((s.getP() | 0x34))
+    s.D = 0x1234; s.DBR = 0xE1                     # absichtlich fremd
+    s.push(0xE1); s.push16(0xFFEF)
+    a = hp + 8; s.PBR = a >> 16; s.PC = a & 0xFFFF
+AppCPU.irq_go = _irq_go
+
 AUX = {}
 VOLFREE = {}
 VOLFS = {}
@@ -409,7 +461,7 @@ ACCESS = {}
 BRAM = {0x2E: 2, 0x1E: 8, 0x1F: 5, 0x1C: 6}
 FILES[':SYSTEM.DISK:SYSTEM:GSOS95.PREFS'] = bytes([0x0C, 0])
 NDAS = ['Control Panel', 'Calculator', 'Alarm Clock', 'Notes']
-DESKSTUB = {0x0E01: (4, 0), 0x0212: (0, 0), 0x020E: (2, 0), 0x0C0E: (6, 4), 0x020F: (4, 0), 0x0210: (4, 0),
+DESKSTUB = {0x1203: (4, 0), 0x1303: (4, 0), 0x0E01: (4, 0), 0x0212: (0, 0), 0x020E: (2, 0), 0x0C0E: (6, 4), 0x020F: (4, 0), 0x0210: (4, 0),
     0x0214: (4, 0), 0x0215: (2, 0), 0x0216: (0, 0), 0x021B: (4, 0), 0x021C: (0, 0), 0x0205: (0, 0),
     0x2D0F: (4, 4), 0x0D0F: (6, 0), 0x1E05: (2, 0), 0x1B05: (0, 2), 0x250F: (2, 4), 0x1905: (0, 0),
     0x170E: (8, 2), 0x1705: (10, 0), 0x150E: (0, 4), 0x390E: (4, 0), 0x1505: (2, 2), 0x1D05: (0, 0),
@@ -438,6 +490,7 @@ def pack_bytes(d):
         out += bytes([j - i - 1]) + d[i:j]; i = j
     return bytes(out)
 
+BADWRITE = None
 def load_omf(cpu, data, addrs):
     """laedt alle Segmente; addrs = Ladeadresse je Segmentnummer"""
     segs = []
@@ -491,8 +544,43 @@ def load_omf(cpu, data, addrs):
 def boot_app(addr=0x052340):
     cpu = AppCPU()
     data = open('GSOS95.S16', 'rb').read()
-    load_omf(cpu, data, {1: addr, 2: 0x040000, 3: 0x050000, 4: 0x200000, 5: 0x300000, 6: 0x311000, 7: 0x330000})
+    load_omf(cpu, data, {1: addr, 2: 0x040000, 3: 0x050000, 4: 0x200000, 5: 0x300000, 6: 0x320000, 7: 0x330000, 8: 0x340000, 9: 0x350000, 10: 0x360000, 11: int(os.environ.get('X10AT', '370000'), 16)})
     cpu.E = 0; cpu.M = cpu.XF = 0
     cpu.PBR = addr >> 16; cpu.PC = addr & 0xFFFF; cpu.DBR = 0
     cpu.D = 0x0800; cpu.S = 0x0BFF; cpu.A = 0x1234
     return cpu
+
+# 2.1.95: Belastung - Musik mit haeufigem Interrupt-Takt neben jedem Test (MUSTRESS=1)
+def ms_hook(cpu, lbl, ADDR, run, ML):
+    if not os.environ.get('MUSTRESS') or getattr(cpu, 'ms_on', 0): return
+    cpu.ms_on = 1
+    name = ':SYSTEM.DISK:MUSIK:STRESS.MOD'
+    FILES[name] = open('demo/mods/PIXELPARTY.MOD', 'rb').read()
+    p = name.encode(); sp = ADDR + lbl['srcpath']
+    cpu.wr16(sp, len(p))
+    for i, ch in enumerate(p): cpu.mem[sp + 2 + i] = ch
+    PBR, PC, DBR, S = cpu.PBR, cpu.PC, cpu.DBR, cpu.S
+    _A, _X, _Y, _D = cpu.A, cpu.X, cpu.Y, cpu.D
+    ret = ADDR + lbl['code_end']
+    cpu.push(ADDR >> 16); cpu.push16((ret - 1) & 0xFFFF)
+    a = 0x360000 + lbl['xf_mu_try']; cpu.PBR = a >> 16; cpu.PC = a & 0xFFFF; cpu.DBR = ADDR >> 16
+    P0 = cpu.getP(); cpu.setP(P0 & ~0x30)
+    run(cpu, 200_000_000, stop_at=ret)
+    cpu.PBR, cpu.PC, cpu.DBR, cpu.S = PBR, PC, DBR, S
+    cpu.A, cpu.X, cpu.Y, cpu.D = _A, _X, _Y, _D
+    if cpu.rd16(cpu.D + 0xB4) == 57:          # Player-Fenster schliessen (X: Musik laeuft weiter)
+        cpu.push(ADDR >> 16); cpu.push16((ret - 1) & 0xFFFF)
+        a = ADDR + lbl['tp_close_win']; cpu.PBR = a >> 16; cpu.PC = a & 0xFFFF; cpu.DBR = ADDR >> 16
+        run(cpu, 50_000_000, stop_at=ret)
+        cpu.PBR, cpu.PC, cpu.DBR, cpu.S = PBR, PC, DBR, S
+        cpu.A, cpu.X, cpu.Y, cpu.D = _A, _X, _Y, _D
+        run(cpu, 30)
+        while not run(cpu, 40_000_000, stop_at=ML): pass
+    cpu.setP(P0 & ~0x04)                      # Interrupts frei wie auf echter Hardware
+    cpu.hbint = int(os.environ.get('MUSTRESS_INT', '900'))
+    cpu.ms_c0 = cpu.rd16(0x360000 + lbl['MUHBC'])
+    import atexit
+    def fin():
+        n = cpu.rd16(0x360000 + lbl['MUHBC']) - cpu.ms_c0
+        print('MUSTRESS: %d Takte, Musik %s' % (n, 'an' if cpu.rd16(0x360000 + lbl['MUON']) else 'aus'))
+    atexit.register(fin)

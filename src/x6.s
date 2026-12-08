@@ -58,10 +58,10 @@ xf_x6_tick:
         jsr tm_tick
         rtl
 
-x6_dtab: .addr nz_draw, tm_draw, tq_draw, nlw_draw, sxw_draw, wsw_draw
-x6_ctab: .addr nz_click, tm_click, tq_click, nlw_click, sxw_click, wsw_click
-x6_ktab: .addr nz_key, tm_key, tq_key, nlw_key, sxw_key, wsw_key
-x6_ttab: .addr nz_title, tm_title, tq_title, nlw_title, sxw_title, wsw_title
+x6_dtab: .addr nz_draw, tm_draw, tq_draw, nlw_draw, sxw_draw, wsw_draw, chw_draw, nbw_draw, svw_draw, frw_draw, shw_draw, diw_draw, mpw_draw, dmw_draw
+x6_ctab: .addr nz_click, tm_click, tq_click, nlw_click, sxw_click, wsw_click, chw_click, nbw_click, svw_click, frw_click, shw_click, diw_click, mpw_click, dmw_click
+x6_ktab: .addr nz_key, tm_key, tq_key, nlw_key, sxw_key, wsw_key, chw_key, nbw_key, svw_key, frw_key, shw_key, diw_key, mpw_key, dmw_key
+x6_ttab: .addr nz_title, tm_title, tq_title, nlw_title, sxw_title, wsw_title, chw_title, nbw_title, svw_title, frw_title, shw_title, diw_title, mpw_title, dmw_title
 
 ; ---------- Textpuffer T6 ----------
 t6_clr: lda #0
@@ -249,6 +249,7 @@ x6_gsos:
         LDAL X6N
         pha
         jsl $E100B0
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
 ; Datei X6FP (Pfad, Klasse-1-Zeichenkette) mit X6FB (Puffer), X6FL Bytes
 ; schreiben (anlegen, oeffnen, schreiben, Ende setzen, schliessen). C=1 Fehler
@@ -366,13 +367,52 @@ x6_bank6:
         .include "nl.inc"
         .include "x3ext.inc"
         .include "sx.inc"
-        .include "js.inc"
-        .include "js2.inc"
-        .include "js3.inc"
-        .include "js4.inc"
-        .include "js5.inc"
-        .include "js6.inc"
         .include "wsrv.inc"
+        .include "chat.inc"
+        .include "netz.inc"
+        .include "sv.inc"
+        .include "sc6.inc"              ; 2.1.90: Schach (Netz)
+        .include "fr.inc"
+        .include "acw.inc"              ; 2.2.2: Systemsteuerung > Beschleuniger
+; Fenster der Bank X7 (Komprimieren)
+shw_draw:  JSLF xf_shw_draw
+        rts
+shw_click: JSLF xf_shw_click
+        rts
+shw_key:   JSLF xf_shw_key
+        rts
+shw_title: lda #sh_ttl
+        ldx #sh_ttl_en
+        jmp t6_sl
+diw_draw:  JSLF xf_diw_draw
+        rts
+diw_click: JSLF xf_diw_click
+        rts
+diw_key:   JSLF xf_diw_key
+        rts
+diw_title: lda #di_ttl
+        ldx #di_ttl_en
+        jmp t6_sl
+mpw_draw:  JSLF xf_mpw_draw
+        rts
+mpw_click: JSLF xf_mpw_click
+        rts
+mpw_key:   JSLF xf_mpw_key
+        rts
+mpw_title: lda #mp_ttl
+        ldx #mp_ttl_en
+        jmp t6_sl
+dmw_draw:  JSLF xf_dmw_draw
+        rts
+dmw_click: JSLF xf_dmw_click
+        rts
+dmw_key:   JSLF xf_dmw_key
+        rts
+dmw_title: lda #dm_ttl
+        ldx #dm_ttl_en
+        jmp t6_sl
+xf_x6open: jsr x6_open
+        rtl
 
 ; ---------- Variablen dieser Bank ----------
 X6N:    .res 2
@@ -390,6 +430,8 @@ X6FL:   .res 2
 X6RF:   .res 2
 X6PB:   .res 16
 T6:     .res 100
+
+        .include "un.inc"
 
 FARMODE .set 0
         .segment "CODE"

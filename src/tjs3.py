@@ -17,5 +17,5 @@ for i, e in enumerate(EXP):
     if e is not None and got != e:
         nf += 1; print('FEHLER %d: %r erwartet %r  (%s)' % (i, got, e, CASES[i][:60]))
 print('%d Faelle' % len(CASES)); print('ALLES OK' if nf == 0 else '%d Fehler' % nf)
-jb = (cpu.rd16(0x330000 + lbl['QJBANK']) & 0xFF) << 16
+jb = (cpu.rd16(0x340000 + lbl['QJBANK']) & 0xFF) << 16
 def jw(a): return cpu.rd16(jb + a)

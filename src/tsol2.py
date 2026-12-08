@@ -9,7 +9,7 @@ def pile(p):
     return list(cpu.mem[a:a + n])
 cpu = boot(); settle()
 def key(c, mods=0): cpu.events.append((3, 300, 20, c, mods)); settle(); settle()
-key(9); key(0x15); key(0x0A); key(0x0A); key(0x15); key(0x0A); key(0x0D)
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x15); key(0x0A); key(0x0D)
 check(w('WIN') == 25, 'Solitaer offen')
 X = X3 + lbl['SPN']; C = X3 + lbl['SPC']
 def setp(p, cards):

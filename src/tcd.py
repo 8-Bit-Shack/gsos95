@@ -10,12 +10,14 @@ def x3s(n):
     a = X3 + lbl[n]; return bytes(cpu.mem[a + 1:a + 1 + cpu.mem[a]]).decode('latin-1')
 def jsl(name, bank=X3, A=None):
     PBR, PC, DBR, S = cpu.PBR, cpu.PC, cpu.DBR, cpu.S
+    _A, _X, _Y, _D = cpu.A, cpu.X, cpu.Y, cpu.D   # (falls run mitten in einer Routine stand)
     ret = ADDR + lbl['code_end']
     cpu.push(ADDR >> 16); cpu.push16((ret - 1) & 0xFFFF)
     cpu.PBR = (bank + lbl[name]) >> 16; cpu.PC = (bank + lbl[name]) & 0xFFFF; cpu.DBR = ADDR >> 16
     if A is not None: cpu.A = A
     run(cpu, 80_000_000, stop_at=ret)
     cpu.PBR, cpu.PC, cpu.DBR, cpu.S = PBR, PC, DBR, S
+    cpu.A, cpu.X, cpu.Y, cpu.D = _A, _X, _Y, _D
 def tick(): jsl('xf_cd_tick'); settle()
 def lcd(): return (x3s('CDL1'), x3s('CDL1R'), x3s('CDL2R'))
 def ops(cd): return [c[2][0] for c in cd.log]

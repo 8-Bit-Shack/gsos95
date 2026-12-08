@@ -1,12 +1,12 @@
 # 2.1.49: Hearts (Fensterart 34)
 from twbase import *
 import twbase
-X5 = 0x311000
+X5 = 0x360000                                   # 2.1.85: Spiele liegen in Bank X9
 def w6(n, i=0): return cpu.rd16(X5 + lbl[n] + i)
 def b6(n, i=0): return cpu.mem[X5 + lbl[n] + i]
 def hand(p): return [b6('ZHH', p * 13 + i) for i in range(w6('ZHCN', p * 2))]
 cpu = boot(); settle()
-key(9); key(0x15); key(0x0A); key(0x0A); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x0D)   # Spiele > Hearts
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x0D)   # Spiele > Hearts
 check(w('WIN') == 34, 'Start > Programme > Spiele > Hearts (WIN %d)' % w('WIN'))
 check(w6('ZHST') == 0 and w6('ZHPASS') == 0, 'erste Runde: nach links weitergeben')
 hs = [hand(p) for p in range(4)]

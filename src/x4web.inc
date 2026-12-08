@@ -683,6 +683,7 @@ xf_wc_back:
         ldx #WB_BASE            ; Adresszeile = Seite
         ldy #WB_URL
         jsr wf_bscp
+        JSLF xf_bro_rst         ; Skripte, Lauftext usw. gehoeren zur neueren Seite
         lda #1
         sta WCRES
         sta WHASC               ; Farben: am Zeilenanfang suchen
@@ -807,7 +808,7 @@ WKN:    .res 2
 WKDIR:  .res 2
 
 ; ---------- Verborgene Teile (hidden, style="display:none", aria-hidden="true") ----------
-; Name des Attributs (ANAME, Laenge + bis 8 Zeichen) -> HATS: 1 style, 2 aria-hidden, 3 align
+; Name des Attributs (ANAME, Laenge + bis 11 Zeichen) -> HATS: 1 style, 2 aria-hidden, 3 align
 xf_at_tgt:
         phy
         stz HATS
@@ -843,7 +844,13 @@ xf_at_tgt:
 ; Attribut ohne Wert: "hidden" -> HHID
 xf_at_bool:
         phy
-        ldx #ha_hid
+        ldx #ha_brd             ; <table border>
+        jsr ha_eq
+        bcc @h
+        lda #1
+        STAL BRBB
+        bra @r
+@h:     ldx #ha_hid
         jsr ha_eq
         bcc @r
         lda #1
@@ -1038,8 +1045,9 @@ ha_cmp: sta TMP2
 @no:    clc
         rts
 ha_sty:  .byte 5,"style"
-ha_aria: .byte 8,"aria-hid"
+ha_aria: .byte 11,"aria-hidden"
 ha_hid:  .byte 6,"hidden"
+ha_brd:  .byte 6,"border"
 ha_disp: .byte 12,"display:none"
 ha_true: .byte 4,"true"
 ha_aln:  .byte 5,"align"

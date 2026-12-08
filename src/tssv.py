@@ -44,6 +44,14 @@ check(cpu.rd16(ADDR+lbl['MZX']) + cpu.rd16(ADDR+lbl['MZY']) > 2 or cpu.rd16(ADDR
 cpu.events.append((3,160,100,0x20)); settle(); settle()
 check(bytes(cpu.mem[0xE12000:0xE19D00]) == desk[:0x7D00], 'Taste: Schreibtisch wieder da')
 cpu.tickofs += 5000
+run(cpu, 6_000_000)
+pc = cpu.PBR << 16 | cpu.PC
+scr = cpu.mem[0xE12000:0xE19D00]
+check(cpu.mem[ADDR+lbl['SSALT']] == 3 and sum(1 for b in scr if b == 0) > 25000, '2.1.89: dann Fliegende Fenster (Schirm schwarz, PC %06X)' % pc)
+render(cpu, 'tssv_f.png', 3)
+cpu.events.append((3,160,100,0x20)); settle(); settle()
+check(bytes(cpu.mem[0xE12000:0xE19D00]) == desk[:0x7D00], 'Taste: Schreibtisch wieder da')
+cpu.tickofs += 5000
 run(cpu, 3_000_000)
 pc = cpu.PBR << 16 | cpu.PC
 check(cpu.mem[ADDR+lbl['SSALT']] == 0 and not 0x300000 <= pc < 0x310000 and cpu.PC != ML & 0xFFFF, 'beim naechsten Mal: Sternenfeld (PC %06X)' % pc)

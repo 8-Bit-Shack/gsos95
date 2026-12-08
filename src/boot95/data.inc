@@ -3,7 +3,7 @@ BAR0 = 166
 BAR1 = 171
 BY_X = 104
 BY_Y = 143
-BUILD_X = 136
+BUILD_X = 138
 BUILD_Y = 154
 d_logo:
   .byte $31,$07,$78,$E0,$63,$87,$03,$8F,$80,$C1,$B0,$66,$CD,$86,$CC,$00

@@ -1,7 +1,7 @@
 # GS/OS95 – Benutzerhandbuch
 
-*Version 2.18 · Build 2.1.63 · Erstellt von Marc Golombeck · Lizenz: GPLv3*
-*English version: [Manual.md](Manual.md)*
+*Version 2.18 · Build 2.2.2 · Erstellt von Marc Golombeck · Lizenz: GPLv3*
+*English version: [Manual.md](Manual.md) · Druckfassung mit Bildern (englisch): [GSOS95_User_Manual_Build_v2.2.2.pdf](GSOS95_User_Manual_Build_v2.2.2.pdf)*
 
 GS/OS95 ist eine Oberfläche im Stil von Windows 95 für den Apple IIgs. Sie ersetzt den Finder von GS/OS
 und bringt Startmenü, Taskleiste, Explorer, Papierkorb, einen Webbrowser, ein Terminal und eine Reihe
@@ -9,18 +9,71 @@ kleiner Programme mit.
 
 ![Startbild](screenshots/boot.png)
 
-> **Neu seit Build 2.1.47 (Auswahl)**
-> - **2.1.63:** Start > Ausführen mit Eingabefeld, Fenster schließen per Doppelklick auf das linke Ende der
->   Titelleiste, „schnelle Maus“ wirkt sofort, Startbild ohne Streifen auf echter Hardware, Knöpfe in
->   Kontrollfeldern gehen wieder (Fehlerbehebungen von Rob Perissi)
-> - **2.1.62:** [Webserver](#webserver) – der IIgs liefert Seiten aus `*:WEB` ins Netz
-> - **2.1.61:** [JavaScript](#6-internet-browser) im Browser (`document.write`, `alert`, `onclick`, `onsubmit` …)
-> - **2.1.60:** ShrinkIt-Archive per Doppelklick entpacken, Flipper mit Fallzielen und Extrakugel
-> - **2.1.59:** Reiter, Textfarben und Datei-Hochladen im Browser, IRC-Namensliste, FTP über CoGS und Marinetti
-> - **2.1.57–2.1.58:** Spider, Abfahrt, 3D-Labyrinth, Notizzettel, Termine & Wecker, wissenschaftlicher Rechner,
->   Bildbetrachter mit Diashow
-> - **2.1.48–2.1.56:** FreeCell, Hearts, Flipper, Systemmonitor, ScanDisk, E-Mail, Newsgroups, IRC im mIRC-Stil,
->   MS-DOS `CURL`, `WIKI`, `WETTER` und mehr
+> **Neu in dieser Version**
+> - **2.2.2:** GS Messenger sendet und empfängt Dateien; Defragmentieren schiebt die Platte lückenlos zusammen, Balken folgt der Arbeit; Systemsteuerung > Beschleuniger mit allen Einstellungen von AppleSqueezer, ZipGS und (neu) TransWarp GS
+> - **2.2.1:** GS Messenger: Verlauf mit 100 Zeilen zum Zurückblättern (Pfeiltasten, Bildlaufleiste), Umbruch an Wortgrenzen, 30 Smileys mit Auswahlknopf, Emojis von PC/Handy werden Bildchen; Smileys gingen unter GSSquared nicht (dort kam der Prozessor im Dezimalmodus an – GS/OS95 schaltet ihn jetzt selbst aus); die blinkende Eingabemarke lässt den Mauszeiger nicht mehr flackern
+> - **2.2.0:** Messenger: verbindet sich der eigene Socket 2 der Uthernet II nicht (so in GSSquared), nimmt er Socket 0 – solange teilt er sich die Verbindung mit dem Browser
+> - **2.1.99:** Klick auf ein verdecktes Fenster holt es auch dann nach vorn, wenn Minesweeper oben ist; Mauszeiger wird beim Zeichnen nur noch kurz für die Fläche versteckt, die ihn trifft (kein Flackern bei laufender Musik); Messenger zeigt die Anmeldeschritte und Fehlernummern, blinkende Eingabemarke
+> - **2.1.98:** Neues Programm [GS Messenger](#gs-messenger): Sofortnachrichten über IRC (irc.libera.chat, Kanal #gsos95) mit Kontaktliste, Status, Gesprächsfenstern, Smileys, Anstupsen und „ist jetzt online“; Musikwiedergabe braucht nur noch gut halb so viel Rechenzeit (bei 2,8 MHz kein Leiern mehr durch verlorene Takte)
+
+<details>
+<summary><b>Frühere Änderungen (2.1.47 bis 2.1.97)</b></summary>
+
+- **2.1.97:** S3M/XM: die Lautstärkespalte geht nicht mehr verloren (vorher klangen z. B. INSIDEOUT.S3M zerhackt), Fortschrittsbalken beim Umsetzen, Umsetzen schneller; Schach mit den Stufen Anfänger und Meister; jedes Programm im Startmenü mit eigenem Symbol; Mauszeiger flackert bei Musik nicht mehr; Defragmentieren zeigt die Arbeit in der Karte und meldet „schon defragmentiert“
+- **2.1.96:** Musik spielt auch Scream-Tracker-3- (.S3M) und FastTracker-2-Module (.XM): sie werden beim Laden in ein MOD umgesetzt (bis 8 Kanäle, 31 Instrumente)
+- **2.1.95:** Schach mit Umwandlungswahl, Eröffnungsbuch und Remis (Wiederholung, 50 Züge); Zufallswiedergabe spielt jedes Stück einmal; Defragmentieren prüft jeden Schreibvorgang; behoben: Absturzgefahr beim Sichern/Laden im Schach und im Fortschrittsbalken von ScanDisk/Defragmentieren (2.1.92–2.1.94); neue Testliste für echte Hardware
+- **2.1.94:** ScanDisk liest beliebig viele Ordner (vorher höchstens 192, danach falsche „verlorene Blöcke“), meldet „Nicht alles gelesen“ ehrlich und fragt vor R und Defragmentieren jedes Mal nach einer Sicherung; Player merkt Ansicht und Lautstärke; 1,75 KB mehr Klangspeicher; Schach mit Zugliste, geschlagenen Figuren, Sichern und Laden
+- **2.1.93:** Fehler behoben, der bei laufender Musik ScanDisk/Defragmentieren und andere Programme stören konnte (Datenträger beschädigt); Fortschrittsbalken von ScanDisk und Defragmentieren folgt der echten Arbeit; Spektrum zusätzlich zu den Balken (Taste S, Knöpfe Ansicht und +Spektrum); kleiner Player blendet den großen aus; graue Note, wenn nichts spielt
+- **2.1.92:** MOD-Klang verbessert (Instrument ohne Note, Klangspeicher dichter gepackt, alle 32 Oszillatoren), Spektrum im Player (Taste O), Live-Anzeige malt nicht mehr in verdeckte Fenster, Note im Infobereich immer da, Schach mit Stufen und Zurück, 4 neue Farbschemata und 7 Hintergrundbilder, Laufwerkswahl in ScanDisk und Defragmentierung
+- **2.1.91:** schnellere Live-Anzeige des Players, schnellerer Schachcomputer, Vergleich zeigt nur Änderungen mit Umgebung
+- **2.1.90:** Schach (gegen Computer oder übers Netz), Dateien vergleichen (Kontextmenü)
+- **2.1.89:** Mini-Player über die Note im Infobereich, Pause, Oszilloskop (Taste O), Bildschirmschoner „Fliegende Fenster“ im Takt der Musik
+- **2.1.88:** Musik: Takt aus dem Bildschirm-Interrupt (gleichmäßiges Tempo), Klangchip-Zugriffe gegen Interrupts gesperrt, Lautstärke mit Reserve
+- **2.1.87:** Musik klingt richtig (Frequenz, lückenlose Schleifen); Dateiliste mit Hoch/Laufwerke, Ordner per Klick, MOD.xxx-Namen; Selbsttest-Zeilen; Diskettensymbole im Baum; neues Netzwerksymbol; Startmenü-Gruppe schließt sofort; eigene Symbole für Systemprogramme
+- **2.1.86:** Absturz beim Defragmentieren behoben; Musik mit allen ProTracker-Effekten, 6/8 Kanälen, Musteransicht und Note im Infobereich; Explorer Ansicht > Zwei Fenster; Uhr per Netz beim Start
+- **2.1.85:** Startmenü: Werkzeuge und Systemprogramme getrennt (Gruppen passen auf den Schirm), Musik mit Dateiliste, Pegeln, Lautstärke und Wiedergabeliste, Designs mit Bildliste und Vorschau, Startprüfung nach unsauberem Ende, Editor Apfel-L
+- **2.1.84:** Neue Gruppe Extras: Selbsttest, Protokoll-Betrachter, Musik (MOD-Spieler), Lupe, Zeichentabelle, Designs mit Hintergrundbildern; Strg-Z im Explorer; HDMI-Sternenflug und Musikpegel; Sicherungsfrage vor ScanDisk R und Defragmentieren
+- **2.1.83:** HDMI-Anzeige mit großer Uhr (Apfel-H), Bildschirmfoto als BMP (Apfel-#), IIgs-Bilder auf HDMI, ScanDisk behebt doppelt benutzte Blöcke, Defragmentieren auch mit Ressourcenzweig und mit Verdichtung, wöchentliche Sicherung, mehrere Dateien in ein ShrinkIt-Archiv, Eigenschaften mit Karte Details
+- **2.1.82:** ScanDisk repariert (Taste R), Defragmentieren legt Dateien wirklich zusammen, HDMI-Diashow mit Pfeiltasten, fünf Beispielbilder (Ordner HDMI.BILDER), CDs werden nie mehr zum Formatieren angeboten
+- **2.1.81:** Task-Manager (Ctrl-Apfel-Entf), Laufwerk als Abbild sichern, Tempo pro Programm, Suchen mit Apfel-F und im Dateiinhalt, Hilfe erweitert, BMP-Bilder auf HDMI der AppleSqueezer GS Turbo (Versuch)
+- **2.1.80:** Absturzprotokoll, schnellere RAM-Sicherung, Schnellstart aus dem RAM-Laufwerk, Dateisuche, SD-Abbilder im Arbeitsplatz, RAM-Laufwerk blockweise auf die SD-Karte sichern, RAM-Laufwerk 224 MB, Tempomessung, Daten-CD-Doppelklick behoben
+- **2.1.79:** RAM-Disk-Treiber der AppleSqueezer eingebaut und korrigiert, schaltet sich bei erkannter Karte selbst ein
+- **2.1.78:** RAM-Laufwerk beim Herunterfahren sichern und beim Start wiederherstellen
+- **2.1.77:** Knopf „Tempo messen“, RAM-Laufwerke mit eigenem Symbol, AppleSqueezer-SD-Karte und -Abbilder im Geräte-Manager, Hinweis beim Beenden
+- **2.1.76:** Geräte-Manager, Tempo messen (Taste B), gemeinsame Zwischenablage, Update über das Netz, CD-Hinweis „Schalter 1 oben“
+- **2.1.75:** CD-Laufwerke im Arbeitsplatz mit eigenen Symbolen für Daten-CD und Audio-CD
+- **2.1.74:** „Info über GS/OS95“ zeigt die aktuelle Build-Nummer
+- **2.1.73:** CD-Wiedergabe: Knöpfe werden beim Klicken sichtbar eingedrückt
+- **2.1.72:** CD-Wiedergabe: Ersatzbefehle zum Abspielen und Fehleranzeige in der ersten Zeile
+- **2.1.71:** Kästchen „merken“: gewähltes Beschleuniger-Tempo bei jedem Start von GS/OS95
+- **2.1.70:** Tempo von AppleSqueezer und ZipGS im laufenden Betrieb einstellen (Systemmonitor, Knöpfe - und +)
+- **2.1.69:** Systemmonitor erkennt Beschleunigerkarten (AppleSqueezer, ZipGS) mit Tempo und DMA; die CD-Wiedergabe warnt selbst bei Beschleuniger ohne DMA
+- **2.1.68:** Hinweis zur CD-Wiedergabe mit Beschleunigerkarten ohne DMA (Handbuch und eingebaute Hilfe)
+- **2.1.67:** [Netzwerkumgebung](#netzwerkumgebung), [Schiffe versenken](#schiffe-versenken) gegen den
+  Computer oder einen zweiten IIgs, [Ordnerfreigabe](#ordnerfreigabe), ShrinkIt-Archive **packen**,
+  Diskettenabbilder auf Diskette schreiben, Medienwiedergabe für WAV-Dateien und Systemklänge
+- **2.1.66:** [ScanDisk](#scandisk) prüft wirklich: alle Ordner und Dateien, verlorene und doppelt
+  benutzte Blöcke, falsche Blockzahlen; neues Programm [Chat](#chat) für Nachrichten zwischen zwei IIgs
+- **2.1.65:** eigene Symbole für alle Spiele im Startmenü; Bluescreen und „Programm reagiert nicht“
+  nennen jedes Mal eine andere Ausnahme, 24-Bit-Adresse und Modul; Abfahrt lenkt wieder mit den
+  Pfeiltasten, Esc/Klick halten an; achte Codebank (wieder Platz)
+- **2.1.64:** [JavaScript](#6-internet-browser) mit Bildwechsel beim Überfahren (`onmouseover`),
+  Lauftext in der Statuszeile (`setTimeout`, `window.status`); `<marquee>`, `<blink>`, Tabellen mit
+  Rahmen, Bilder neben dem Text; der [Webserver](#webserver) läuft auch über Marinetti, mit frei
+  wählbarem Ordner, Besucherzähler, Gästebuch und Statusseite
+- **2.1.63:** Start > Ausführen mit Eingabefeld, Fenster schließen per Doppelklick auf das linke Ende der
+  Titelleiste, „schnelle Maus“ wirkt sofort, Startbild ohne Streifen auf echter Hardware, Knöpfe in
+  Kontrollfeldern gehen wieder (Fehlerbehebungen von Rob Perissi)
+- **2.1.62:** [Webserver](#webserver) – der IIgs liefert Seiten aus `*:WEB` ins Netz
+- **2.1.61:** [JavaScript](#6-internet-browser) im Browser (`document.write`, `alert`, `onclick`, `onsubmit` …)
+- **2.1.60:** ShrinkIt-Archive per Doppelklick entpacken, Flipper mit Fallzielen und Extrakugel
+- **2.1.59:** Reiter, Textfarben und Datei-Hochladen im Browser, IRC-Namensliste, FTP über CoGS und Marinetti
+- **2.1.57–2.1.58:** Spider, Abfahrt, 3D-Labyrinth, Notizzettel, Termine & Wecker, wissenschaftlicher Rechner,
+  Bildbetrachter mit Diashow
+- **2.1.48–2.1.56:** FreeCell, Hearts, Flipper, Systemmonitor, ScanDisk, E-Mail, Newsgroups, IRC im mIRC-Stil,
+  MS-DOS `CURL`, `WIKI`, `WETTER` und mehr
+
+</details>
 
 ---
 
@@ -48,7 +101,7 @@ kleiner Programme mit.
 **Was man braucht**
 
 - einen Apple IIgs (getestet im Emulator GSSquared mit ROM 3) oder einen Emulator wie GSSquared, KEGS, GSplus oder MAME;
-- das Festplatten-Image `GSOS95_v2163_System.hdv` (32 MB, ProDOS) aus dem Ordner `image/`.
+- das Festplatten-Image `GSOS95_v2202_System.hdv` (32 MB, ProDOS) aus dem Ordner `image/`.
   Wer eine CoGS-Karte hat, kann Rob Perissis CoGS-Port von GS/OS95 auch direkt aus dem Katalog der Karte starten.
 
 **Einrichten**
@@ -96,7 +149,7 @@ Kurz nach dem Einschalten spielt ein Startklang (abschaltbar unter Einstellungen
 
 | Eintrag | Inhalt |
 |---|---|
-| Programme | Werkzeuge (Rechner, CD-Wiedergabe, MS-DOS, Paint, Editor), Internet (Internet, Terminal, Software-Archiv, Nachrichten, Wetter), Spiele (Minesweeper, Solitär), Arbeitsplatz und eigene Programme |
+| Programme | Werkzeuge (Rechner, CD-Wiedergabe, Paint, Editor, Notizzettel, Termine), Systemprogramme (MS-DOS, ProDOS, Systemmonitor, Laufwerke, ScanDisk, Defragmentierung, Geräte-Manager, Suchen, Laufwerk sichern, Task-Manager), Internet (Internet, Terminal, Software-Archiv, Nachrichten, Wetter), Spiele (Minesweeper, Solitär), Arbeitsplatz und eigene Programme |
 | Dokumente | die 8 zuletzt geöffneten Dateien |
 | Zubehör | alle Schreibtischzubehöre (NDAs) aus `*:System:Desk.Accs` |
 | Einstellungen | Systemsteuerung |
@@ -156,6 +209,22 @@ Datei `NAME.PO`. Ein Fenster zeigt den Fortschritt; danach öffnet eine Taste od
 Ordner. Esc bricht ab. Namen werden ProDOS-tauglich gemacht (15 Zeichen, Buchstabe vorn).
 Unterstützt: unkomprimiert, LZW/1 und LZW/2 (ShrinkIt, GS/ShrinkIt); alte Squeeze-Archive werden übersprungen.
 
+**ShrinkIt-Archive packen:** Datei oder Ordner markieren, dann Datei > **Komprimieren (ShrinkIt)** (auch im
+Kontextmenü). Neben dem Original entsteht `NAME.SHK` (Typ $E0/$8002) mit allen Dateien und Unterordnern,
+Dateityp, Zusatztyp, Datum und Ressourcenzweig. Gepackt wird wie bei GS/ShrinkIt mit LZW/2; das Archiv
+lässt sich mit ShrinkIt, GS/ShrinkIt, NuLib2 oder CiderPress öffnen. Das Fenster zeigt den Fortschritt und
+am Ende, wie viel kleiner es geworden ist. Esc bricht ab.
+
+![Komprimieren](screenshots/shrinkit_pack.png)
+
+**Diskettenabbilder auf Diskette schreiben:** Doppelklick auf ein Abbild mit 140 KB oder 800 KB
+(`.po`, `.2mg`, `.dsk`, `.do`). Das Fenster zeigt die passenden Laufwerke (nur Wechselmedien mit derselben
+Größe, nie das Laufwerk, auf dem das Abbild liegt). „Schreiben“ warnt zuerst, dass alles auf der Diskette
+verloren geht; ein zweites „Schreiben“ beschreibt sie. `.dsk`/`.do` (DOS-3.3-Reihenfolge) werden dabei richtig
+umsortiert. So entstehen aus Software aus dem Netz echte Disketten.
+
+![Abbild schreiben](screenshots/disk_image.png)
+
 **Markieren:** Klick, Shift- oder Apfel-Klick für mehrere Objekte, Strg-A für alles.
 
 **Bearbeiten**
@@ -189,6 +258,8 @@ Textdateien zeigt das Fenster den Anfang des Textes, bei Bildern eine farbige Mi
 - **Bilder** im Format $C1, gepackt ($C0/0001) oder Apple Preferred ($C0/0002) erscheinen bildschirmfüllend.
   Taste B öffnet das Bild in Paint.
 - **Klangdateien** ($D8) werden abgespielt.
+- **WAV-Dateien** (`.wav`, 8 oder 16 Bit, Mono oder Stereo) öffnen die **Medienwiedergabe** mit Abspielen und
+  Stopp (Leertaste). Klänge bis 512 KB.
 
 **Papierkorb**
 
@@ -226,9 +297,28 @@ Start > Einstellungen oder das Symbol in der Schnellstartleiste.
 | Deutsch / English | Sprache der Oberfläche |
 | Netzwerk | Netzwerkkarte, Adressen, Proxy (siehe Abschnitt 5) |
 | Weitere… | Apples Kontrollfelder (für Kontrollfelder anderer Hersteller) |
+| Beschleuniger | erkannte Karte und alle Einstellungen, die sie im laufenden Betrieb erlaubt (seit 2.2.2, siehe unten) |
 
 Bedienung auch mit Pfeiltasten, Return und Esc. Die Werte stehen im Battery-RAM bzw. in
 `*:System:GSOS95.PREFS`.
+
+**Beschleuniger (seit 2.2.2):** oben Karte, Tempo mit **-**/**+** (auch Tasten - und +), „Tempo beim Start
+einstellen“ und ob DMA möglich ist (wichtig für CD über SCSI); unten der IIgs-Takt (schnell / 1 MHz,
+Knopf *Umschalten* oder Taste T). Je nach Karte:
+- **AppleSqueezer** (v1, GS, GS Turbo): Tempo in den Stufen ihres Kontrollfelds (GS 3/5/8/10/14 MHz,
+  GS Turbo 2,8/7/16/24/48 MHz), Kernversion, Beschleunigung/RAM/XRAM (nur Anzeige), SD-Karte und Zahl der
+  eingebundenen Abbilder, beim Turbo Brücke J2 bzw. Notfall-Kern, Knopf *HDMI-Anzeige* (Turbo) und
+  *Gespeichertes Tempo* (holt das im Flash gespeicherte Tempo zurück). Beschleunigung, RAM und XRAM
+  stehen im Flash der Karte; der Programmer's Guide des Herstellers rät ausdrücklich davon ab, den Flash aus
+  eigenen Programmen zu beschreiben (ein Fehler kann die Karte lahmlegen). Diese drei stellt man deshalb
+  im AppleSqueezer-CDA ein (Ctrl-Apfel-Esc, seit Kern 15 bzw. 26 in der Karte eingebaut) oder in ihrem
+  Kontrollfeld; sie wirken nach Ctrl-Apfel-Reset.
+- **ZipGS:** Tempo 6,25–100 %, Kästchen Karte eingeschaltet, Folgt dem IIgs-Takt, Paddle-, Zähler-,
+  externe und Lautsprecher-Verzögerung, Sprachkarten-RAM cachen, Verzögerung je Steckplatz 1–7,
+  Cachegröße. Die Schalter wirken sofort und werden beim nächsten Start wieder gesetzt.
+- **TransWarp GS:** Firmware-Version, Cache, höchstes Tempo; Tempo in den Stufen der Karte, Daten-Cache,
+  „Bremsen bei gesperrten Interrupts“ (IRQ-Logik), Knopf *Werte der Karte laden* (Einstellungen ihres
+  Kontrollfelds). Die TransWarp GS wird über ihre Firmware erkannt; ungetestet auf echter Hardware.
 
 ---
 
@@ -283,7 +373,11 @@ Speichern (Diskette).
 - Überschriften, Listen, Tabellen, Zitate und vorformatierter Text; Umlaute aus UTF-8, Latin-1 und Windows-1252.
 - **Bilder** in der Seite (bis 8): GIF direkt, JPEG/PNG/WebP über den freien Dienst wsrv.nl als kleines GIF (auch von https-Seiten ohne TLS-Karte). Ein Klick zeigt sie groß, Esc überspringt das Laden.
 - **Formulare:** Textfelder, Passwortfelder (mit Sternchen), Ankreuz- und Optionsfelder zum Anklicken, Auswahllisten, Knöpfe; GET und POST.
-- **JavaScript** (klein, wie in den 90ern): `document.write`, `alert`/`confirm`, `onclick`, `onsubmit`, `onload`, `javascript:`-Links, Formularfelder lesen und setzen. Siehe unten.
+- **JavaScript** (klein, wie in den 90ern): `document.write`, `alert`/`confirm`, `onclick`, `onsubmit`, `onload`, `onmouseover`, `setTimeout`, `javascript:`-Links, Formularfelder lesen und setzen, Bilder austauschen. Siehe unten.
+- **Statuszeile:** Zeigt die Maus auf einen Link, steht dessen Adresse unten in der Statuszeile (wie bei Netscape).
+- **90er-Extras:** `<marquee>` läuft als Laufschrift durchs Fenster, `<blink>` blinkt, `<table border>` bekommt Rahmenlinien, und `<img align=left>` bzw. `align=right` stellt ein Bild neben den Text, der daneben umbricht.
+
+![Homepage im Stil der 90er](screenshots/browser_retro.png)
 - **Datei hochladen:** Ein Feld „Datei“ (`<input type=file>`) nimmt einen Pfad auf dem IIgs auf (z. B. `*:SYSTEM:README`); beim Absenden geht die Datei als `multipart/form-data` an den Server (in Stücken von 1 KB, auch große Dateien).
 - **Mehrere Seiten (Reiter):** Strg-T öffnet einen neuen Reiter mit der Startseite, Strg-N wechselt zum nächsten, Strg-W schließt den aktuellen (bis zu drei Reiter). Der Titel zeigt „(2/3)“. Jeder Reiter behält Adresse, Verlauf und Seite.
 - **Suchen auf der Seite:** Strg-F (oder `/Wort` in die Adresszeile), Strg-G sucht weiter. Groß-/Kleinschreibung egal.
@@ -318,7 +412,16 @@ wird wie bisher ohne Skript gezeigt.
   Dateien (`<script src=...>`) werden nicht geladen.
 - **Ereignisse:** `onclick` bei Links und Knöpfen (auch `<input type=button>`, außerhalb eines Formulars),
   `onsubmit` bei Formularen (`return false` hält das Absenden an), `onload` bei `<body>`,
-  `href="javascript:..."`. Maus-Überfahren (`onmouseover`) und Zeitgeber (`setTimeout`) gibt es nicht.
+  `href="javascript:..."`, `onmouseover` und `onmouseout` bei Links.
+- **Bildwechsel (Rollover):** `document.NAME.src = "bild2.gif"`, `document.images[0].src` oder
+  `document.images["NAME"].src` tauscht ein Bild der Seite aus. `var b = new Image(); b.src = "an.gif";`
+  lädt ein Bild vorab, damit der Wechsel beim Überfahren sofort geht. Einmal geholte Bilder bleiben im
+  Speicher, das Zurückwechseln braucht also kein Netz.
+- **Statuszeile und Zeitgeber:** `window.status = "..."` schreibt in die Statuszeile, `defaultStatus` gilt,
+  wenn die Maus keinen Link berührt. `setTimeout("code", ms)` bzw. `setTimeout(funktion, ms)`,
+  `setInterval` und `clearTimeout`/`clearInterval` (bis vier Zeitgeber) – genug für den klassischen
+  Lauftext in der Statuszeile. Zeitgeber laufen, solange der Browser vorn ist. Zwischen zwei Läufen räumt
+  der Interpreter seinen Speicher auf, damit solche Seiten lange laufen können.
 - **Meldungen:** `alert`, `confirm` und `prompt` zeigen ein Fenster mit OK (und Abbrechen). Return = OK,
   Esc = Abbrechen.
 - **Sprache:** `var`, Funktionen (auch rekursiv), `if`/`else`, `for`, `while`, `do`, `switch`, `break`,
@@ -386,19 +489,153 @@ Laden ab bzw. schließt das Fenster.
 ![Webserver](screenshots/webserver.png)
 
 Start > Programme > Internet > Webserver macht den IIgs zu einem kleinen Webserver im eigenen Netz
-(nur mit der **Uthernet II**). **Starten** (oder S/Return) bringt die Karte ins Netz und lauscht auf
-Port 80; das Fenster zeigt die Adresse, z. B. `http://192.168.1.40/`, die man in jeden Browser im
-selben Netz eintippt.
+(mit der **Uthernet II** oder über **Marinetti**, also z. B. auch mit Uthernet I, LANceGS oder im
+Emulator). **Starten** (oder S/Return) bringt die Karte ins Netz und lauscht auf Port 80; das Fenster
+zeigt die Adresse, z. B. `http://192.168.1.40/`, die man in jeden Browser im selben Netz eintippt.
 
 - Die Seiten liegen im Ordner `*:WEB`. Fehlt er, legt der Server ihn beim ersten Start mit einer
   Beispielseite `INDEX.HTML` an, die man im Editor ändern kann.
+- **Anderer Ordner:** Auf die Zeile „Ordner:“ im Fenster klicken, den Pfad eintippen (z. B.
+  `/FESTPLATTE/HOMEPAGE` oder `*:WEB`; `/` wird zu `:`) und Return drücken; Esc bricht ab. Der Ordner
+  wird in `*:SYSTEM:GSOS95.WEBSRV` gemerkt.
+- **Besucherzähler:** Steht in einer `.HTML`-Datei `<!--#counter-->`, setzt der Server dort die
+  Besuchernummer ein; `<!--#date-->` wird zu Datum und Uhrzeit. Der Zähler wird beim Anhalten gemerkt.
+- **Gästebuch:** `/guestbook` (oder `/gaestebuch`) zeigt ein Formular und die bisherigen Einträge.
+  Besucher tragen Namen und Text ein; die Einträge stehen in `GUESTBOOK.TXT` im Seitenordner (HTML,
+  sicher umgesetzt).
+- **Statusseite:** `/status` zeigt Uhrzeit, Laufzeit, Abrufe, Besucher, gesendete KB, freien Speicher,
+  Ordner und Netz.
+
+![Gästebuch des IIgs im Browser](screenshots/webserver_guestbook.png)
 - Ein Ordner zeigt seine `INDEX.HTML` (oder `INDEX.HTM`), sonst eine Liste der Dateien mit Größe.
 - Dateitypen nach der Endung: `.html`/`.htm`, `.txt`, `.gif`, `.jpg`, `.png`, `.css`, `.js`;
   Textdateien ohne Endung gehen als Text, alles andere als Download.
 - Das Fenster zählt die Abrufe und zeigt die letzten fünf (Methode, Pfad, Antwort). Der Server läuft
   weiter, wenn das Fenster zu ist; **Anhalten** beendet ihn.
-- Grenzen: eine Verbindung zur selben Zeit, nur GET und HEAD, Pfade nur innerhalb von `*:WEB`. Während
-  eine Datei verschickt wird, steht die Oberfläche kurz.
+- Grenzen: eine Verbindung zur selben Zeit, GET und HEAD (POST nur fürs Gästebuch), Pfade nur
+  innerhalb des Seitenordners. Während eine Datei verschickt wird, steht die Oberfläche kurz.
+
+### Chat
+
+![Chat](screenshots/chat.png)
+
+Start > Programme > Internet > **Chat** schickt kurze Nachrichten von IIgs zu IIgs im eigenen Netz –
+wie WinPopup bei Windows 95. Beim Öffnen geht die Karte ins Netz und wartet auf Port **6502**
+(Empfang mit der **Uthernet II** oder über **Marinetti**; Senden geht mit jeder Netzwerkkarte).
+
+- **An:** die Adresse des anderen IIgs (z. B. `192.168.1.41`, auch ein Rechnername). Die eigene
+  Adresse steht in der Zeile „Empfang:“.
+- **Name:** so erscheinen die eigenen Nachrichten beim anderen (Standard „IIgs“).
+- Unten die Nachricht eintippen, **Return** oder **Senden** schickt sie. Pfeil hoch/runter oder ein
+  Klick wechseln das Feld.
+- Kommt eine Nachricht, springt das Fenster nach vorn und piept – auch wenn es zu war. Ist „An:“
+  noch leer, wird die Adresse des Absenders eingetragen, man kann also gleich antworten.
+- Gegenstelle und Name werden in `*:SYSTEM:GSOS95.CHAT` gemerkt. Esc schließt das Fenster; der
+  Empfang läuft weiter.
+- Ist der andere nicht erreichbar, steht das rot im Fenster und der Text bleibt stehen.
+
+### GS Messenger
+
+Start > Programme > Internet > **GS Messenger** (seit 2.1.98) schickt Sofortnachrichten wie ein Messenger
+um 2002. Er benutzt IRC: Alle, die gerade im Kanal **#gsos95** auf **irc.libera.chat** sind, stehen in der
+Kontaktliste – andere GS/OS95-Rechner ebenso wie Leute mit einem normalen IRC-Programm.
+
+- **Anmelden:** Seit 2.1.99 stehen die Schritte im blauen Kopf (Netzwerk startet, Suche Server, Verbinde); klappt etwas nicht, steht die Meldung mit Fehlernummer rot unter dem Knopf (1 keine Karte, 3 Name unbekannt, 4 abgelehnt, 5 Zeitüberschreitung, 11 Marinetti). Anzeigenamen eintippen (höchstens 16 Zeichen, keine Leerzeichen), Return oder *Anmelden*.
+  Ist der Name schon vergeben, wird ein `_` angehängt.
+- **Kontaktliste:** Gruppen *Online* und *Nicht online*. Das Männchen zeigt den Status: grün online,
+  rot beschäftigt, gelb abwesend, grau nicht mehr da. Pfeile wählen, Doppelklick, Return oder *Nachricht*
+  öffnet ein Gespräch.
+- **Eigener Status:** Klick auf den blauen Kopf wechselt Online → Beschäftigt → Abwesend.
+- **Gespräch:** eigenes Fenster je Kontakt (bis 4). Oben der Verlauf („Daniel sagt:“), unten die Eingabe;
+  Return oder *Senden* schickt. Darunter steht „… schreibt gerade eine Nachricht“ bzw. die Uhrzeit der letzten
+  Nachricht. Umlaute gehen in beide Richtungen. Lange Nachrichten werden zwischen ganzen Wörtern umbrochen.
+- **Verlauf zurückblättern:** jedes Gespräch hebt die letzten 100 Zeilen auf. Pfeil hoch/runter oder die
+  Bildlaufleiste rechts im Verlauf blättern (Pfeile: eine Zeile, in die Leiste klicken: eine Seite). Kommt beim
+  Zurückblättern eine neue Nachricht, bleibt die Ansicht stehen; eigenes Senden springt wieder nach unten.
+- **Dateien senden (seit 2.2.2):** Knopf *Datei…* zeigt im Gespräch eine Dateiliste (Startlaufwerk;
+  Ordner mit „:“, Pfeile, Return/zweiter Klick öffnet bzw. bietet an, Entf eine Stufe höher, Esc schließt).
+  Der andere sieht „… möchte Ihnen senden: NAME (n KB)“ mit *Annehmen*/*Ablehnen* (Return/J bzw. N/Esc).
+  Die Datei geht in Stücken über den IRC-Server (eine Zeile je Sekunde, etwa 11 KB pro Minute), mit
+  Fortschritt in Prozent in der Statuszeile; Esc bricht ab. Empfangene Dateien landen in **\*:EMPFANGEN**
+  (gleicher Name, sonst mit Ziffer am Ende), Dateityp und Hilfstyp bleiben erhalten; eine Prüfsumme sichert
+  den Inhalt. Geht nur zwischen GS-Messenger-Teilnehmern, eine Übertragung zugleich.
+- **Smileys:** 30 Bildchen. Der Knopf mit dem Gesicht zwischen *Anstupsen* und *Senden* öffnet eine Auswahl;
+  ein Klick setzt das Kürzel ins Eingabefeld. Kürzel: `:-)` `;-)` `:-(` `:-D` `:-P` `:-O` `8-)` `:-S` `:'(`
+  `:-@` `:-*` `XD` `:-|` `:-$` `O:-)` `>:-)` `<3` `</3` `(y)` `(n)` `(#)` Sonne `(c)` Kaffee `(f)` Blume
+  `(g)` Geschenk `(b)` Bier `(t)` Telefon `(*)` Stern `(8)` Musik `|-)` müde `(^)` Torte. Gesendet wird das
+  Kürzel als Text; echte Emojis von PC oder Handy (😀 ❤️ 👍 …) erscheinen als das passende Bildchen.
+
+
+  | | Bedeutung | Kürzel | | Bedeutung | Kürzel |
+  |:---:|---|---|:---:|---|---|
+  | <img src="screenshots/en/emo/e01.png" width="18" alt="lächelt"> | lächelt | `:-)` `:)` `=)` | <img src="screenshots/en/emo/e02.png" width="18" alt="zwinkert"> | zwinkert | `;-)` `;)` |
+  | <img src="screenshots/en/emo/e03.png" width="18" alt="traurig"> | traurig | `:-(` `:(` | <img src="screenshots/en/emo/e04.png" width="18" alt="grinst"> | grinst | `:-D` `:D` |
+  | <img src="screenshots/en/emo/e05.png" width="18" alt="Zunge"> | Zunge | `:-P` `:P` | <img src="screenshots/en/emo/e06.png" width="18" alt="staunt"> | staunt | `:-O` `:O` |
+  | <img src="screenshots/en/emo/e07.png" width="18" alt="cool"> | cool | `8-)` `B-)` | <img src="screenshots/en/emo/e08.png" width="18" alt="verwirrt"> | verwirrt | `:-S` `:S` |
+  | <img src="screenshots/en/emo/e09.png" width="18" alt="weint"> | weint | `:'(` `;-(` | <img src="screenshots/en/emo/e10.png" width="18" alt="wütend"> | wütend | `:-@` `:@` `>:(` |
+  | <img src="screenshots/en/emo/e11.png" width="18" alt="Kuss"> | Kuss | `:-*` `:*` | <img src="screenshots/en/emo/e12.png" width="18" alt="lacht"> | lacht | `XD` `xD` |
+  | <img src="screenshots/en/emo/e13.png" width="18" alt="neutral"> | neutral | `:-\|` `:\|` | <img src="screenshots/en/emo/e14.png" width="18" alt="verlegen"> | verlegen | `:-$` `:$` |
+  | <img src="screenshots/en/emo/e15.png" width="18" alt="Engel"> | Engel | `O:-)` `O:)` | <img src="screenshots/en/emo/e16.png" width="18" alt="Teufel"> | Teufel | `>:-)` `>:)` `3:)` |
+  | <img src="screenshots/en/emo/e17.png" width="18" alt="Herz"> | Herz | `<3` `(l)` | <img src="screenshots/en/emo/e18.png" width="18" alt="gebrochenes Herz"> | gebrochenes Herz | `</3` `(u)` |
+  | <img src="screenshots/en/emo/e19.png" width="18" alt="Daumen hoch"> | Daumen hoch | `(y)` | <img src="screenshots/en/emo/e20.png" width="18" alt="Daumen runter"> | Daumen runter | `(n)` |
+  | <img src="screenshots/en/emo/e21.png" width="18" alt="Sonne"> | Sonne | `(#)` | <img src="screenshots/en/emo/e22.png" width="18" alt="Kaffee"> | Kaffee | `(c)` |
+  | <img src="screenshots/en/emo/e23.png" width="18" alt="Blume"> | Blume | `(f)` `@}->--` | <img src="screenshots/en/emo/e24.png" width="18" alt="Geschenk"> | Geschenk | `(g)` |
+  | <img src="screenshots/en/emo/e25.png" width="18" alt="Bier"> | Bier | `(b)` | <img src="screenshots/en/emo/e26.png" width="18" alt="Telefon"> | Telefon | `(t)` |
+  | <img src="screenshots/en/emo/e27.png" width="18" alt="Stern"> | Stern | `(*)` | <img src="screenshots/en/emo/e28.png" width="18" alt="Musik"> | Musik | `(8)` |
+  | <img src="screenshots/en/emo/e29.png" width="18" alt="müde"> | müde | `\|-)` `I-)` | <img src="screenshots/en/emo/e30.png" width="18" alt="Torte"> | Torte | `(^)` |
+- **Anstupsen:** lässt beim anderen das Gesprächsfenster wackeln (nur zwischen GS-Messenger-Teilnehmern;
+  ein IRC-Programm zeigt eine CTCP-Meldung).
+- Kommt jemand in den Kanal, erscheint unten rechts kurz „… ist jetzt online“ mit einem Ding.
+- Das Fenster darf zu sein: man bleibt angemeldet, neue Nachrichten öffnen das Gespräch. *Abmelden* trennt.
+- Der Messenger hat seine **eigene Verbindung** (Uthernet II: Socket 2, Marinetti, CoGS); der Browser bleibt
+  frei. Mit FujiNet oder WLAN-Modem geht er nicht (nur eine Verbindung). Alles geht unverschlüsselt über Port 6667.
+
+### Netzwerkumgebung
+
+![Netzwerkumgebung](screenshots/network.png)
+
+Start > Programme > Internet > **Netzwerkumgebung** zeigt alle GS/OS95-Rechner im eigenen Netz, wie bei
+Windows 95. Beim Öffnen wird der eigene Rechner sichtbar (Chat-Empfang an) und sucht die anderen:
+
+- mit der **Uthernet II** per Rundsendung an alle (Antwort in gut zwei Sekunden),
+- mit jeder Karte durch eine Nachfrage an gespeicherte oder eingetragene Adressen (unten „Adresse:“
+  eintippen und „Hinzufügen“).
+
+Erreichbare Rechner stehen schwarz, nicht erreichbare grau. Auch wer einem eine Chat-Nachricht schickt,
+wird eingetragen. Die Liste steht in `*:SYSTEM:GSOS95.NETZ`.
+
+- **Doppelklick** oder **Chat**: Chat mit diesem Rechner.
+- **Ordner**: seine Freigabe (siehe unten).
+- **Spiel**: lädt ihn zu Schiffe versenken ein.
+- **Suchen**: noch einmal suchen.
+
+### Ordnerfreigabe
+
+![Freigabe](screenshots/share.png)
+
+Läuft auf einem IIgs der [Webserver](#webserver), ist sein Ordner im Netz **freigegeben**. In der
+Netzwerkumgebung öffnet „Ordner“ ein Fenster mit diesem Ordner wie im Explorer: Doppelklick auf einen
+Ordner öffnet ihn, Rücktaste oder „Nach oben“ geht zurück. Doppelklick auf eine Datei oder „Kopieren“ holt
+sie nach `*:Downloads` – mit Dateityp und Zusatztyp, also auch Programme, Bilder und Klänge.
+
+### Schiffe versenken
+
+![Schiffe versenken](screenshots/battleships.png)
+
+Start > Programme > Spiele > **Schiffe versenken** spielt gegen den Computer; aus der Netzwerkumgebung
+(„Spiel“) gegen einen zweiten IIgs. Jede Seite hat fünf Schiffe (5, 4, 3, 3 und 2 Felder), zufällig verteilt.
+Klick ins rechte Feld schießt: weiß ist Wasser, rot ein Treffer, schwarz ein versenktes Schiff. Nach einem
+Treffer darf man noch einmal. Wer eingeladen wird, bekommt das Spiel mit Piepen nach vorn, und der
+Einladende beginnt. „Neues Spiel“ startet neu (im Netz mit neuer Einladung).
+
+### Klänge
+
+GS/OS95 hat jetzt Systemklänge: ein Ding für Chat-Nachrichten und Einladungen, Bumm und Platsch bei
+Schiffe versenken, ein Tada, wenn ein Archiv gepackt oder eine Diskette geschrieben ist. Sie werden beim
+Abspielen erzeugt und brauchen keinen Platz auf der Platte. Ist der Ton in den Einstellungen aus, bleibt es
+still.
+
+![Medienwiedergabe](screenshots/media_player.png)
 
 ### E-Mail
 
@@ -569,7 +806,7 @@ Bilder öffnen: im Bildbetrachter die Taste B drücken, oder im Browser Strg-P f
 
 | Programm | Bedienung |
 |---|---|
-| **Editor** | Textdateien bis 32000 Zeichen, Umbruch am Fensterrand, Umlaute. Pfeile, Apfel-Pfeile (Zeilenanfang/-ende, Seite), Wahl-Pfeile (Wort), Delete, Strg-D (rechts löschen), Klick setzt den Cursor. **Markieren:** Ziehen mit der Maus, Shift-Klick, Shift mit den Pfeiltasten, Apfel-A alles. **Ablage:** Apfel-C, Apfel-X, Apfel-V. **Suchen:** Apfel-F (groß/klein egal), Apfel-G weitersuchen, Apfel-R alle ersetzen. **Apfel-Z** macht Tippen oder Löschen rückgängig (nochmal: wiederherstellen). **Apfel-P** druckt auf `.PRINTER`. Apfel-E fügt eine E-Mail-Vorlage ein, Apfel-M sendet. Apfel-S speichert (neue Texte fragen nach dem Pfad), Apfel-N neu, Esc schließt (fragt bei Änderungen). Gespeichert wird mit CR als Zeilenende |
+| **Editor** | Textdateien bis 32000 Zeichen, Umbruch am Fensterrand, Umlaute. Pfeile, Apfel-Pfeile (Zeilenanfang/-ende, Seite), Wahl-Pfeile (Wort), Delete, Strg-D (rechts löschen), Klick setzt den Cursor. **Markieren:** Ziehen mit der Maus, Shift-Klick, Shift mit den Pfeiltasten, Apfel-A alles. **Ablage:** Apfel-C, Apfel-X, Apfel-V. **Suchen:** Apfel-F (groß/klein egal), Apfel-G weitersuchen, Apfel-R alle ersetzen. **Apfel-L** geht zu einer Zeilennummer. **Apfel-Z** macht Tippen oder Löschen rückgängig (nochmal: wiederherstellen). **Apfel-P** druckt auf `.PRINTER`. Apfel-E fügt eine E-Mail-Vorlage ein, Apfel-M sendet. Apfel-S speichert (neue Texte fragen nach dem Pfad), Apfel-N neu, Esc schließt (fragt bei Änderungen). Gespeichert wird mit CR als Zeilenende |
 | **Datum/Uhrzeit** | Klick auf die Uhr: Monatskalender (heute blau), Zifferblatt, Datum ausgeschrieben. Pfeile blättern Monate, Pfeil hoch/runter Jahre, H springt zu heute, „Ändern…“ stellt die Uhr |
 | **Rechner** | 16 Stellen. Ziffern, `+ - * /`, Return oder `=`, `%`. W Wurzel, Q Quadrat, R 1/x, ! Fakultät, P Pi, N Vorzeichen, Speichertasten. Esc löscht, zweimal Esc schließt. **Wissenschaftlich:** F schaltet die obere Tastenreihe auf sin, cos, tan (Grad), ln, log und x^y um; Tasten S, O, T, L, G, Y, dazu X für e hoch x |
 | **Notizzettel** | Start > Programme > Werkzeuge > Notizzettel. Gelber Zettel oben rechts: tippen, Return für eine neue Zeile, Löschtaste. Esc speichert und schließt. Der Text bleibt in `*:SYSTEM:GSOS95.NOTIZ` (gespeichert bei Return, Esc und jede Minute) |
@@ -579,6 +816,7 @@ Bilder öffnen: im Bildbetrachter die Taste B drücken, oder im Browser Strg-P f
 | **Hearts** | Start > Programme > Spiele > Hearts. Du gegen Westen, Norden und Osten, Regeln wie unter Windows: drei Karten weitergeben (links, rechts, gegenüber, keine), Kreuz 2 spielt aus, Farbe bedienen, Herz erst ausspielen, wenn Herz gefallen ist, im ersten Stich keine Punkte. Herz 1 Punkt, Pik-Dame 13; wer alle 26 holt, „schießt den Mond“ und die anderen bekommen 26. Bei 100 Punkten ist Schluss, Sieger hat die wenigsten. N neues Spiel |
 | **Flipper** | Start > Programme > Spiele > Flipper. Ein Tisch mit Kuppel, Abschussrinne, drei Bumpern (100 Punkte), zwei Schleudern und drei Rollbahnen oben (je 500 Punkte; alle drei: 2000 Punkte Bonus und höherer Multiplikator bis x5). Links drei Fallziele (je 750 Punkte; alle drei: 5000 Punkte, sie stehen wieder auf; jedes zweite Mal eine Extrakugel). Außen neben den Rückleitungen liegt je ein Auslauf: Dort geht die Kugel verloren. Während des Spiels bleibt der Mauszeiger außerhalb des Tisches sichtbar; ein Klick hält das Spiel an und geht an das angeklickte Fenster (das X schließt den Flipper). Leertaste halten und loslassen = Abzug (je länger, desto kräftiger), Y oder Wahltaste = linker Flipper, - oder Apfeltaste = rechter Flipper, Esc = Pause, N = neues Spiel. Drei Kugeln, der Rekord bleibt bis zum Ausschalten. |
 | **Spider-Solitär** | Start > Programme > Spiele > Spider-Solitär. 104 Karten in zehn Spalten; absteigende Folgen einer Farbe ziehen als Ganzes, jede Karte darf auf eine um eins höhere. Eine fertige Folge König bis As geht von selbst weg, nach acht ist das Spiel gewonnen. Karte anklicken (die Folge ab dort), dann die Zielspalte. „Austeilen“ unten rechts oder Leertaste legt auf jede Spalte eine Karte (keine Spalte darf leer sein). 1, 2 oder 4 wählt die Zahl der Farben, U nimmt den letzten Zug zurück, N startet neu. |
+| **Schiffe versenken** | Siehe [Schiffe versenken](#schiffe-versenken). |
 | **Abfahrt** | Start > Programme > Spiele > Abfahrt. Ein Skispiel: Pfeil links/rechts lenkt in fünf Stufen, Pfeil runter fährt gerade (am schnellsten). Bäumen und Steinen ausweichen, Stürze kosten Zeit. Ab 2000 m kommt der Yeti – wer gerade fährt, entkommt ihm. Leertaste oder Klick startet, Esc hält an, N neues Spiel. |
 | **Solitär** | Klondike wie unter Windows. Karten ziehen, Doppelklick legt ab, Klick auf den Talon zieht. N neues Spiel, U rückgängig, D eine/drei Karten, A alles ablegen |
 | **Minesweeper** | 9 × 9 Felder, 10 Minen. Wahltaste-Klick setzt eine Fahne. Smiley = neues Spiel, die Bestzeit wird gemerkt |
@@ -586,13 +824,88 @@ Bilder öffnen: im Bildbetrachter die Taste B drücken, oder im Browser Strg-P f
 | **Nachrichten** | RSS-/Atom-Feeds als Seite (`about:rss`) |
 | **Software-Archiv** | Asimov-Archiv durchsuchen und herunterladen (`about:archiv`) |
 | **Wetter** | Vorhersage für einen Ort (`about:wetter`) |
-| **Systemmonitor** | Start > Programme > Werkzeuge. Prozessor und Takt, Speicher (gesamt, frei, größter Block), Versionen, Uhr, Belegung jeder Speicherbank und die Karten in den Steckplätzen. Hier sitzt auch der Schalter „Zufällige Abstürze simulieren“. R misst neu, C zeigt den Absturz-Dialog sofort |
+| **Systemmonitor** | Start > Programme > Werkzeuge. Prozessor und Takt, Speicher (gesamt, frei, größter Block), Versionen, Uhr, Belegung jeder Speicherbank und die Karten in den Steckplätzen. Darunter die erkannte Beschleunigerkarte: AppleSqueezer (v1, GS, GS Turbo) mit Kernversion, Tempo, RAM/XRAM und ob DMA möglich ist (die Einstellungen werden nur gelesen), ZipGS mit Tempo in Prozent, Cachegröße und DMA. Eine TransWarp GS wird seit 2.2.2 über ihre Firmware erkannt (Version, Tempo, Cache). Die Knöpfe „-“ und „+“ neben der Karte (oder die Tasten - und +) stellen das Tempo sofort um: AppleSqueezer in den Stufen ihres Kontrollfelds (GS 3/5/8/10/14 MHz, nie langsamer als 3 MHz; GS Turbo 2,8/7/16/24/48 MHz), ZipGS in Schritten von 6,25 %. Ein so gestelltes Tempo ist mit „(eingestellt)“ markiert und gilt bis zum Reset; beim Verlassen von GS/OS95 kommt das gespeicherte Tempo zurück. Ist das Kästchen „merken“ angekreuzt, stellt GS/OS95 das gewählte Tempo bei jedem Start wieder ein (nur wenn dieselbe Kartenart steckt); jede Änderung mit „-“/„+“ wird dann gleich mitgemerkt. T schaltet den IIgs-Takt zwischen schnell und 1 MHz. Beschleunigung, RAM und XRAM der AppleSqueezer haben kein Register für den laufenden Betrieb: dafür das Kontrollfeld der Karte und Ctrl-Apfel-Reset. GS/OS95 schreibt nie in den Flash der Karte. Hier sitzt auch der Schalter „Abstürze simulieren“. R misst neu, C zeigt den Absturz-Dialog sofort |
+| **Task-Manager** | Ctrl-Apfel-Entf oder Start > Programme > Zubehör > Task-Manager. Liste der offenen Fenster, freier Speicher und Zahl der Fenster. Pfeile wählen, Return oder Entf schließt das gewählte Fenster, Esc schließt den Task-Manager |
+| **Laufwerk sichern** | Start > Programme > Zubehör > Laufwerk sichern. Listet die Laufwerke mit Datenträger. Pfeil rechts wählt das Ziel: eine Datei *:ABBILDER:NAME.PO (ProDOS-Abbild, freie Blöcke belegen keinen Platz) oder ein Abbild auf der SD-Karte der AppleSqueezer. Return schreibt das Abbild. Z und danach J spielt das Abbild auf das gewählte Laufwerk zurück (nie auf das Startlaufwerk); danach neu starten |
+| **Tempo pro Programm** | Textdatei *:SYSTEM:GSOS95.TEMPO, eine Zeile je Programm: `NAME=MHz` (Dateiname ohne Pfad, Tempo wie 2,8, 7, 16, 24 oder 48). Startet man ein solches Programm, stellt GS/OS95 die AppleSqueezer vorher auf dieses Tempo; zurück in GS/OS95 gilt wieder das gemerkte Tempo. Zeilen mit `;` sind Kommentare; die mitgelieferte Datei enthält nur Beispiele |
+| **Bilder auf HDMI** | Versuch, nur AppleSqueezer GS Turbo ab Kern 27 mit Grafikfunktion. Doppelklick auf eine .BMP-Datei (256 Farben, 320 Punkte breit, ab 200 Zeilen, unkomprimiert): das Bild erscheint in voller Farbe am HDMI-Ausgang der Karte, der IIgs-Monitor zeigt weiter den Schreibtisch. Pfeil rechts oder Leertaste zeigt die nächste .BMP im selben Ordner, Pfeil links die vorige (rundum), jede andere Taste schaltet zurück. Beispielbilder: Ordner HDMI.BILDER auf dem Startlaufwerk (Mandelbrot, Plasma, Sonnenuntergang, Farbtafel, Farbrad). Ohne passende Karte kommt eine Meldung |
+| **HDMI-Anzeige** | Apfel-H (Schreibtisch oder Explorer) schaltet am HDMI-Ausgang der GS Turbo einen zweiten Bildschirm ein: große Uhr mit Sekunden, Wochentag und Datum, freier Speicher und Zahl der Fenster, sekundengenau nachgeführt. Der IIgs-Monitor läuft normal weiter. Solange sie an ist, öffnen sich IIgs-Bilder (Typ $C1, 32 KB) per Doppelklick auf HDMI; nach dem Bild kehrt die Anzeige zurück. Vor dem Start eines Programms schaltet GS/OS95 sie aus |
+| **Bildschirmfoto** | Apfel-# (Apfel-Umschalt-3) speichert den Schreibtisch als `*:FOTO01.BMP`, `FOTO02.BMP` … (320 × 200, 256 Farben aus den 16 IIgs-Paletten). Am PC zu öffnen oder per Doppelklick auf HDMI |
+| **HDMI: Sterne und Musik** | Das zweite Apfel-H schaltet die HDMI-Anzeige von der Uhr auf einen Sternenflug (Bildschirmschoner), das dritte schaltet sie aus. Läuft Musik (Extras > Musik), zeigt HDMI vier Pegelsäulen in Regenbogenfarben, eine je Kanal |
+| **Selbsttest** (Extras) | Bericht über Build, Speicher, Beschleuniger, Steckplätze und alle Geräte mit Datenträgername; bei CD-Laufwerken, ob die CD als CD-ROM erkannt wird; Hinweis auf ein Absturzprotokoll. M misst zusätzlich RAM-Laufwerk und SD-Karte, S speichert den Bericht als `*:GSOS95.TEST` – die Datei bei Fehlerberichten bitte mitschicken. Pfeile blättern |
+| **Protokoll-Betrachter** (Extras) | zeigt `*:SYSTEM:GSOS95.LOG` (Taste 1) oder `GSOS95.ABSTURZ` (Taste 2); K schreibt beides mit dem Selbsttest als `*:FEHLERBERICHT.TXT` |
+| **Musik** (Extras) | MOD-Spieler für 4-Kanal-Module (Kennung M.K.) über den Ensoniq-Klangchip. **Links** die Dateiliste: Ordner stehen in [ ], [..] geht eine Stufe höher, ganz oben stehen alle Datentraeger; Klick wählt, ein zweiter Klick oder Return öffnet den Ordner bzw. spielt die MOD. ^/v blättern. **Rechts** ein Pegel je Kanal (grün/gelb/rot), Position/Zeile und Lautstärke (0–8). **Knöpfe:** Spielen, Stopp, Weiter, Modus (Einzeln / Alle = der Reihe nach / Zufall, jeweils aus dem angezeigten Ordner), - und +. Tasten: Leertaste Stopp, N weiter, M Modus, -/+ Lautstärke, Entf oder Pfeil links eine Stufe höher, Esc hält an und schließt. Doppelklick auf eine .MOD-Datei im Explorer spielt sie ebenfalls. Die Musik läuft weiter, während man arbeitet. **Seit 2.1.86:** alle ProTracker-Effekte (0 Arpeggio, 1/2/3 Tonhöhe gleiten, 4/6 Vibrato, 5/A Lautstärke gleiten, 7 Tremolo, 8 links/rechts, 9 Sample-Versatz (auf 256-Byte-Seiten angenähert), B/D Sprünge, C Lautstärke, F Tempo, E1–EE inkl. Schleife, Wiederanschlag, Abschneiden, Verzögern, Musterpause; E0, E3, EF ohne Wirkung), Feinstimmung, Stereo L R R L, Module mit 4, 6 oder 8 Kanälen (M.K., 6CHN, 8CHN, OCTA …) und alte Soundtracker-Module mit 15 Instrumenten. Passen die Samples nicht in die 64 KB des Klangchips, werden sie beim Laden halbiert oder geviertelt (etwas dumpfer). **P** schaltet die Musteransicht ein: die Noten um die gerade gespielte Zeile wie in einem Tracker (4 Kanäle). Solange Musik spielt, steht im Infobereich unten rechts eine Note; Klick öffnet die Musik. **Schach (seit 2.1.90):** Start > Programme > Spiele > Schach. *Gegen PC*: Sie spielen Weiß, der Computer antwortet nach einigen Sekunden („Denke …“). *Übers Netz*: Gegner ist die Gegenstelle des Chats; Sie spielen Weiß, beim Gegner öffnet sich das Brett von selbst mit Schwarz unten. Figur anklicken, dann das Zielfeld; Umwandlung immer in eine Dame. *Aufgeben* beendet die Partie, *Drehen* dreht das Brett. **Dateien vergleichen (seit 2.1.90):** zwei Dateien im Explorer markieren, Wahltaste-Klick > *Vergleichen*: Zeilen nur in der ersten Datei rot mit „-“, nur in der zweiten grün mit „+“. **Seit 2.1.89:** Klick auf die Note im Infobereich öffnet den **Mini-Player** über der Uhr: Titel, Position, Fortschritt, Knöpfe Pause/Spielen, Weiter, Stopp und Player (Tasten Leertaste, N, S, P; Esc schließt nur das Fenster). Im großen Player schaltet **O** reihum zwischen Pegel, **Oszilloskop** (Wellenform jedes Kanals) und (seit 2.1.92) **Spektrum** um: 16 Bänder über drei Oktaven, berechnet aus Tonhöhe und Pegel der Kanäle. **Seit 2.1.98:** Die Wiedergabe rechnet nur noch gut halb so viel je Takt (Lautstärke nur bei Änderung schreiben, schnellere Teilung mit Merktabelle, schnelleres Malnehmen); bei 2,8 MHz gehen auch bei 8 Kanälen keine Takte mehr verloren, wenn nebenbei gearbeitet wird. **Seit 2.1.97:** Die **Lautstärkespalte** von S3M/XM bleibt vollständig erhalten (als eigene Ebene neben den Mustern), auch wenn in derselben Zeile ein Effekt steht. Beim Umsetzen erscheint ein Fenster „Umsetzen in MOD …“ mit Balken. **Seit 2.1.96:** Auch **.S3M** (Scream Tracker 3) und **.XM** (FastTracker 2) werden erkannt und beim Laden in ein MOD umgesetzt: die ersten 8 benutzten Kanäle, je Instrument das erste Sample (8 oder 16 Bit, bei 16 Bit das obere Byte), Tonhöhen über C2SPD bzw. relative Note und Feinstimmung, XM-Muster mit anderer Zeilenzahl als 64 werden aufgeteilt. Die meisten Effekte werden in ProTracker-Effekte übersetzt (Tempo, Sprünge, Gleiten, Vibrato, Lautstärke inkl. Lautstärkespalte, Feingleiten, Retrigger, Note aus); was MOD nicht kennt (Hüllkurven, Panning-Gleiten, globale Lautstärke), fällt weg. Das Original bleibt unverändert. **Seit 2.1.95:** Im Modus „Zufall“ kommt jedes Stück des Ordners einmal dran, dann wird neu gemischt. **Seit 2.1.94:** Ansicht und Lautstärke bleiben über einen Neustart erhalten (GSOS95.NET); die Klangspeicher-Seiten 1–7 werden beim Abspielen gesichert, für Samples genutzt und beim Stopp zurückgeschrieben. **Seit 2.1.93:** **S** oder der Knopf **+Spektrum** blendet das Spektrum zusätzlich unter den Balken ein (Balken dann halb so hoch); der Knopf **Ansicht** schaltet wie O weiter. Öffnet sich der kleine Player, wird der große ausgeblendet. **Seit 2.1.92:** Die Note im Infobereich ist immer zu sehen (blau, solange Musik spielt, sonst grau); ohne Musik öffnet ein Klick den Player. Klang: Ein Instrument ohne Note wechselt das Sample erst beim nächsten Anschlag (vorher stimmten danach Tonhöhe und Schleife nicht); die Samples werden dichter im Klangspeicher abgelegt (58 statt 52 KB nutzbar, große Tabellen zuerst, ein Sample belegt nur seine Seiten), dadurch müssen viel seltener Samples verkleinert werden; Samples über 32 KB werden halbiert statt abgeschnitten; alle 32 Oszillatoren werden eingeschaltet. **Schach seit 2.1.97:** fünf Stufen: *Anfänger* (Tiefe 1, jeder zweite Zug zufällig), Leicht, Mittel, Schwer und *Meister* (rechnet nach Stufe Schwer noch 4 Halbzüge tief; reicht die Bedenkzeit von 90 Sekunden nicht, gilt der Zug aus Schwer – ohne Beschleuniger dauert ein Zug dann bis zu zwei Minuten). **Schach seit 2.1.95:** Zieht ein Bauer auf die letzte Reihe, erscheinen rechts vier Knöpfe (Dame, Turm, Läufer, Springer; Tasten D T L S, englisch Q R B N, Esc bricht ab). Die ersten Züge spielt der Computer aus einem kleinen Eröffnungsbuch (12 Eröffnungen, zufällig gewählt). Dreifache Stellungswiederholung und 50 Züge ohne Bauernzug und Schlag beenden die Partie remis. **Schach seit 2.1.94:** Rechts steht die Zugliste (letzte 13 Züge, z. B. „3 d1h5 b8d7“), darunter die geschlagenen Figuren je Seite (W:/S:, D T L S B). **Sichern** (Taste S) legt die Partie gegen den PC in *:System:GSOS95.SCHACH ab, **Laden** (Taste L) holt sie zurück (Stellung, Zugliste, Stufe; nicht im Netzspiel). **Schach seit 2.1.92:** *Zurück* (oder Taste U) nimmt den eigenen Zug und die Antwort des Computers zurück (bis 40 Halbzüge, nur gegen den PC); *Stufe* wechselt Leicht (1 Halbzug Suchtiefe), Mittel (2) und Schwer (3, ohne Beschleuniger deutlich langsamer). Läuft Musik, wählt der Bildschirmschoner die **Fliegenden Fenster**, deren Tempo dem Pegel folgt. **Seit 2.1.87:** über der Liste die Knöpfe **Hoch** (eine Stufe höher) und **Laufwerke** (alle Datenträger); Ordner und Laufwerke öffnen mit einem Klick, eine MOD spielt beim zweiten Klick. Erkannt werden Dateien mit der Endung .MOD und Amiga-Namen wie MOD.TITEL, bis 96 Einträge je Ordner und Module bis 1,25 MB. Module mit mehr als 8 Kanälen (z. B. 28CH) werden mit „Zu viele Kanäle“ abgelehnt. Der Klang ist korrigiert: richtige Tonhöhe auch bei langen Samples, Schleifen ohne Lücke; passt nicht alles in den Klangchip, wird nur das größte Sample verkleinert. Fünf eigene Beispiele liegen in MUSIK |
+| **Lupe** (Extras) | zeigt die Umgebung des Mauszeigers vierfach vergrößert im Lupenfenster; - schaltet auf zweifach, + zurück |
+| **Zeichentabelle** (Extras) | alle Zeichen der Systemschrift. Pfeile und Return oder Klick sammeln Zeichen in der Zeile unten, Entf löscht das letzte, Apfel-C oder „Kopieren“ legt die Zeile in die Ablage (Einfügen im Editor mit Apfel-V) |
+| **Designs** (Extras) | Links die zwölf Farbschemata (seit 2.1.92 auch Abendrot, Lavendel, Ozean, Mitternacht), rechts die Hintergrundbilder (IIgs-Bilder Typ $C1, 32 KB, im Ordner `*:HINTERGRUND`, bis 11) mit Vorschau. Ein Klick übernimmt sofort und wird gemerkt. Tastatur: Tab oder Pfeil links/rechts wechselt die Liste, Pfeil hoch/runter wählt. „(kein Bild)“ schaltet das Bild ab. Neun Beispiele liegen bei: Wolken, Kacheln und seit 2.1.92 Sterne, Abendrot, Berge, Wellen, Karo, Marmor, Holz |
+| **Startprüfung** | Wurde GS/OS95 nicht über Beenden verlassen (ausgeschaltet, Absturz), erscheint beim nächsten Start ein Fenster: S startet ScanDisk, W lädt die letzten funktionierenden Einstellungen (beim letzten richtigen Beenden als `GSOS95.PREFS.OK` und `GSOS95.NET.OK` gesichert), A fragt nie wieder, Esc macht weiter |
+| **Uhr per Netz** | Klick auf die Uhr öffnet Datum/Uhrzeit. Das Kästchen „Uhr per Netz“ (oder Taste N) stellt die Uhr bei jedem Start über das Netz (wie sonst beim ersten Seitenaufruf). Nur wenn eine Netzwerkkarte eingerichtet ist; der Start dauert dann ein paar Sekunden länger |
+| **Wöchentliche Sicherung** | In „Laufwerk sichern“ schaltet A für das gewählte Laufwerk und Ziel die automatische Sicherung ein. Beim Start sichert GS/OS95 das Laufwerk, wenn die letzte Sicherung mindestens eine Woche her ist, und meldet das Ergebnis. Noch einmal A schaltet sie aus |
+| **Mehrere Dateien packen** | Mehrfachauswahl (Umschalt-/Apfel-Klick, Strg+A) und dann Datei > Komprimieren (ShrinkIt): alle gewählten Dateien und Ordner kommen in ein Archiv, Ordner mit ihrem Namen davor |
+| **Eigenschaften – Details** | Neue Karte neben „Allgemein“: Dateityp und Hilfstyp, Speicherart (Seedling, Sapling, Tree, erweitert), Daten- und Ressourcenzweig, belegte Blöcke, Fragmente (bei ProDOS selbst nachgezählt: 1 = am Stück) und Zugriffsrechte |
 | **Laufwerke** | Eigenschaften jedes Laufwerks: Dateisystem, belegt, frei, Kapazität und eine Torte in 3D wie bei Windows 95. Pfeil links/rechts wechselt das Laufwerk. Knöpfe für ScanDisk und Defragmentieren |
-| **ScanDisk** | liest die echte ProDOS-Belegungstabelle (nur lesen), zeigt sie als Raster und prüft Bereich für Bereich; am Ende vergleicht es die freien Blöcke mit GS/OS |
-| **Defragmentierung** | zeigt dasselbe Raster und lässt die Bereiche nach vorn wandern wie unter Windows 95 – nur als Vorführung, auf dem Datenträger wird nichts verschoben |
-| **Simulierte Abstürze** | Standard aus. Eingeschaltet erscheint etwa einmal in der halben Stunde „Programm reagiert nicht“ für das vordere Fenster („Beenden“ schließt einfache Fenster, Editor und Paint nie), selten auch der Bluescreen. Nur zum Spaß |
+| **ScanDisk** | liest die echte ProDOS-Belegungstabelle und zeigt sie als Raster. Seit 2.1.92 wählen die Knöpfe **<** und **>** unten links (oder Pfeil links/rechts) das Laufwerk; vorher war es immer das Startlaufwerk. Seit 2.1.95 liest das Defragmentieren jeden geschriebenen Block zurück und vergleicht ihn; vor dem Umstellen eines Ordnereintrags prüft es, dass der Ordnerblock auf der Platte unverändert ist. Bei einer Abweichung bricht es ab, bevor etwas umgestellt wird, und gibt die schon reservierten Zielblöcke wieder frei. Seit 2.1.94 werden beliebig viele Ordner gelesen; kann ScanDisk etwas nicht lesen, steht „Nicht alles gelesen“ da, und verlorene Blöcke gelten dann als „unsicher“ (kein Fehler, R gibt sie nicht frei). Vor R und Defragmentieren fragt ScanDisk jedes Mal „Vorher sichern?“. Seit 2.1.93 zeigt der Fortschrittsbalken die echte Prüfung (geprüfte Blöcke), beim Defragmentieren Prüfung bis zur Hälfte und Zusammenlegen bis zum Ende. Dann läuft es durch alle Ordner und Dateien und vergleicht, welche Blöcke wirklich benutzt werden, mit der Tabelle (siehe [ScanDisk](#scandisk)) |
+| **Defragmentierung** | Laufwerk mit **<** / **>** wählen (seit 2.1.92), prüft zuerst wie ScanDisk und legt dann bei fehlerfreiem ProDOS-Datenträger jede zerstückelte Datei an einem Stück in freien Platz (siehe [ScanDisk](#scandisk)); das Raster zeigt danach die neue Belegung |
+| **Simulierte Abstürze** | Standard aus. Eingeschaltet erscheint etwa einmal in der halben Stunde „Programm reagiert nicht“ für das vordere Fenster („Beenden“ schließt einfache Fenster, Editor und Paint nie), selten auch der Bluescreen. Jeder Absturz nennt eine andere Ausnahme, 24-Bit-Adresse (Bank/Adresse, z. B. `E1/5BD0`) und ein anderes Modul. Nur zum Spaß |
+
+> **CD-Wiedergabe und Beschleunigerkarten:** Die Apple High-Speed-SCSI-Karte überträgt mit **DMA**. Mit
+> Beschleunigern, die kein DMA können, läuft die CD-Wiedergabe deshalb nicht – zum Beispiel mit dem
+> **AppleSqueezer GS**, solange Beschleunigung und Speichererweiterung eingeschaltet sind. Abhilfe:
+> - den Beschleuniger zum CD-Hören abschalten (beim AppleSqueezer GS der „transparente Modus“; dann geht
+>   DMA, aber ohne Beschleunigung und Zusatzspeicher), oder
+> - die SCSI-Karte ohne DMA betreiben: Sie hat dafür einen **Pseudo-DMA-Modus**, in dem der Prozessor die
+>   Daten selbst holt. Umgestellt wird mit dem DMA-Schalter (DIP-Schalter 1 der Karte; welche Stellung „aus“
+>   ist, steht im Handbuch der Karte). Das sollte mit jedem Beschleuniger gehen, ist mit GS/OS95 aber noch
+>   nicht getestet. Ohne DMA wird die Festplatte an dieser Karte etwas langsamer.
+>
+> Ältere **TransWarp GS** sind erst mit dem GAL „2B“ DMA-fähig. Andere Beschleuniger (z. B. ZipGS) sind noch
+> nicht getestet – Erfahrungen bitte melden. Derselbe Hinweis steht in der eingebauten Hilfe (Start > Hilfe).
 
 ![FreeCell](screenshots/freecell.png) ![Hearts](screenshots/hearts.png) ![Flipper](screenshots/pinball.png) ![Systemmonitor](screenshots/sysmon.png) ![Laufwerke](screenshots/drives.png) ![ScanDisk](screenshots/scandisk.png) ![Defragmentierung](screenshots/defrag.png) ![Absturz](screenshots/crash.png)
+
+#### ScanDisk
+
+![ScanDisk mit Fehlern](screenshots/scandisk_check.png)
+
+ScanDisk (Werkzeuge > ScanDisk oder der Knopf im Fenster Laufwerke) prüft ProDOS-Laufwerke **nur
+lesend**. Nach dem Durchgang über das Raster läuft es durch das Hauptverzeichnis und alle
+Unterordner, liest bei jeder Datei die Indexblöcke (auch große Dateien und Dateien mit
+Ressourcenzweig) und hakt jeden benutzten Block ab. Danach vergleicht es das mit der
+Belegungstabelle und zeigt:
+
+- **Geprüft:** Anzahl der Ordner und Dateien
+- **Verlorene Blöcke:** als belegt markiert, aber von keiner Datei benutzt (Platz geht verloren)
+- **Doppelt benutzte Blöcke:** zwei Dateien teilen sich einen Block (eine davon ist beschädigt)
+- **Benutzt, aber als frei markiert:** gefährlich – der Block kann beim nächsten Schreiben
+  überschrieben werden
+- **Einträge mit falscher Blockzahl:** der Ordnereintrag stimmt nicht mit der Datei überein
+- **Ungültige Blockzeiger:** Verweise hinter das Ende des Laufwerks oder unlesbare Blöcke
+
+Zeilen mit Fehlern sind rot. Esc oder ein Klick bricht ab.
+
+**Reparieren (R):** Nach einer Prüfung mit Fehlern behebt die Taste R, was sich gefahrlos beheben
+lässt, und prüft gleich noch einmal. Benutzte, aber als frei markierte Blöcke werden immer als
+belegt eingetragen. Verlorene Blöcke werden freigegeben und falsche Blockzahlen eingetragen, aber
+nur, wenn der Datenträger sonst heil ist (keine doppelt benutzten Blöcke, keine ungültigen Zeiger,
+nichts Unbekanntes wie ein Pascal-Bereich) – sonst könnten Blöcke ungelesener Teile verloren gehen.
+Teilen sich zwei Dateien einen Block, bekommt eine davon eine eigene Kopie (der Inhalt ist dann
+bei beiden gleich; welche Datei vorher recht hatte, kann ScanDisk nicht wissen). Ungültige Zeiger
+bleiben. Danach neu starten. Schreibgeschützte Datenträger meldet ScanDisk.
+
+**Defragmentieren:** prüft zuerst; nur ohne Fehler geht es weiter. Jede zerstückelte Datei (auch mit
+Ressourcenzweig) wird in einen zusammenhängenden freien Bereich kopiert, erst
+danach zeigt der Ordnereintrag auf die neue Stelle, dann werden die alten Blöcke frei. Fällt dabei der
+Strom aus, ist die Datei heil; höchstens bleiben verlorene Blöcke, die ScanDisk mit R freigibt. Danach rücken Dateien, für die weiter vorn Platz ist,
+nach vorn (bis zu vier Durchgänge). **Seit 2.2.2** schiebt er die Platte danach zusammen: jede Lücke
+wird von vorn her mit der größten passenden Datei gefüllt, die weiter hinten liegt; passt keine, rückt die
+Datei hinter der Lücke nach hinten und die Lücke wächst. Am Ende liegen die Dateien vorn und der freie
+Platz hinten am Stück; nur vor Ordnern, die nicht verschoben werden, können kleine Lücken bleiben.
+Der Balken zeigt bis 50 % die Prüfung, bis 75 % das Zusammenlegen und dann, wie weit vorn die Platte
+schon lückenlos ist. Esc bricht zwischen zwei Dateien ab. Danach neu starten.
+
+**Sicherungsfrage (seit 2.1.84):** Vor R und vor dem Defragmentieren fragt GS/OS95, ob das Laufwerk
+erst gesichert werden soll. J öffnet „Laufwerk sichern“, N macht ohne Sicherung weiter, jede andere
+Taste bricht ab. Pro geöffnetem Fenster wird nur einmal gefragt.
 
 ![Editor](screenshots/notepad.png) ![Datum/Uhrzeit](screenshots/calendar.png) ![Solitär](screenshots/solitaire.png) ![Rechner](screenshots/calculator.png) ![CD-Wiedergabe](screenshots/cdplayer.png)
 
@@ -630,6 +943,8 @@ an das zuletzt angeklickte Zubehör, Esc schließt es.
 | | Strg-N / E / D / P | neuer Ordner / umbenennen / löschen / Eigenschaften |
 | | Strg-X / C / V / A | ausschneiden / kopieren / einfügen / alles |
 | | Strg-R / Strg-L | aktualisieren / auswerfen |
+| | Strg-Z | Umbenennen/Verschieben rückgängig (auch Papierkorb; nicht Kopieren und Löschen) |
+| | Ansicht > Zwei Fenster | zwei Explorer-Fenster untereinander (obere/untere Bildschirmhälfte), zum Kopieren per Ziehen (2.1.86) |
 | Textfelder | Wahl-Pfeil | wortweise |
 | | Apfel-Pfeil, Strg-A / Strg-E | Anfang / Ende |
 | Editor | Apfel-S / Apfel-N / Esc | speichern / neu / schließen |
@@ -673,13 +988,14 @@ Die vollständige Liste zeigt Start > Hilfe.
 
 ## 14. Bekannte Grenzen und Tipps
 
-- **Browser:** nur kleines JavaScript im Stil der 90er (kein `onmouseover`, keine Zeitgeber, kein `<script src>`), CSS nur für Fett, Zentrieren und Textfarbe, JPEG/PNG nur über wsrv.nl. Seiten für alte Rechner
+- **Browser:** nur kleines JavaScript im Stil der 90er (kein `<script src>`, vom DOM nur Formulare und Bilder, bis vier Zeitgeber), CSS nur für Fett, Zentrieren und Textfarbe, JPEG/PNG nur über wsrv.nl. Seiten für alte Rechner
   (FrogFind, 68k.news, wiby.me) funktionieren am besten.
 - **https** braucht eine CoGS oder FujiNet, sonst einen Proxy. **SSH** gibt es nur mit der FujiNet.
-- **FTP** geht nicht mit dem WLAN-Modem; Hochladen nicht mit der FujiNet. Der **Webserver** braucht die Uthernet II.
+- **FTP** geht nicht mit dem WLAN-Modem; Hochladen nicht mit der FujiNet. Der **Webserver** braucht die Uthernet II oder Marinetti.
 - **E-Mail/News:** Passwörter stehen im Klartext in `*:System:GSOS95.MAIL` und gehen ohne CoGS
   unverschlüsselt übers Netz.
-- **ScanDisk und Defragmentierung** schauen nur; sie reparieren und verschieben nichts.
+- **ScanDisk** behebt keine ungültigen Zeiger; **Defragmentieren** verschiebt keine Ordner.
+- **HDMI**: der Modus 320 × 240 der Karte wird nicht genutzt (Bilder und Anzeige sind 320 × 200).
 - **Andere Programme:** Optionsfelder, Rollbalken und Menüs behalten Apples Aussehen.
 - **5,25"-Laufwerke** werden erst beim Öffnen gelesen; ein leeres Laufwerk braucht etwa 20 Sekunden.
 - **Speicher:** Browser und Paint holen sich bei Bedarf zusätzlichen Speicher (der Browser eine ganze

@@ -1,0 +1,75 @@
+ASRAMDISK – RAM-Disk-Treiber der AppleSqueezer GS, korrigiert für GS/OS95
+==========================================================================
+
+Herkunft
+--------
+Original: Diskette as_disk-4.po (AppleSqueezer-Downloads), Datei
+RAM.DRIVER/DRIVER.A/ASRAMDISK (Typ $BB, Hilfstyp $0101, 938 Bytes, OMF 2,
+Segment "ASRamdisk"). Der Treiber stammt von den Entwicklern der
+AppleSqueezer (Niek / Antoine Vignau, Brutal Deluxe). Eine Lizenz ist nicht
+angegeben.
+
+asram.s ist ein Neuaufbau nach der Disassemblierung: gleiche Aufrufe, gleiche
+Speicherbelegung (32 MB = 65536 Blöcke in den XRAM-Hauptbänken $00 und $01),
+gleicher Gerätename .ASRAMDISK, gleicher Datenträgername beim Formatieren
+(:AppleSqueezer), Gerätekennung $000E. Version im DIB $1001 (Original $1000).
+
+Bauen:   python3 asram/mkasram.py        -> asram/ASRAMDISK
+Prüfen:  python3 tasdrv.py [ORIGINAL]    (Prüfstand im Emulator, prüft auch
+                                          das Original, wenn angegeben)
+
+Gefundene Fehler im Original (alle im Prüfstand nachgestellt)
+--------------------------------------------------------------
+1. Lesen/Schreiben über die 16-MB-Grenze. Der Treiber setzt die XRAM-Adresse
+   nur einmal pro Aufruf und lässt sie dann mitzählen. Das Fenster zählt nur
+   innerhalb einer 16-MB-Hauptbank (laut Programmierhandbuch darf eine
+   Übertragung nicht über das Bankende laufen, die Adresse ist an der Grenze
+   neu zu setzen). Ein Aufruf über die Blöcke
+   32767/32768 schreibt den zweiten Teil an den Anfang von Bank $00, also auf
+   Block 0/1 – Startblock und Hauptverzeichnis des Datenträgers.
+   Prüfstand: 4 Blöcke ab 32766 → 1024 von 1024 Bytes landen in Block 0/1.
+   Korrektur: Adresse für jeden Block neu setzen.
+2. Formatieren mit gedrückter Apfeltaste löscht 32 MB in einem Zug, ebenfalls
+   über die Bankgrenze. Korrektur: Adresse je Bank neu setzen.
+3. Kein Ende-Test. Geprüft wird nur der Startblock (< 65536), nicht Start +
+   Anzahl. Block 65535 mit 2 Blöcken wird angenommen und schreibt hinter die
+   32 MB in fremden Speicher. Korrektur: Fehler $2D.
+4. Anzahl über 16 MB: der Blockzähler läuft über (32 MB ergibt 0 und damit
+   65536 Durchläufe). Korrektur: Fehler $2C.
+5. Start ohne AppleSqueezer (oder mit Kern < 7) meldet trotzdem Erfolg. Das
+   Gerät bleibt ohne Namen angemeldet; der erste Zugriff meldet
+   „Datenträger gewechselt“ und schaltet den Treiber dann bereit – alle
+   weiteren Zugriffe gehen auf nicht vorhandene Register $E3xxxx.
+   Korrektur: Start meldet Fehler $28 (kein Gerät), GS/OS legt es nicht an.
+6. Die Aufgabe nach dem Start formatiert den Datenträger bei jedem Fehler des
+   Volume-Aufrufs, nicht nur bei „unbekanntes Dateisystem“. Ein doppelter
+   Datenträgername ($57) oder ein E/A-Fehler löscht so den Inhalt – gerade bei
+   DRIVER.A, dessen Inhalt einen Neustart übersteht.
+   Korrektur: nur bei $52 formatieren.
+7. Anzahl 0 meldet Fehler $2C statt „nichts zu tun“. Korrektur: kein Fehler.
+8. Das Datenbank-Register wird nicht zurückgesetzt (PHK/PLB ohne PHB).
+   Korrektur: wird erhalten (vorsorglich, kein beobachteter Fehler).
+
+Unverändert übernommen (Absicht des Originals, kein Fehler)
+------------------------------------------------------------
+- Formatieren löscht den Inhalt nur, wenn die Apfeltaste gedrückt ist
+  (16-Bit-Lesen von $C060/$C061, Bit 15). Sonst schreibt nur das
+  Dateisystem seine Verwaltungsblöcke.
+- Größe 65536 Blöcke. Das ProDOS-Dateisystem nutzt davon höchstens 65535.
+
+DRIVER.B (32/240 MB) wird nicht verwendet. Dort fallen zusätzlich auf:
+240 MB = 15 Hauptbänke $00–$0E, Bank $0E ist laut Handbuch gesperrt; das
+Löschen erfasst nur 13 statt 15 Bänke; kein Bereichstest.
+
+Einbindung in GS/OS95
+---------------------
+Die Datei liegt als SYSTEM:DRIVERS:ASRAMDISK abgeschaltet (Hilfstyp $8101)
+auf dem Abbild. GS/OS95 schaltet sie beim Start ein, wenn eine AppleSqueezer
+mit Kern 7 oder neuer da ist (Meldung: nach dem nächsten Neustart da), und
+ohne AppleSqueezer wieder aus. Der Geräte-Manager zeigt den Zustand.
+
+Rechte
+------
+Der Treiber ist nicht von GS/OS95. Vor einer Veröffentlichung (GitHub,
+öffentliches Abbild) bitte die Zustimmung der AppleSqueezer-Entwickler
+einholen; die gefundenen Fehler können ihnen gemeldet werden.

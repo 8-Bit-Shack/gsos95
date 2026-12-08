@@ -1,13 +1,13 @@
 # 2.1.57: Spider-Solitaer (Fensterart 36)
 from twbase import *
 import twbase
-X5 = 0x311000
+X5 = 0x360000                                   # 2.1.85: Spiele liegen in Bank X9
 def w6(n): return cpu.rd16(X5 + lbl[n])
 def b6(n, i=0): return cpu.mem[X5 + lbl[n] + i]
 def s6(n, v): cpu.wr16(X5 + lbl[n], v)
 def sb(n, i, v): cpu.mem[X5 + lbl[n] + i] = v
 cpu = boot(); settle()
-key(9); key(0x15); key(0x0A); key(0x0A); key(0x15)
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x15)
 for i in range(5): key(0x0A)
 key(0x0D)
 check(w('WIN') == 36, 'Start > Programme > Spiele > Spider (WIN %d)' % w('WIN'))

@@ -4,7 +4,8 @@
 ; Pfeil runter = gerade. Baeume, Steine und Fahnen ausweichen; Stuerze
 ; kosten Zeit. Ab 2000 m kommt der Yeti - wer gerade faehrt, entkommt.
 ; Leertaste/Klick startet, Esc haelt an, N neues Spiel.
-; Spielschleife modal wie beim Flipper (Tasten direkt von $C000).
+; Spielschleife modal wie beim Flipper. Tasten aus der Ereignisschlange
+; (GetNextEvent keyDown/autoKey), sonst von $C000.
 ; ================================================================
 SFKIND = 37
 SF_W   = 200
@@ -364,9 +365,13 @@ sf_play:
         lda #3
 @st:    STAL ZFNT               ; Ticks dieses Bildes
         jsr sf_input
-        LDAL ZFKE
+        LDAL ZFTIN              ; Maus: Klick haelt an (der Klick geht an die
+        bmi @nm                 ; Fenster), Zeiger neben der Piste sichtbar
+        jsr x5_gmouse
+        bcs @pz
+@nm:    LDAL ZFKE
         beq @nk
-        lda #2                  ; Pause
+@pz:    lda #2                  ; Pause
         STAL ZFST
         brl @end
 @nk:    jsr sf_step
@@ -440,18 +445,31 @@ sf_input:
         sbc #2
         STAL ZFDIR
         rts
-@hw:    sep #$20
+@hw:    pha                     ; Taste aus der Ereignisschlange: der Event Manager
+        pea $0028               ; holt sie sonst vor uns aus $C000 (keyDown, autoKey)
+        pea $0000
+        lda EVPTR
+        pha
+        TOOL $0A06              ; GetNextEvent
+        pla
+        beq @c0
+        lda EVREC+2
+        and #$007F
+        ora #$0080
+        bra @k0
+@c0:    sep #$20                ; ohne Event Manager: direkt von $C000
         lda f:$E0C000
         rep #$20
         and #$00FF
         cmp #$80
         bcs @k
         rts
-@k:     STAL ZFKY
+@k:     pha
         sep #$20
         lda f:$E0C010
         rep #$20
-        LDAL ZFKY
+        pla
+@k0:    STAL ZFKY
         cmp #$9B
         bne @k1
         lda #1
@@ -730,3 +748,78 @@ ZFKY:   .res 2
 ZFOX:   .res SF_NO*2
 ZFOY:   .res SF_NO*2
 ZFOT:   .res SF_NO*2
+
+; 2.1.85: Kopie aus pb.inc (Flipper liegt jetzt in X9)
+x5_gmouse:
+        pha                     ; EventAvail(Maustaste, EVREC)
+        pea $0002
+        pea $0000
+        lda EVPTR
+        pha
+        TOOL $0B06
+        pla
+        beq @mv
+        sec
+        rts
+@mv:    lda EVREC+12
+        cmp #320
+        bcc @h
+        lda #319
+@h:     sta TMP
+        lda EVREC+10
+        cmp #200
+        bcc @v
+        lda #199
+@v:     sta TMP2
+        lda TMP                 ; ueber dem Fenster (mit Zeigergroesse)?
+        clc
+        adc #12
+        cmp KL
+        bcc @out
+        lda TMP
+        cmp KR
+        bcs @out
+        lda TMP2
+        clc
+        adc #16
+        cmp KT
+        bcc @out
+        lda TMP2
+        cmp KB
+        bcs @out
+        lda CURVIS
+        beq @r
+        CALL cur_hide
+@r:     clc
+        rts
+@out:   lda CURVIS
+        beq @go
+        lda TMP2
+        cmp MY
+        bne @go
+        lda TMP
+        cmp MX
+        beq @r
+@go:    lda KL                  ; Zeiger nicht am Tisch abschneiden
+        pha
+        lda KR
+        pha
+        lda KT
+        pha
+        lda KB
+        pha
+        CALL clip_full
+        lda TMP2
+        CALL move_to
+        pla
+        sta KB
+        pla
+        sta KT
+        pla
+        sta KR
+        pla
+        sta KL
+        clc
+        rts
+
+; Ausschnitt = Tisch und Anzeige des Fensters, auf dem Schirm, ueber der Taskleiste

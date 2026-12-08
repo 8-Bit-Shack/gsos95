@@ -48,6 +48,148 @@ xf_cd_tick:     jsr cd_tick
         rtl
 xf_vol_bad:     jsr vol_bad
         rtl
+; Art der CD in Geraet A aus dem Inhaltsverzeichnis (erster Titel):
+; A = 1 Audio, 2 Daten, 0 unbekannt (kein SCSI-2-Laufwerk / Fehler)
+xf_cd_kind:     phb
+        phk
+        plb
+        jsr cdl_kind
+        plb
+        rtl
+cdl_kind:
+        sta CDXD
+        ldx #10
+@z:     stz CDB,x
+        dex
+        dex
+        bpl @z
+        jsr cd_cb0
+        lda #$0243              ; READ TOC, MSF, ab dem ersten Titel
+        sta CDCB
+        lda #$0C00              ; 12 Bytes
+        sta CDCB+7
+        lda #$8043
+        ldx #$202D
+        ldy #12
+        jsr cd_scsi
+        stz CDXD
+        bcs @u
+        lda CDB+5               ; ADR/Control des ersten Titels
+        and #$0004
+        bne @d
+        lda #1
+        rts
+@d:     lda #2
+        rts
+@u:     lda #0
+        rts
+
+; INQUIRY an Geraet A (Geraete-Manager): CDIQ = Hersteller + Produkt
+; (Laengenbyte + Text), CDIQT = Geraeteart; C=1 Fehler
+xf_cd_inq:      phb
+        phk
+        plb
+        jsr cdl_inq
+        plb
+        rtl
+; 2.1.82: C=1 wenn Geraet A laut INQUIRY ein CD-ROM-Laufwerk ist (Art 5),
+; auch wenn der Treiber nicht die Kennung $0007 meldet. Nie formatieren.
+xf_cd_isrom:    phb
+        phk
+        plb
+        jsr cdl_inq
+        bcs @n
+        lda CDIQT
+        cmp #5
+        bne @n
+        plb
+        sec
+        rtl
+@n:     plb
+        clc
+        rtl
+; 2.1.80: Antwortet ein CD-Laufwerk unter mehreren Nummern (CD300: auf
+; jeder LUN), legt der SCSI-Treiber mehrere Geraete an. C=1 wenn CD-Geraet
+; A ein Doppel eines frueheren ist (gleicher Steckplatz, gleiche Kennung).
+xf_cd_dup:      phb
+        phk
+        plb
+        jsr cdl_dup
+        plb
+        rtl
+cdl_dup:
+        sta CDUA
+        jsr cdu_info
+        bcs @no
+        lda CDUPB+14
+        sta CDUS
+        lda CDUA
+        jsr cdl_inq
+        bcs @no
+        ldx #40
+@s:     lda CDIQ,x
+        sta CDUQ,x
+        dex
+        dex
+        bpl @s
+        lda #1
+        sta CDUB
+@l:     lda CDUB
+        cmp CDUA
+        bcs @no
+        jsr cdu_info
+        bcs @n
+        lda CDUPB+20
+        cmp #$0007
+        bne @n
+        lda CDUPB+14
+        cmp CDUS
+        bne @n
+        lda CDUB
+        jsr cdl_inq
+        bcs @n
+        ldx #40
+@c:     lda CDIQ,x
+        cmp CDUQ,x
+        bne @n
+        dex
+        dex
+        bpl @c
+        sec                     ; Doppel
+        rts
+@n:     inc CDUB
+        bra @l
+@no:    clc
+        rts
+; DInfo (pCount 8) fuer Geraet A in CDUPB
+cdu_info:
+        sta CDUPB+2
+        lda #8
+        sta CDUPB
+        lda #CDUNB
+        sta CDUPB+4
+        phk
+        phk
+        pla
+        and #$00FF
+        sta CDUPB+6
+        lda #36
+        sta CDUNB
+        pea 0
+        lda CDUPB+6
+        sta 1,s
+        pea CDUPB
+        pea $202C
+        jsl $E100B0
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
+        rts
+CDUA:   .res 2
+CDUB:   .res 2
+CDUS:   .res 2
+CDUPB:  .res 22
+CDUNB:  .res 40
+CDUQ:   .res 42
+
 ; Datentraeger im CD-Laufwerk A? (TEST UNIT READY) -> A = $0010 ja, 0 nein
 xf_cd_tur:      phb
         phk
@@ -76,6 +218,8 @@ CDTRY:  .res 2
 CDGC:   .res 2
 CDSC:   .res 2
 CDXD:   .res 2                  ; Geraet fuer cdl_tur (sonst 0)
+CDIQ:   .res 42                 ; INQUIRY-Kennung fuer den Geraete-Manager
+CDIQT:  .res 2
 CDK:    .res 2                  ; Zaehler: Inhaltsverzeichnis neu versuchen
 CDE:    .res 2                  ; letzter Fehler (GS/OS)
 CDF:    .res 2
@@ -99,6 +243,13 @@ CDL1:   .res 44                 ; Anzeige: Titel
 CDL1R:  .res 24                 ;          Zeit
 CDL2R:  .res 24                 ;          Gesamt
 CDL2P:  .res 2                  ;          Zustandstext (Adresse)
+CDWARN: .res 2                  ; 1 = Beschleuniger ohne DMA und SCSI-Karte
+CDPLE:   .res 2                  ; erster Fehler beim Abspielen (0 = keiner)
+CDPC:   .res 2                  ; dazu: SCSI-Befehl
+CDPS:   .res 4                  ; dazu: Sense-Key, ASC, ASCQ
+CDLB:   .res 8                  ; LBA (32 Bit) + Hilfswerte
+CDLB2:  .res 4                  ; LBA des Endes
+CDPLT:   .res 40                 ; Fehlertext (Laengenbyte + Text) / Hilfswert
 CDL0P:  .res 2                  ;          Zeile 1: Kuenstler/Album oder Hinweis (Adresse)
 CDPB:   .res 18                 ; DStatus/DControl: pcount, dev, code, list, request, transfer
 cdlst:  .res 2                  ; Liste: Version 0
@@ -152,6 +303,10 @@ cds_ne:        .byte cds_ne_e-cds_ne-1,"Titel-Server nicht erreicht"
 cds_ne_e:
 cds_ne_en:     .byte cds_ne_en_e-cds_ne_en-1,"Could not reach the server"
 cds_ne_en_e:
+cds_dma:       .byte cds_dma_e-cds_dma-1,"DMA aus: SCSI-Schalter 1 oben"
+cds_dma_e:
+cds_dma_en:    .byte cds_dma_en_e-cds_dma_en-1,"Turn off DMA: SCSI switch 1 up"
+cds_dma_en_e:
 cds_hint:      .byte cds_hint_e-cds_hint-1,"Taste I: Titelnamen (Internet)"
 cds_hint_e:
 cds_hint_en:   .byte cds_hint_en_e-cds_hint_en-1,"Key I: track names (Internet)"
@@ -176,6 +331,7 @@ cd_gs:  sta CDGC
         lda CDGC
         pha
         jsl $E100B0
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
 
 ; Befehlsbereich loeschen
@@ -269,6 +425,8 @@ cd_tobcd:
 
 ; ---------- Laufwerke suchen (DInfo, Geraetekennung $0007) ----------
 cdl_scan:
+        JSLF xf_acc_cdw         ; Beschleuniger ohne DMA? (Systemmonitor, acc.inc)
+        sta CDWARN
         stz CDN
         lda #1
         sta CDA
@@ -326,6 +484,77 @@ cdl_tur:
         bcc *+5
         lda #0
         rts
+
+cdl_inq:
+        sta CDXD
+        ldx #34                 ; Puffer leeren (Treiber ohne INQUIRY liefern nichts)
+@z:     stz CDB,x
+        dex
+        dex
+        bpl @z
+        jsr cd_cb0
+        lda #36
+        sta CDCB+4
+        lda #$8012
+        ldx #$202D
+        ldy #36
+        jsr cd_scsi
+        stz CDXD
+        stz CDIQ
+        bcs @r
+        lda CDB
+        and #$001F
+        sta CDIQT
+        ldy #0
+        ldx #8
+@c:     cpx #16                 ; Leerzeichen zwischen Hersteller und Produkt
+        bne @c0
+        cpy #0
+        beq @c0
+        lda CDIQ,y
+        and #$00FF
+        cmp #' '
+        beq @c0
+        lda #' '
+        jsr @put
+@c0:    lda CDB,x
+        and #$007F
+        cmp #' '
+        bcc @n
+        cmp #' '
+        bne @p
+        cpy #0                  ; doppelte Leerzeichen weglassen
+        beq @n
+        lda CDIQ,y
+        and #$00FF
+        cmp #' '
+        beq @n
+        lda #' '
+@p:     jsr @put
+@n:     inx
+        cpx #32
+        bcc @c
+@t:     cpy #0                  ; Leerzeichen am Ende weg
+        beq @e
+        lda CDIQ,y
+        and #$00FF
+        cmp #' '
+        bne @e
+        dey
+        bra @t
+@e:     tya
+        sep #$20
+        sta CDIQ
+        rep #$20
+        clc
+@r:     rts
+@put:   cpy #40
+        bcs @pr
+        sep #$20
+        sta CDIQ+1,y
+        rep #$20
+        iny
+@pr:    rts
 
 ; Geraet A ein CD-Laufwerk? C=1 ja
 cdl_isdev:
@@ -403,7 +632,20 @@ cdl_dev:
         ; Hersteller (8) + Produkt (16): Leerzeichen am Ende weg, doppelte zusammen
         ldy #0
         ldx #8
-@c:     lda CDB,x
+@c:     cpx #16                 ; zwischen Hersteller und Produkt ein Leerzeichen
+        bne @c0                 ; (z. B. "MATSHITA" fuellt alle 8 Zeichen)
+        cpy #0
+        beq @c0
+        lda CDNM,y
+        and #$00FF
+        cmp #' '
+        beq @c0
+        sep #$20
+        lda #' '
+        sta CDNM+1,y
+        rep #$20
+        iny
+@c0:    lda CDB,x
         and #$007F
         cmp #' '
         bcs @c2
@@ -848,7 +1090,8 @@ cdl_play:
         jsr cd_isdata
         pla
         bcc @en
-@ee:    tax
+@ee:    sta CDX                 ; Ende (Index des naechsten Titels)
+        tax
         sep #$20
         lda TM,x
         sta CDCB+6
@@ -857,17 +1100,252 @@ cdl_play:
         lda TF,x
         sta CDCB+8
         rep #$20
-        lda #$8047
+        jsr cd_play2            ; PLAY AUDIO MSF, sonst Ersatzbefehle
+        bcs @r
+        bra @ok
 @do:    ldx #$202E
         ldy #0
         jsr cd_scsi
-        bcs @r
+        bcc @ok
+        jsr cd_perr             ; Fehler merken und anzeigen
+        sec
+        rts
+@ok:    stz CDPLE
         lda #1
         sta CDST
         stz CDRM
         stz CDRS
         clc
 @r:     rts
+
+; ---- SCSI-2-Wiedergabe mit Ersatzbefehlen (2.1.72) ----
+; Nicht jedes Laufwerk/jeder Treiber nimmt PLAY AUDIO MSF ($47) an.
+; Reihenfolge: $47 (Start/Ende MSF, schon in CDCB), $48 PLAY AUDIO
+; TRACK/INDEX (CDA .. CDX-1), $45 PLAY AUDIO(10) mit LBA. Jeder Befehl
+; erst mit DControl, sonst mit DStatus (ohne Daten). C=1: alle fehlgeschlagen,
+; CDPLE/CDPS/CDPC beschreiben den ersten Fehler (Anzeige in Zeile 1).
+cd_play2:
+        stz CDPLE
+        lda #$8047
+        jsr cd_cmd0
+        bcs *+5
+        jmp @r
+        jsr cd_perr
+        jsr cd_cb0              ; $48: Titel CDA Index 1 bis Titel CDX-1 Index 99
+        sep #$20
+        lda CDA
+        sta CDCB+4
+        lda #1
+        sta CDCB+5
+        lda CDX
+        dec a
+        sta CDCB+7
+        lda #99
+        sta CDCB+8
+        rep #$20
+        lda #$8048
+        jsr cd_cmd0
+        bcc @r
+        jsr cd_cb0              ; $45: LBA Start, Laenge in Bloecken
+        ldx CDX
+        jsr cd_lba
+        lda CDLB
+        sta CDLB2
+        lda CDLB+2
+        sta CDLB2+2
+        ldx CDA
+        jsr cd_lba
+        lda CDLB2               ; Laenge = Ende - Start (hoechstens $FFFF)
+        sec
+        sbc CDLB
+        tay
+        lda CDLB2+2
+        sbc CDLB+2
+        beq @ln
+        ldy #$FFFF
+@ln:    tya
+        sep #$20
+        sta CDCB+8
+        xba
+        sta CDCB+7
+        lda CDLB+3
+        sta CDCB+2
+        lda CDLB+2
+        sta CDCB+3
+        lda CDLB+1
+        sta CDCB+4
+        lda CDLB
+        sta CDCB+5
+        rep #$20
+        lda #$8045
+        jsr cd_cmd0
+@r:     rts
+
+; Befehl ohne Daten: DControl, sonst DStatus
+cd_cmd0:
+        sta CDPC
+        ldx #$202E
+        ldy #0
+        jsr cd_scsi
+        bcc @r
+        lda CDPC
+        ldx #$202D
+        ldy #0
+        jsr cd_scsi
+@r:     rts
+
+; Startadresse von Titel X als LBA (32 Bit) -> CDLB
+cd_lba: lda TM,x
+        and #$00FF
+        sta CDLB                ; M*60 + S
+        asl
+        asl
+        asl
+        asl
+        sec
+        sbc CDLB
+        asl
+        asl
+        sta CDLB+2              ; (M*16-M)*4 = M*60
+        lda TS,x
+        and #$00FF
+        clc
+        adc CDLB+2
+        sta CDLB+4              ; v
+        lda TF,x
+        and #$00FF
+        sec
+        sbc #150
+        sta CDLB
+        lda #$FFFF              ; F-150 (negativ moeglich)
+        bcc *+5
+        lda #0
+        sta CDLB+2
+        ldy #75                 ; + v*75
+@m:     lda CDLB
+        clc
+        adc CDLB+4
+        sta CDLB
+        lda CDLB+2
+        adc #0
+        sta CDLB+2
+        dey
+        bne @m
+        rts
+
+; ersten Fehler merken (GS/OS-Fehler, Befehl, Sense) und Text bauen
+cd_perr:
+        lda CDPLE
+        beq *+3
+        rts
+        lda CDE
+        bne *+5
+        lda #$FFFF
+        sta CDPLE
+        jsr cd_cb0              ; REQUEST SENSE
+        lda #18
+        sta CDCB+4
+        lda #$8003
+        ldx #$202D
+        ldy #18
+        jsr cd_scsi
+        stz CDPS
+        stz CDPS+2
+        bcs @t
+        lda CDB+2
+        and #$000F
+        sta CDPS
+        lda CDB+12
+        sta CDPS+2              ; ASC, ASCQ
+@t:     ldy #0                  ; "Fehler $0027 bei $47, Sense 5/24/00"
+        lda #cdpe_t
+        ldx LANG
+        beq *+5
+        lda #cdpe_en
+        jsr cd_pstr
+        lda CDPLE
+        xba
+        jsr cd_phx
+        lda CDPLE
+        jsr cd_phx
+        lda #cdpe_b
+        ldx LANG
+        beq *+5
+        lda #cdpe_b_en
+        jsr cd_pstr
+        lda CDPC
+        jsr cd_phx
+        lda #cdpe_s
+        jsr cd_pstr
+        lda CDPS
+        jsr cd_phx
+        lda #'/'
+        jsr cd_pch
+        lda CDPS+2
+        jsr cd_phx
+        lda #'/'
+        jsr cd_pch
+        lda CDPS+3
+        jsr cd_phx
+        tya
+        sep #$20
+        sta CDPLT
+        rep #$20
+        rts
+; Text an CDPLT anhaengen (A = Adresse Laengenbyte + Text, Y = Laenge)
+cd_pstr:
+        sta CDLB+4
+        ldx CDLB+4
+        lda a:0,x
+        and #$00FF
+        sta CDLB+6
+        ldx #0
+@l:     cpx CDLB+6
+        bcs @r
+        phx
+        txa
+        clc
+        adc CDLB+4
+        tax
+        lda a:1,x
+        plx
+        jsr cd_pch
+        inx
+        bra @l
+@r:     rts
+cd_pch: cpy #39
+        bcs @r
+        sep #$20
+        sta CDPLT+1,y
+        rep #$20
+        iny
+@r:     rts
+; Byte A als zwei Hexziffern
+cd_phx: and #$00FF
+        pha
+        lsr
+        lsr
+        lsr
+        lsr
+        jsr @d
+        pla
+        and #$000F
+@d:     cmp #10
+        bcc *+5
+        adc #6
+        adc #'0'
+        jmp cd_pch
+
+cdpe_t:    .byte cdpe_t_e-cdpe_t-1,"Fehler $"
+cdpe_t_e:
+cdpe_en:   .byte cdpe_en_e-cdpe_en-1,"Error $"
+cdpe_en_e:
+cdpe_b:    .byte cdpe_b_e-cdpe_b-1," bei $"
+cdpe_b_e:
+cdpe_b_en: .byte cdpe_b_en_e-cdpe_b_en-1," on $"
+cdpe_b_en_e:
+cdpe_s:    .byte cdpe_s_e-cdpe_s-1,", Sense "
+cdpe_s_e:
 
 ; Pause <-> weiter; gestoppt: abspielen
 cdl_pause:
@@ -1103,11 +1581,29 @@ cdl_fmt:
         stz CDL1R
         stz CDL2R
         stz CDL0P
-        lda CDOK
+        lda CDPLE                ; Fehler beim Abspielen: zuerst anzeigen
+        beq @nw0
+        lda #CDPLT
+        sta CDL0P
+        bra @nw
+@nw0:   lda CDWARN              ; Beschleuniger ohne DMA + SCSI-Karte: Warnung
+        beq @nw
+        lda #cds_dma
+        ldy LANG
+        beq *+5
+        lda #cds_dma_en
+        sta CDL0P
+@nw:    lda CDOK
         bne *+3
         rts
-        ; Zeile 1: Kuenstler / Album bzw. Hinweis
+        ; Zeile 1: Kuenstler / Album bzw. Hinweis (Warnung statt Hinweis)
+        lda CDPLE
+        bne @wt
         lda CDNF
+        bne @nh
+        lda CDWARN
+        bne @wt
+@nh:    lda CDNF
         asl
         tax
         lda cd_nft,x
@@ -1115,7 +1611,7 @@ cdl_fmt:
         beq *+5
         lda cd_nfte,x
         sta CDL0P
-        ; "Titel 3/12" bzw. "3. Name"
+@wt:    ; "Titel 3/12" bzw. "3. Name"
         ldx #CDL1
         lda CDNF
         cmp #2
@@ -1451,8 +1947,26 @@ vol_bad:
         lda voldev,x
         sta CDAD
         LG cdl_isdev
-        bcs @cd
+        bcs @cd0
         CALL act_erase
+        clc
+        rts
+@cd0:   lda CDAD                ; 2.1.80: Daten-CD jetzt lesbar? Dann oeffnen
+        sta dinfo_pb+2
+        GSOS $202C,dinfo_pb
+        GSOS $2008,volume_pb
+        bcs @nrd
+        lda CDAD                ; C=1, A = Geraet: Explorer oeffnet die CD
+        sec
+        rts
+@nrd:   lda CDAD                ; Daten-CD ohne lesbares Dateisystem: Meldung,
+        JSLF xf_cd_kind         ; nicht die CD-Wiedergabe
+        cmp #2
+        bne @cd
+        lda #27
+        CALL show_msg_nr
+        CALL redraw_all
+        clc
         rts
 @cd:    jsr cd_find
         bcs @h
@@ -1467,7 +1981,45 @@ vol_bad:
         bcc @r
         CALL win_front
 @r:     CALL redraw_all
+        clc
         rts
+
+; Meldung 27: Daten-CD nicht lesbar
+xf_cdro_msg:
+        lda #cdro_t1
+        ldx #cdro_t1_en
+        jsr @ln
+        lda #cdro_t2
+        ldx #cdro_t2_en
+        ldy #12
+        jsr @ln2
+        rtl
+@ln:    ldy #0
+@ln2:   pha
+        tya
+        clc
+        adc #WY+34
+        sta SY
+        lda #WX+40
+        sta SX
+        pla
+        ldy LANG
+        beq @d
+        txa
+@d:     sta PDST
+        phk
+        phk
+        pla
+        and #$00FF
+        sta PDST+2
+        lda #BLACK
+        CALL setcolor
+        jsr ui_s2
+        rts
+cdro_t1: .byte 37,68,105,101,115,101,32,68,97,116,101,110,45,67,68,32,107,97,110,110,32,71,83,47,79,83,32,110,105,99,104,116,32,108,101,115,101,110
+cdro_t1_en: .byte 30,71,83,47,79,83,32,99,97,110,110,111,116,32,114,101,97,100,32,116,104,105,115,32,100,97,116,97,32,67,68
+cdro_t2: .byte 39,40,68,97,116,101,105,115,121,115,116,101,109,32,117,110,98,101,107,97,110,110,116,32,111,100,101,114,32,67,68,32,100,101,102,101,107,116,41,46
+cdro_t2_en: .byte 36,40,117,110,107,110,111,119,110,32,102,105,108,101,32,115,121,115,116,101,109,32,111,114,32,100,97,109,97,103,101,100,32,67,68,41,46
 
 ; neues Fenster: hoeher als ein Dialog
 cd_geo: lda NWIN
@@ -1820,9 +2372,23 @@ cd_draw:
         jsr cdg
         ldx #YELLOW
         cmp #2
-        beq *+5
+        beq @cy
         ldx #GRAY
-        txa
+        cmp #0
+        bne @cy
+        phx
+        ldx #CDWARN
+        jsr cdg
+        pha
+        ldx #CDPLE
+        jsr cdg
+        ora 1,s
+        plx
+        plx
+        ora #0
+        beq @cy
+        ldx #YELLOW             ; Warnung
+@cy:    txa
         CALL setcolor
         lda #CD_LX+6
         sta SX
@@ -2076,11 +2642,57 @@ cd_click:
         cmp CDW
         bcs @t
 @r:     rts
-@th:    lda CDW
+@th:    jsr cd_press            ; Titelknopf kurz eingedrueckt zeigen
+        lda CDW
         LG cdl_play
         jmp cd_rd
 @hit:   lda CDW
+        jsr cd_brect
+        jsr cd_press            ; Knopf kurz eingedrueckt zeigen
+        lda CDW
         jmp cd_do
+
+; Knopf RX..RH kurz eingedrueckt zeichnen (Rahmen umgekehrt), ca. 0,1 s
+cd_press:
+        lda RX
+        pha
+        lda RY
+        pha
+        lda RW
+        pha
+        lda RH
+        pha
+        lda #BLACK
+        sta C1
+        lda #WHITE
+        sta C2
+        CALL bevel
+        inc RX
+        inc RY
+        dec RW
+        dec RW
+        dec RH
+        dec RH
+        lda #DKGRAY
+        sta C1
+        lda #GRAY
+        sta C2
+        CALL bevel
+        ldx #6
+@w:     phx
+        CALL waitvbl
+        plx
+        dex
+        bne @w
+        pla
+        sta RH
+        pla
+        sta RW
+        pla
+        sta RY
+        pla
+        sta RX
+        rts
 
 ; Knopf A ausfuehren
 cd_do:  asl

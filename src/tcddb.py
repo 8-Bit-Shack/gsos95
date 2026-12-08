@@ -46,11 +46,13 @@ def x3s(n, off=0):
     a = X3 + lbl[n] + off; return bytes(cpu.mem[a + 1:a + 1 + cpu.mem[a]])
 def jsl(name, bank=X3):
     PBR, PC, DBR, S = cpu.PBR, cpu.PC, cpu.DBR, cpu.S
+    _A, _X, _Y, _D = cpu.A, cpu.X, cpu.Y, cpu.D   # (falls run mitten in einer Routine stand)
     ret = ADDR + lbl['code_end']
     cpu.push(ADDR >> 16); cpu.push16((ret - 1) & 0xFFFF)
     cpu.PBR = (bank + lbl[name]) >> 16; cpu.PC = (bank + lbl[name]) & 0xFFFF; cpu.DBR = ADDR >> 16
     run(cpu, 200_000_000, stop_at=ret)
     cpu.PBR, cpu.PC, cpu.DBR, cpu.S = PBR, PC, DBR, S
+    cpu.A, cpu.X, cpu.Y, cpu.D = _A, _X, _Y, _D
 def tick(): jsl('xf_cd_tick'); settle()
 
 cpu = boot(); cpu.mari = Marinetti(net)
@@ -80,8 +82,7 @@ key(0x15)
 check(x3s('CDL1').startswith(b'2. Mot'), 'Titel 2 in der Anzeige')
 # ---- about:cddb: Server und E-Mail einstellen
 QUERY.clear()
-key(9); key(0x15)
-key(0x0A); key(0x15); key(0x0D)             # Internet > Internet
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x15); key(0x0D)             # Internet > Internet
 check(w('WIN') == 21, 'Browser offen')
 typ('about:cddbmail=marc@example.org'); key(0x0D)
 typ('about:cddb=cddb.example.org'); key(0x0D)

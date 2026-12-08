@@ -17,6 +17,8 @@ class CD:
         s.pos = 0; s.end = 0
         s.stopped = False; s.log = []
         s.tick = 75                 # je Statusabfrage eine Sekunde weiter
+        s.reject = set()            # (Aufruf, Befehl) mit Check Condition, z. B. {(0x202E, 0x47)}
+        s.sense = (5, 0x20, 0)      # nach Ablehnung: ILLEGAL REQUEST, Invalid command
 
     def track_at(s, p):
         t = 1
@@ -47,6 +49,10 @@ class CD:
             d = bytearray(36); d[0] = 5; d[2] = 2 if s.kind == 'scsi2' else 1
             d[8:16] = s.vendor.ljust(8).encode(); d[16:32] = s.product.ljust(16).encode(); d[32:36] = b'1.0a'
             return out(d)
+        if op == 0x03:                                        # REQUEST SENSE
+            d = bytearray(18); d[0] = 0x70; d[2] = s.sense[0]; d[7] = 10; d[12] = s.sense[1]; d[13] = s.sense[2]
+            return out(d)
+        if (num, op) in s.reject or ('*', op) in s.reject: return 0x27
         if s.kind == 'scsi2' and op >= 0xC0: return 0x27        # Check Condition
         if s.kind == 'ruby' and op in (0x42, 0x43, 0x47, 0x48, 0x4B): return 0x27
         if op == 0x1B:
@@ -76,6 +82,18 @@ class CD:
             if s.stopped: return 0x2F                             # nicht bereit ohne START UNIT
             if s.tracks[s.track_at(a) - 1][1] & 4: return 0x27
             s.pos = a; s.end = e; s.state = 'play'; return 0
+        if op == 0x48:                                        # PLAY AUDIO TRACK/INDEX
+            t0, t1 = cdb[4], cdb[7]
+            if t0 < 1 or t0 > n or t1 < t0 or s.tracks[t0 - 1][1] & 4: return 0x27
+            if s.stopped: return 0x2F
+            s.pos = s.tracks[t0 - 1][0]; s.end = s.tracks[t1][0] if t1 < n else s.leadout
+            s.state = 'play'; s.played = ('48', t0, t1); return 0
+        if op == 0x45:                                        # PLAY AUDIO(10), LBA
+            lba = int.from_bytes(cdb[2:6], 'big'); ln = cdb[7] << 8 | cdb[8]
+            a = lba + 150
+            if ln == 0 or s.tracks[s.track_at(a) - 1][1] & 4: return 0x27
+            if s.stopped: return 0x2F
+            s.pos = a; s.end = a + ln; s.state = 'play'; s.played = ('45', lba, ln); return 0
         if op == 0x4B:
             if cdb[8] & 1:
                 if s.state != 'pause': return 0x27

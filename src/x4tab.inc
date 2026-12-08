@@ -34,7 +34,8 @@ tb_new: LDAL TBNUM
         lda #3
         sec
         rtl
-@ok:    LDAL TBCUR              ; jetzige Seite sichern
+@ok:    stz JSON
+        LDAL TBCUR              ; jetzige Seite sichern
         jsr tb_save
         bcs @fail
         LDAL TBNUM
@@ -208,6 +209,7 @@ tb_save:
         rts
 ; Reiter A zurueckholen: Seite, Verlauf; danach wie beim Zurueck (Bilder neu)
 tb_load:
+        JSLF xf_bro_rst         ; Skripte, Lauftext usw. gehoeren zur alten Seite
         asl
         asl
         STAL TBSLOT

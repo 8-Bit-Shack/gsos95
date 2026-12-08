@@ -1,5 +1,5 @@
 ; ================================================================
-; GS/OS95: Flipper (Fensterart 35), Bank X5
+; GS/OS95: Flipper (Fensterart 35), Bank X5 (2.1.85 kurz in X9)
 ; Ein Tisch mit Kuppel, Abschussrinne, drei Bumpern, zwei Schleudern,
 ; drei Rollbahnen oben und zwei Flippern. Physik in 8.8-Festkomma,
 ; 3 Teilschritte je Bild. Waehrend die Kugel rollt, laeuft eine eigene
@@ -227,7 +227,18 @@ pb_step:
         LDAL PBPX               ; Notbremse: ausserhalb -> verloren
         cmp #159
         bcc @in2
-        lda #1
+        cmp #200                ; links durch die Wand (Ecke oben links): zurueck
+        bcc @lo
+        lda #$0300
+        STAL PBX
+        LDAL PBVX
+        bpl @vb
+        eor #$FFFF
+        inc a
+@vb:    STAL PBVX
+        jsr pb_pix
+        bra @in2
+@lo:    lda #1
         STAL PBLOST
         rts
 @in2:   jmp pb_roll
@@ -725,11 +736,13 @@ pb_input:
         lda TMP
         and #$0080
         STAL PBKR
-        lda TMP
-        xba
-        and #$00FF
-        cmp #$9B                ; Esc (neu gedrueckt)
+        lda TMP                 ; Esc gehalten ($C000 Bit 7 ist unter dem Event
+        xba                     ; Manager oft schon geloescht: $C010 zaehlt)
+        and #$007F
+        cmp #$1B
         bne @k
+        lda TMP2
+        beq @k
         lda #1
         STAL PBKE
 @k:     lda TMP2
@@ -904,10 +917,12 @@ pb_play:
 ; beweglich, ueber dem Tisch versteckt. C=1: Mausklick wartet (nicht abgeholt)
 pb_mouse:
         LDAL PBTIN
-        bpl @hw
+        bpl pb_gmouse
         clc
         rts
-@hw:    pha                     ; EventAvail(Maustaste, EVREC)
+; auch fuer Abfahrt (sf.inc): Ausschnitt KL..KB = Spielflaeche
+pb_gmouse:
+        pha                     ; EventAvail(Maustaste, EVREC)
         pea $0002
         pea $0000
         lda EVPTR

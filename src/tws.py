@@ -8,7 +8,7 @@ def get(path, meth=b'GET'):
     for _ in range(4): settle(); cpu.events.append((0, 200, 150, 0)); settle()
     return net.served[n] if len(net.served) > n else (b'' if ok else None)
 # Start > Programme > Internet > Webserver
-key(9); key(0x15); key(0x0A); key(0x15)
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x15)
 for i in range(7): key(0x0A)
 key(0x0D)
 check(cpu.rd16(cpu.D + 0xB4) == 43, 'Fenster Webserver offen (%d)' % cpu.rd16(cpu.D + 0xB4))

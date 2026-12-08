@@ -92,6 +92,7 @@ js_gocall:
 
 ; ---------- neue Seite ----------
 xf_js_page:
+        jsr js7_page0
         stz JSUSE
         stz JSON
         stz JSCAP
@@ -104,6 +105,7 @@ xf_js_page:
         sta JSON
         JSENTER
         jsr js_reset
+        jsr js7_reset
         lda #1
         sta JLOAD
         lda #JO_WIN
@@ -119,6 +121,7 @@ xf_js_page:
 
 ; ---------- Tag beginnt: Puffer leeren ----------
 xf_js_clr:
+        jsr bro_clr
         lda JSON
         beq @r
         stz JSRCF
@@ -129,12 +132,19 @@ xf_js_clr:
         sta [PSRC],y
         ldy #JSA_N
         sta [PSRC],y
+        ldy #JSA_O
+        sta [PSRC],y
+        ldy #JSA_U
+        sta [PSRC],y
         rep #$20
         ply
 @r:     rtl
 
 ; ---------- Attribut: C=1 -> Wert in unseren Puffer (Y bleibt) ----------
 xf_js_atgt:
+        jsr bro_atgt            ; border, align
+        bcc *+3
+        rtl
         lda JSON
         bne @g
         clc
@@ -165,41 +175,85 @@ xf_js_atgt:
         jmp @no
         lda ANAME+3
         cmp #$7573
-        bne @no
+        beq *+5
+        jmp @no
         lda ANAME+5
         cmp #$6D62
-        bne @no
+        beq *+5
+        jmp @no
         bra @h
 @a3:    cmp #6                  ; "onload"
         bne @a4
         lda ANAME+1
         cmp #$6E6F
-        bne @no
+        beq *+5
+        jmp @no
         lda ANAME+3
         cmp #$6F6C
-        bne @no
+        beq *+5
+        jmp @no
         lda ANAME+5
         cmp #$6461
-        bne @no
+        beq *+5
+        jmp @no
 @h:     lda #JSA_H
         ldx #250
-        bra @set
-@a4:    cmp #4                  ; "name" bei <form>
-        bne @a5
+        jmp @set
+@a4:    cmp #4                  ; "name" bei <form> und <img>
+        beq *+5
+        jmp @a5
         lda ANAME+1
         cmp #$616E
-        bne @no
+        beq *+5
+        jmp @no
         lda ANAME+3
         cmp #$656D
-        bne @no
-        ldx #js_tg_form
+        beq *+5
+        jmp @no
+@nm:    ldx #js_tg_form
         jsr js_istag
-        bcc @no
-        lda #JSA_N
+        bcs @nm2
+        ldx #js_tg_img
+        jsr js_istag
+        bcs *+5
+        jmp @no
+@nm2:   lda #JSA_N
         ldx #60
         bra @set
-@a5:    cmp #3                  ; "src" bei <script>
+@a6:    cmp #2                  ; "id" bei <img>
+        bne @a7
+        lda ANAME+1
+        cmp #$6469
         bne @no
+        ldx #js_tg_img
+        jsr js_istag
+        bcc @no
+        bra @nm2
+@a7:    cmp #11                 ; "onmouseover" / "onmouseout"
+        beq @a8
+        cmp #10
+        bne @no
+@a8:    lda ANAME+1
+        cmp #$6E6F
+        bne @no
+        lda ANAME+3
+        cmp #$6F6D
+        bne @no
+        lda ANAME+5
+        cmp #$7375
+        bne @no
+        lda ANAME
+        and #$00FF
+        cmp #11
+        bne @a9
+        lda #JSA_O
+        ldx #90
+        bra @set
+@a9:    lda #JSA_U
+        ldx #90
+        bra @set
+@a5:    cmp #3                  ; "src" bei <script>
+        bne @a6
         lda ANAME+1
         cmp #$7273
         bne @no
@@ -275,6 +329,7 @@ js_t_sub:     .byte 6,"submit"
 
 ; ---------- Tag fertig (DB = Hauptbank) ----------
 xf_js_tagend:
+        jsr bro_tag             ; marquee, blink, border, align
         lda JSON
         beq @r
         lda HCL                 ; End-Tags nicht
@@ -307,7 +362,8 @@ xf_js_tagend:
         dex
         bpl @sk
         rtl
-@1b:    ldy #JSA_H              ; ab hier nur mit Handler/Name
+@1b:    jsr js7_tag             ; Maus-Handler bei <a>, <img> eintragen
+        ldy #JSA_H              ; ab hier nur mit Handler/Name
         lda [PSRC],y
         and #$00FF
         sta JSHL
@@ -1479,7 +1535,7 @@ js_ddraw:
         lda #JDLH
         sta RH
         lda #GRAY
-        jsr x6_fill
+        jsr x7_fill
         lda #WHITE
         sta C1
         lda #BLACK
@@ -1494,18 +1550,18 @@ js_ddraw:
         lda #11
         sta RH
         lda #NAVY
-        jsr x6_fill
-        jsr t6_clr
+        jsr x7_fill
+        jsr t7_clr
         lda #js_t_dtt
         ldx #js_t_dtt
-        jsr t6_sl
+        jsr t7_sl
         lda #JDLX+6
         sta SX
         lda #JDLY+5
         sta SY
         lda #WHITE
         CALL setcolor
-        jsr t6_draw
+        jsr t7_draw
         lda #0                  ; Zeilen
         STAL QJI
 @l:     LDAL QJI
@@ -1520,7 +1576,7 @@ js_ddraw:
         clc
         ADCL QJT
         tax
-        jsr t6_clr
+        jsr t7_clr
         LDALX QJL
         and #$00FF
         STAL QJT
@@ -1530,7 +1586,7 @@ js_ddraw:
         STAL QJT
         inx
         LDALX QJL
-        jsr t6_ch
+        jsr t7_ch
         bra @lc
 @ld:    LDAL QJI
         asl
@@ -1548,7 +1604,7 @@ js_ddraw:
         sta SX
         lda #BLACK
         CALL setcolor
-        jsr t6_draw
+        jsr t7_draw
         LDAL QJI
         inc a
         STAL QJI
@@ -1580,16 +1636,16 @@ js_dbtn:
         lda #16
         sta RH
         lda #GRAY
-        jsr x6_fill
+        jsr x7_fill
         lda #WHITE
         sta C1
         lda #BLACK
         sta C2
         CALL bevel
-        jsr t6_clr
+        jsr t7_clr
         pla
         plx
-        jsr t6_sl
+        jsr t7_sl
         lda RX
         clc
         ADCL JSDX
@@ -1598,7 +1654,7 @@ js_dbtn:
         sta SY
         lda #BLACK
         CALL setcolor
-        jmp t6_draw
+        jmp t7_draw
 js_t_dtt:       .byte 10,"JavaScript"
 js_t_ok:        .byte 2,"OK"
 js_t_cancel:    .byte 9,"Abbrechen"

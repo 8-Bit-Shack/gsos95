@@ -14,7 +14,7 @@ def tick():
     settle(); settle()
 cpu = boot(); settle()
 key(9); key(0x15); key(0x15)
-for i in range(11): key(0x0A)
+for i in range(5): key(0x0A)
 key(0x0D)
 check(w('WIN') == 39, 'Start > Programme > Werkzeuge > Termine & Wecker (WIN %d)' % w('WIN'))
 typ('15.11. 9:42 Zahnarzt'); key(0x0D)

@@ -1,27 +1,80 @@
 # GS/OS95 – User Manual
 
-*Version 2.18 · Build 2.1.63 · Created by Marc Golombeck · License: GPLv3*
-*Deutsche Fassung: [Handbuch.md](Handbuch.md)*
+*Version 2.18 · Build 2.2.2 · Created by Marc Golombeck · License: GPLv3*
+*Deutsche Fassung: [Handbuch.md](Handbuch.md) · Printable manual with pictures: [GSOS95_User_Manual_Build_v2.2.2.pdf](GSOS95_User_Manual_Build_v2.2.2.pdf)*
 
 GS/OS95 is a Windows 95 style desktop for the Apple IIgs. It replaces the GS/OS Finder and brings a
 Start menu, taskbar, Explorer, Recycle Bin, a web browser, a terminal and a handful of small programs.
 
 ![Boot screen](screenshots/boot.png)
 
-> The screenshots show the German user interface. Switch to English in Settings (the "Deutsch"/"English" icon).
+> Most screenshots show the German user interface; the new ones for 2.2.x show English. Switch the language in Settings (the "Deutsch"/"English" icon).
 
-> **New since build 2.1.47 (selection)**
-> - **2.1.63:** Start > Run with a text field, close a window by double-clicking the left end of its title
->   bar, "fast mouse" takes effect at once, boot picture without stripes on real hardware, buttons in
->   control panels work again (fixes by Rob Perissi)
-> - **2.1.62:** [Web server](#web-server) – the IIgs serves pages from `*:WEB` to your network
-> - **2.1.61:** [JavaScript](#6-internet-web-browser) in the browser (`document.write`, `alert`, `onclick`, `onsubmit` …)
-> - **2.1.60:** unpack ShrinkIt archives by double-click, Pinball with drop targets and extra ball
-> - **2.1.59:** tabs, text colours and file upload in the browser, IRC nick list, FTP over CoGS and Marinetti
-> - **2.1.57–2.1.58:** Spider, Ski Run, 3D maze, Sticky Note, Appointments & Alarm, scientific calculator,
->   picture viewer with slide show
-> - **2.1.48–2.1.56:** FreeCell, Hearts, Pinball, System Monitor, ScanDisk, e-mail, newsgroups, IRC in mIRC style,
->   MS-DOS `CURL`, `WIKI`, `WEATHER` and more
+> **New in this release**
+> - **2.2.2:** GS Messenger sends and receives files; Defragment packs the disk without gaps and its progress bar follows the real work; Control Panel > Accelerator with all settings of AppleSqueezer, ZipGS and (new) TransWarp GS
+> - **2.2.1:** GS Messenger: 100-line history you can scroll back (arrow keys, scroll bar), word wrap at word boundaries, 30 smileys with a picker button, emoji from PCs/phones shown as pictures; smileys failed under GSSquared (the CPU arrived in decimal mode – GS/OS95 now clears it itself); the blinking caret no longer makes the pointer flicker
+> - **2.2.0:** Messenger falls back to Uthernet II socket 0 when socket 2 does not connect (GSSquared); the browser then shares that connection
+> - **2.1.99:** clicking a covered window brings it to front even when Minesweeper is on top; the pointer is only hidden for the single area being drawn over it (no flicker while music plays); Messenger shows sign-in steps and error numbers, blinking text cursor
+> - **2.1.98:** New program GS Messenger: instant messages over IRC (irc.libera.chat, channel #gsos95) with contact list, status, conversation windows, smileys, nudges and "has signed in" pop-ups; music playback needs only about half the CPU time per tick
+
+<details>
+<summary><b>Earlier changes (2.1.47 to 2.1.97)</b></summary>
+
+- **2.1.97:** S3M/XM: the volume column is no longer lost (INSIDEOUT.S3M sounded choppy before), progress bar while converting, faster conversion; chess levels Novice and Master; every program in the Start menu has its own icon; the mouse pointer no longer flickers while music plays; the Defragmenter shows its work in the map and reports "already defragmented"
+- **2.1.96:** Music also plays Scream Tracker 3 (.S3M) and FastTracker 2 (.XM) modules: they are converted to a MOD while loading (up to 8 channels, 31 instruments)
+- **2.1.95:** chess promotion choice, opening book and draws (repetition, 50 moves); shuffle plays each piece once; the defragmenter verifies every write; fixed: possible crash when saving/loading chess games and in the ScanDisk/Defragmenter progress bar (2.1.92-2.1.94); new checklist for real hardware
+- **2.1.94:** ScanDisk reads any number of folders (before: at most 192, then false "lost blocks"), reports "not everything read" honestly and asks for a backup before every repair/defragmentation; player remembers view and volume; 1.75 KB more sound RAM; chess move list, captured pieces, save and load
+- **2.1.93:** fixed a bug that could disturb ScanDisk/Defragmenter and other programs while music was playing (damaged disks); ScanDisk/Defragmenter progress bar follows the real work; spectrum in addition to the bars (key S, buttons View and +Spectrum); mini player hides the big one; grey note when nothing plays
+- **2.1.92:** better MOD sound (instrument without note, denser sound RAM, all 32 oscillators), spectrum in the player (key O), live display no longer draws into covered windows, tray note always shown, chess levels and undo, 4 new colour schemes and 7 wallpapers, drive selection in ScanDisk and Defragmenter
+- **2.1.91:** faster player live display, faster chess computer, compare shows only changes with context
+- **2.1.90:** chess (vs. computer or over the network), compare files (context menu)
+- **2.1.89:** mini player from the tray note, pause, oscilloscope (key O), screen saver "Flying Windows" following the music
+- **2.1.88:** music: tick from the VBL interrupt (even tempo), sound-chip accesses locked against interrupts, volume headroom
+- **2.1.87:** music sounds right (pitch, gapless loops); file list with Up/Drives, one-click folders, MOD.xxx names; self test lines; floppy icons in the tree; new network icon; Start menu group closes at once; own icons for System Tools
+- **2.1.86:** Defragmenter crash fixed; music with all ProTracker effects, 6/8 channels, pattern view and a tray note; Explorer View > Two windows; net clock at startup
+- **2.1.85:** Start menu: Tools and System Tools separated (groups fit on the screen), music player with file list, meters, volume and play list, Themes with wallpaper list and preview, startup check after an improper shutdown, Editor Apple-L
+- **2.1.84:** New Extras group: Self test, Log viewer, Music (MOD player), Magnifier, Character map, Themes with wallpapers; Ctrl-Z in Explorer; HDMI star field and music level bars; backup prompt before ScanDisk R and defragmenting
+- **2.1.83:** HDMI display with a large clock (Apple-H), screenshot as BMP (Apple-#), IIgs pictures on HDMI, ScanDisk fixes cross-linked blocks, defragmenting with resource forks and compaction, weekly backup, several files into one ShrinkIt archive, Properties with a Details tab
+- **2.1.82:** ScanDisk repairs (R key), the defragmenter really joins files, HDMI slide show with the arrow keys, five sample pictures (HDMI.BILDER folder), CDs are never offered for formatting any more
+- **2.1.81:** Task Manager (Ctrl-Apple-Delete), drive image backup, speed per program, Find with Apple-F and inside file contents, extended help, BMP pictures on the AppleSqueezer GS Turbo HDMI output (experimental)
+- **2.1.80:** crash log, faster RAM disk backup, fast start from the RAM disk, file search, SD card images in My Computer, RAM disk backup to the SD card, 224 MB RAM disk, speed measurement, data CD double-click fixed
+- **2.1.79:** AppleSqueezer RAM disk driver built in and fixed, switched on automatically when the card is found
+- **2.1.78:** back up the RAM disk when shutting down and restore it at start-up
+- **2.1.77:** "Measure" button, RAM disks with their own icon, AppleSqueezer SD card and images in the Device Manager, note when shutting down
+- **2.1.76:** Device Manager, speed measurement (key B), shared clipboard, network updates, CD hint "switch 1 up"
+- **2.1.75:** CD-ROM drives in My Computer with their own icons for data CDs and audio CDs
+- **2.1.74:** "About GS/OS95" shows the current build number
+- **2.1.73:** CD Player: buttons visibly press down when clicked
+- **2.1.72:** CD Player: fallback play commands and an error line
+- **2.1.71:** "keep" box: the chosen accelerator speed every time GS/OS95 starts
+- **2.1.70:** set the AppleSqueezer and ZipGS speed while running (System Monitor, - and + buttons)
+- **2.1.69:** the System Monitor detects accelerator cards (AppleSqueezer, ZipGS) with speed and DMA; the CD Player warns by itself about an accelerator without DMA
+- **2.1.68:** note on the CD Player with accelerator cards without DMA (manual and built-in help)
+- **2.1.67:** [Network Neighborhood](#network-neighborhood), [Battleships](#battleships) against the
+  computer or a second IIgs, [shared folders](#shared-folders), **creating** ShrinkIt archives, writing disk
+  images to floppies, a media player for WAV files and system sounds
+- **2.1.66:** [ScanDisk](#scandisk) really checks: all folders and files, lost and cross-linked
+  blocks, wrong block counts; new [Chat](#chat) program for messages between two IIgs
+- **2.1.65:** own Start menu icons for all games; the blue screen and "not responding" name a
+  different exception, 24-bit address and module each time; Ski Run steers with the arrow keys
+  again, Esc/click pause; eighth code bank (room again)
+- **2.1.64:** [JavaScript](#6-internet-web-browser) image rollovers (`onmouseover`), scrolling status
+  text (`setTimeout`, `window.status`); `<marquee>`, `<blink>`, tables with borders, images beside the
+  text; the [web server](#web-server) also runs over Marinetti, with a folder of your choice, visitor
+  counter, guestbook and status page
+- **2.1.63:** Start > Run with a text field, close a window by double-clicking the left end of its title
+  bar, "fast mouse" takes effect at once, boot picture without stripes on real hardware, buttons in
+  control panels work again (fixes by Rob Perissi)
+- **2.1.62:** [Web server](#web-server) – the IIgs serves pages from `*:WEB` to your network
+- **2.1.61:** [JavaScript](#6-internet-web-browser) in the browser (`document.write`, `alert`, `onclick`, `onsubmit` …)
+- **2.1.60:** unpack ShrinkIt archives by double-click, Pinball with drop targets and extra ball
+- **2.1.59:** tabs, text colours and file upload in the browser, IRC nick list, FTP over CoGS and Marinetti
+- **2.1.57–2.1.58:** Spider, Ski Run, 3D maze, Sticky Note, Appointments & Alarm, scientific calculator,
+  picture viewer with slide show
+- **2.1.48–2.1.56:** FreeCell, Hearts, Pinball, System Monitor, ScanDisk, e-mail, newsgroups, IRC in mIRC style,
+  MS-DOS `CURL`, `WIKI`, `WEATHER` and more
+
+</details>
 
 ---
 
@@ -32,7 +85,7 @@ Start menu, taskbar, Explorer, Recycle Bin, a web browser, a terminal and a hand
 3. [Explorer: files and folders](#3-explorer-files-and-folders)
 4. [Settings](#4-settings)
 5. [Setting up the network](#5-setting-up-the-network)
-6. [Internet (web browser)](#6-internet-web-browser)
+6. [Internet (web browser)](#6-internet-web-browser) – also [GS Messenger](#gs-messenger), [Chat](#chat), [Network Neighborhood](#network-neighborhood)
 7. [Terminal, Telnet and SSH](#7-terminal-telnet-and-ssh)
 8. [MS-DOS prompt](#8-ms-dos-prompt)
 9. [Paint](#9-paint)
@@ -50,7 +103,7 @@ Start menu, taskbar, Explorer, Recycle Bin, a web browser, a terminal and a hand
 
 - An Apple IIgs, or an emulator such as GSSquared, KEGS, GSplus or MAME. Development and testing used
   GSSquared with ROM 3.
-- The hard disk image `GSOS95_v2163_System.hdv` (32 MB, ProDOS) from the `image/` folder.
+- The hard disk image `GSOS95_v2202_System.hdv` (32 MB, ProDOS) from the `image/` folder.
   With a CoGS card you can also boot Rob Perissi's CoGS port of GS/OS95 straight from the card's catalog.
 
 **Setting up**
@@ -98,7 +151,7 @@ A short start-up chime plays after power-on. You can switch it off in Settings >
 
 | Item | Contents |
 |---|---|
-| Programs | Tools (Calculator, CD Player, MS-DOS, Paint, Notepad), Internet (Internet, Terminal, Software Archive, News, Weather), Games (Minesweeper, Solitaire), My Computer and your own programs |
+| Programs | Tools (Calculator, CD Player, Paint, Notepad, Sticky Note, Appointments), System Tools (MS-DOS, ProDOS, System Monitor, Drives, ScanDisk, Defragmenter, Device Manager, Find, Back up drive, Task Manager), Internet (Internet, Terminal, Software Archive, News, Weather), Games (Minesweeper, Solitaire), My Computer and your own programs |
 | Documents | the last 8 files you opened |
 | Accessories | all desk accessories (NDAs) in `*:System:Desk.Accs` |
 | Settings | the control panel |
@@ -157,6 +210,21 @@ a file `NAME.PO`. A window shows the progress; afterwards a key or click opens t
 cancels. Names are made ProDOS-safe (15 characters, starting with a letter). Supported: uncompressed,
 LZW/1 and LZW/2 (ShrinkIt, GS/ShrinkIt); old Squeeze archives are skipped.
 
+**Creating ShrinkIt archives:** select a file or folder, then File > **Compress (ShrinkIt)** (also in the
+context menu). `NAME.SHK` (type $E0/$8002) appears next to it with all files and subfolders, file type, aux
+type, dates and resource forks. Compression is LZW/2 like GS/ShrinkIt; ShrinkIt, GS/ShrinkIt, NuLib2 and
+CiderPress can open the archive. The window shows the progress and at the end how much smaller it got. Esc
+cancels.
+
+![Compress](screenshots/shrinkit_pack.png)
+
+**Writing disk images to floppies:** double-click a 140 KB or 800 KB image (`.po`, `.2mg`, `.dsk`, `.do`).
+The window lists the matching drives (removable media of the same size only, never the drive the image is
+on). "Write" first warns that everything on the disk will be lost; a second "Write" writes it. `.dsk`/`.do`
+images (DOS 3.3 order) are reordered correctly. This turns software from the net into real disks.
+
+![Write image](screenshots/disk_image.png)
+
 **Selecting:** click to select. Shift-click or Apple-click adds items. Ctrl-A selects everything.
 
 **Editing**
@@ -190,6 +258,8 @@ first lines and pictures show a colour thumbnail.
 - **Pictures** ($C1, packed $C0/0001, Apple Preferred $C0/0002) fill the screen. Press B to open the
   picture in Paint.
 - **Sound files** ($D8) play.
+- **WAV files** (`.wav`, 8 or 16 bit, mono or stereo) open the **Media Player** with Play and Stop (space bar).
+  Sounds up to 512 KB.
 
 **Recycle Bin**
 
@@ -227,9 +297,31 @@ Open Start > Settings or use the quick-launch icon.
 | Deutsch / English | user interface language |
 | Network | network card, addresses, proxy (see section 5) |
 | More… | Apple's control panels (for third-party control panels) |
+| Accelerator | the accelerator card found and every setting it allows while running (since 2.2.2, see below) |
 
 The arrow keys, Return and Esc work in the control panel too. Values are kept in Battery RAM and in
 `*:System:GSOS95.PREFS`.
+
+**Accelerator (since 2.2.2):** at the top the card, its speed with **-**/**+** (also the - and + keys),
+"Set this speed at startup" and whether DMA is possible (important for CDs on a SCSI card); at the bottom
+the IIgs clock (fast / 1 MHz, button *Toggle* or key T). Depending on the card:
+
+![Accelerator](screenshots/en/accelerator.png)
+
+- **AppleSqueezer** (v1, GS, GS Turbo): speed in the steps of its control panel (GS 3/5/8/10/14 MHz,
+  GS Turbo 2.8/7/16/24/48 MHz), core version, acceleration/RAM/XRAM (shown only), SD card and number of
+  mounted images, on the Turbo jumper J2 or factory core, button *HDMI display* (Turbo) and *Stored speed*
+  (brings back the speed stored in the card's flash). *Update core...* opens Apple's control panels, where
+  the card's own control panel lives. Acceleration, RAM and XRAM are kept in the card's flash; the
+  maker's Programmer's Guide strongly advises against writing the flash from other programs (a mistake
+  can disable the card). Set these three in the AppleSqueezer CDA (Ctrl-Apple-Esc, built into the card
+  since core 15 or 26) or in its control panel; they take effect after Ctrl-Apple-Reset.
+- **ZipGS:** speed 6.25–100 %, check boxes Card enabled, Follow IIgs clock, Paddle, Counter, External
+  and Speaker delay, Cache language card, delay per slot 1–7, cache size. The switches work at once and
+  are set again at the next start.
+- **TransWarp GS:** firmware version, cache, top speed; speed in the card's steps, Data cache,
+  "Slow down while interrupts are off" (IRQ logic), button *Load card defaults* (the settings of its
+  control panel). The TransWarp GS is found through its firmware; untested on real hardware.
 
 ---
 
@@ -283,7 +375,11 @@ Back and Home; on the right are Reload, Bookmark (star), Bookmarks (list) and Sa
 - Headings, lists, tables, quotes and preformatted text. UTF-8, Latin-1 and Windows-1252 characters.
 - **Images** in pages (up to 8): GIF directly, JPEG/PNG/WebP through the free wsrv.nl service as small GIFs (even from https sites without a TLS card). Click one to see it full size; Esc skips loading.
 - **Forms:** text fields, password fields (stars), clickable check boxes and radio buttons, pop-ups and buttons; GET and POST.
-- **JavaScript** (small, 90s style): `document.write`, `alert`/`confirm`, `onclick`, `onsubmit`, `onload`, `javascript:` links, reading and setting form fields. See below.
+- **JavaScript** (small, 90s style): `document.write`, `alert`/`confirm`, `onclick`, `onsubmit`, `onload`, `onmouseover`, `setTimeout`, `javascript:` links, reading and setting form fields, swapping images. See below.
+- **Status bar:** pointing at a link shows its address in the status bar (as in Netscape).
+- **90s extras:** `<marquee>` scrolls across the window, `<blink>` blinks, `<table border>` gets grid lines, and `<img align=left>` or `align=right` puts a picture beside the text, which wraps next to it.
+
+![A 90s home page](screenshots/browser_retro.png)
 - **File upload:** a "file" field (`<input type=file>`) takes a path on the IIgs (e.g. `*:SYSTEM:README`); submitting sends the file as `multipart/form-data` (in 1 KB pieces, so large files work too).
 - **Tabs:** Ctrl-T opens a new tab with the home page, Ctrl-N switches to the next one, Ctrl-W closes the current one (up to three tabs). The title shows "(2/3)". Each tab keeps its address, history and page.
 - **Find on page:** Ctrl-F (or `/word` in the address bar), Ctrl-G finds the next match, ignoring case.
@@ -317,8 +413,17 @@ scripts as before.
   spot in the page (HTML tags included). `<noscript>` is then left out. Scripts from separate files
   (`<script src=...>`) are not loaded.
 - **Events:** `onclick` on links and buttons (also `<input type=button>`, even outside a form),
-  `onsubmit` on forms (`return false` stops sending), `onload` on `<body>`, `href="javascript:..."`.
-  Mouse-over (`onmouseover`) and timers (`setTimeout`) are not available.
+  `onsubmit` on forms (`return false` stops sending), `onload` on `<body>`, `href="javascript:..."`,
+  `onmouseover` and `onmouseout` on links.
+- **Image rollovers:** `document.NAME.src = "pic2.gif"`, `document.images[0].src` or
+  `document.images["NAME"].src` swaps a picture on the page. `var b = new Image(); b.src = "on.gif";`
+  loads a picture in advance so the swap on mouse-over is instant. Pictures fetched once stay in memory,
+  so swapping back needs no network.
+- **Status bar and timers:** `window.status = "..."` writes to the status bar; `defaultStatus` shows when
+  the pointer is not on a link. `setTimeout("code", ms)` or `setTimeout(function, ms)`, `setInterval`
+  and `clearTimeout`/`clearInterval` (up to four timers) – enough for the classic scrolling status text.
+  Timers run while the browser is the front window. Between runs the interpreter cleans up its memory,
+  so such pages can run for a long time.
 - **Messages:** `alert`, `confirm` and `prompt` show a window with OK (and Cancel). Return = OK,
   Esc = Cancel.
 - **Language:** `var`, functions (recursive too), `if`/`else`, `for`, `while`, `do`, `switch`, `break`,
@@ -385,18 +490,156 @@ loading or closes the window.
 ![Web server](screenshots/webserver.png)
 
 Start > Programs > Internet > Web Server turns the IIgs into a small web server on your network
-(**Uthernet II** only). **Start** (or S/Return) brings the card online and listens on port 80; the
-window shows the address, e.g. `http://192.168.1.40/`, to type into any browser on the same network.
+(with the **Uthernet II** or over **Marinetti**, so also with an Uthernet I, LANceGS or in an emulator).
+**Start** (or S/Return) brings the card online and listens on port 80; the window shows the address,
+e.g. `http://192.168.1.40/`, to type into any browser on the same network.
 
 - Pages live in the folder `*:WEB`. If it is missing, the server creates it on first start with a
   sample `INDEX.HTML` that you can change in Notepad.
+- **Another folder:** click the "Folder:" line in the window, type the path (e.g. `/HARDDISK/HOMEPAGE`
+  or `*:WEB`; `/` becomes `:`) and press Return; Esc cancels. The folder is kept in
+  `*:SYSTEM:GSOS95.WEBSRV`.
+- **Visitor counter:** `<!--#counter-->` in an `.HTML` file becomes the visitor number,
+  `<!--#date-->` the date and time. The counter is saved when the server stops.
+- **Guestbook:** `/guestbook` (or `/gaestebuch`) shows a form and the entries so far. Visitors leave
+  their name and a message; the entries are kept in `GUESTBOOK.TXT` in the page folder (as HTML, made
+  safe).
+- **Status page:** `/status` shows time, uptime, requests, visitors, KB sent, free memory, folder and
+  network.
+
+![The IIgs guestbook in the browser](screenshots/webserver_guestbook.png)
 - A folder shows its `INDEX.HTML` (or `INDEX.HTM`), otherwise a list of its files with sizes.
 - Content types by extension: `.html`/`.htm`, `.txt`, `.gif`, `.jpg`, `.png`, `.css`, `.js`; text files
   without an extension go out as text, everything else as a download.
 - The window counts requests and shows the last five (method, path, status). The server keeps running
   when the window is closed; **Stop** ends it.
-- Limits: one connection at a time, GET and HEAD only, paths only inside `*:WEB`. While a file is being
-  sent, the desktop pauses briefly.
+- Limits: one connection at a time, GET and HEAD (POST only for the guestbook), paths only inside the
+  page folder. While a file is being sent, the desktop pauses briefly.
+
+### Chat
+
+![Chat](screenshots/chat.png)
+
+Start > Programs > Internet > **Chat** sends short messages from IIgs to IIgs on your network – like
+WinPopup on Windows 95. When it opens, the card goes online and waits on port **6502** (receiving
+needs the **Uthernet II** or **Marinetti**; sending works with every network card).
+
+- **To:** the other IIgs's address (e.g. `192.168.1.41`, a host name works too). Your own address is
+  shown in the "Receiving:" line.
+- **Name:** how your messages appear on the other side (default "IIgs").
+- Type the message at the bottom; **Return** or **Send** sends it. Up/down arrow or a click switch
+  fields.
+- When a message arrives, the window jumps to the front and beeps – even if it was closed. If "To:"
+  is still empty, the sender's address is filled in so you can reply right away.
+- Partner and name are remembered in `*:SYSTEM:GSOS95.CHAT`. Esc closes the window; receiving goes
+  on.
+- If the other side cannot be reached, a red line says so and your text stays.
+
+### GS Messenger
+
+![GS Messenger](screenshots/en/messenger.png)
+
+Start > Programs > Internet > **GS Messenger** (since 2.1.98) sends instant messages like a messenger
+around 2002. It uses IRC: everyone currently in channel **#gsos95** on **irc.libera.chat** is in the
+contact list – other GS/OS95 computers as well as people with an ordinary IRC program.
+
+- **Signing in:** the steps appear in the blue header (Starting network, Finding server, Connecting); if
+  something fails, the message is shown in red with an error number under the button. Type a display name
+  (up to 16 characters, no spaces), Return or *Sign in*. If the name is taken, a `_` is added.
+- **Contact list:** groups *Online* and *Not online*. The figure shows the status: green online, red
+  busy, yellow away, gray gone. Arrows select; double-click, Return or *Message* opens a conversation.
+- **Your own status:** a click on the blue header switches Online → Busy → Away.
+- **Conversation:** one window per contact (up to 4). The history at the top ("Daniel says:"), the input
+  at the bottom; Return or *Send* sends. Below the history: "… is typing a message." or the time of the
+  last message. Umlauts work both ways. Long messages wrap between whole words.
+- **Scrolling back:** each conversation keeps its last 100 lines. Up/down arrow or the scroll bar at the
+  right (arrows: one line, a click in the bar: one page). A new message does not move the view while you
+  read further up; sending jumps back to the end.
+- **Sending files (since 2.2.2):** the *File…* button shows a file list in the conversation (startup
+  disk; folders end in ":", arrows, Return/second click opens or offers, Delete one level up, Esc
+  closes). The other side sees "… wants to send you: NAME (n KB)" with *Accept*/*Decline* (Return/Y or
+  N/Esc). The file travels in pieces through the IRC server (one line per second, about 11 KB per
+  minute) with progress in percent in the status line; Esc stops. Received files go to **\*:EMPFANGEN**
+  (same name, otherwise with a digit at the end), file type and aux type are kept; a checksum protects
+  the content. Only between GS Messenger users, one transfer at a time.
+- **Nudge:** shakes the other person's conversation window (GS Messenger users only; an IRC program
+  shows a CTCP message).
+- When someone joins the channel, "… has signed in" pops up briefly at the bottom right with a ding.
+- The window may be closed: you stay signed in and new messages open the conversation. *Sign out*
+  disconnects.
+- The Messenger has its **own connection** (Uthernet II: socket 2, Marinetti, CoGS), so the browser stays
+  free. It does not work with the FujiNet or the Wi-Fi modem (only one connection). Everything travels
+  unencrypted over port 6667.
+
+![Smiley picker](screenshots/en/messenger_smileys.png) ![File transfer](screenshots/en/messenger_file.png)
+
+**Smileys (since 2.2.1):** 30 pictures. The button with the face between *Nudge* and *File…* opens a
+picker; a click puts the shortcut into the input field. The shortcut is sent as text; real emoji from a
+PC or phone (😀 ❤️ 👍 …) appear as the matching picture. The nose `-` is optional where two forms are
+shown; `XD` only counts at the start of a word.
+
+| | Meaning | Type | | Meaning | Type |
+|:---:|---|---|:---:|---|---|
+| <img src="screenshots/en/emo/e01.png" width="18" alt="Smile"> | Smile | `:-)` `:)` `=)` | <img src="screenshots/en/emo/e02.png" width="18" alt="Wink"> | Wink | `;-)` `;)` |
+| <img src="screenshots/en/emo/e03.png" width="18" alt="Sad"> | Sad | `:-(` `:(` | <img src="screenshots/en/emo/e04.png" width="18" alt="Big grin"> | Big grin | `:-D` `:D` |
+| <img src="screenshots/en/emo/e05.png" width="18" alt="Tongue out"> | Tongue out | `:-P` `:P` | <img src="screenshots/en/emo/e06.png" width="18" alt="Surprised"> | Surprised | `:-O` `:O` |
+| <img src="screenshots/en/emo/e07.png" width="18" alt="Cool"> | Cool | `8-)` `B-)` | <img src="screenshots/en/emo/e08.png" width="18" alt="Confused"> | Confused | `:-S` `:S` |
+| <img src="screenshots/en/emo/e09.png" width="18" alt="Crying"> | Crying | `:'(` `;-(` | <img src="screenshots/en/emo/e10.png" width="18" alt="Angry"> | Angry | `:-@` `:@` `>:(` |
+| <img src="screenshots/en/emo/e11.png" width="18" alt="Kiss"> | Kiss | `:-*` `:*` | <img src="screenshots/en/emo/e12.png" width="18" alt="Laughing"> | Laughing | `XD` `xD` |
+| <img src="screenshots/en/emo/e13.png" width="18" alt="Neutral"> | Neutral | `:-\|` `:\|` | <img src="screenshots/en/emo/e14.png" width="18" alt="Embarrassed"> | Embarrassed | `:-$` `:$` |
+| <img src="screenshots/en/emo/e15.png" width="18" alt="Angel"> | Angel | `O:-)` `O:)` | <img src="screenshots/en/emo/e16.png" width="18" alt="Devil"> | Devil | `>:-)` `>:)` `3:)` |
+| <img src="screenshots/en/emo/e17.png" width="18" alt="Heart"> | Heart | `<3` `(l)` | <img src="screenshots/en/emo/e18.png" width="18" alt="Broken heart"> | Broken heart | `</3` `(u)` |
+| <img src="screenshots/en/emo/e19.png" width="18" alt="Thumbs up"> | Thumbs up | `(y)` | <img src="screenshots/en/emo/e20.png" width="18" alt="Thumbs down"> | Thumbs down | `(n)` |
+| <img src="screenshots/en/emo/e21.png" width="18" alt="Sun"> | Sun | `(#)` | <img src="screenshots/en/emo/e22.png" width="18" alt="Coffee"> | Coffee | `(c)` |
+| <img src="screenshots/en/emo/e23.png" width="18" alt="Flower"> | Flower | `(f)` `@}->--` | <img src="screenshots/en/emo/e24.png" width="18" alt="Gift"> | Gift | `(g)` |
+| <img src="screenshots/en/emo/e25.png" width="18" alt="Beer"> | Beer | `(b)` | <img src="screenshots/en/emo/e26.png" width="18" alt="Telephone"> | Telephone | `(t)` |
+| <img src="screenshots/en/emo/e27.png" width="18" alt="Star"> | Star | `(*)` | <img src="screenshots/en/emo/e28.png" width="18" alt="Music"> | Music | `(8)` |
+| <img src="screenshots/en/emo/e29.png" width="18" alt="Sleepy"> | Sleepy | `\|-)` `I-)` | <img src="screenshots/en/emo/e30.png" width="18" alt="Cake"> | Cake | `(^)` |
+
+### Network Neighborhood
+
+![Network Neighborhood](screenshots/network.png)
+
+Start > Programs > Internet > **Network Places** (window: Network Neighborhood) shows every GS/OS95 computer on your network, like on
+Windows 95. Opening it makes your own machine visible (chat receiving on) and looks for the others:
+
+- with the **Uthernet II** by a broadcast to everyone (answers within about two seconds),
+- with any card by asking saved or entered addresses (type it at "Address:" and click "Add").
+
+Reachable computers are black, unreachable ones grey. Anyone who sends you a chat message is added too. The
+list is kept in `*:SYSTEM:GSOS95.NETZ`.
+
+- **Double-click** or **Chat**: chat with that computer.
+- **Folder**: its shared folder (see below).
+- **Game**: invites it to Battleships.
+- **Search**: look again.
+
+### Shared folders
+
+![Shared folder](screenshots/share.png)
+
+When the [web server](#web-server) runs on a IIgs, its folder is **shared** on the network. In the Network
+Neighborhood, "Folder" opens a window with that folder like in the Explorer: double-click a folder to open
+it, Backspace or "Up" goes back. Double-click a file or "Copy" fetches it to `*:Downloads` – with file type
+and aux type, so programs, pictures and sounds work too.
+
+### Battleships
+
+![Battleships](screenshots/battleships.png)
+
+Start > Programs > Games > **Battleships** plays against the computer; from the Network Neighborhood
+("Game") against a second IIgs. Each side has five ships (5, 4, 3, 3 and 2 cells), placed at random. Click
+the right grid to fire: white is water, red a hit, black a sunk ship. After a hit you fire again. An invited
+player gets the game brought to the front with a beep, and the inviting player starts. "New game" starts
+over (on the network with a new invitation).
+
+### Sounds
+
+GS/OS95 now has system sounds: a ding for chat messages and invitations, boom and splash in Battleships, a
+ta-da when an archive is packed or a disk is written. They are made while playing and take no disk space.
+If sound is off in Settings, they stay silent.
+
+![Media Player](screenshots/media_player.png)
 
 ### E-mail
 
@@ -491,7 +734,7 @@ you are GS95 plus four digits. If the nickname is taken, a `_` is appended.
 
 ![MS-DOS](screenshots/msdos.png)
 
-Start > Programs > Tools > MS-DOS opens a full-screen prompt like DOS. Drive C: is the boot volume.
+Start > Programs > System Tools > MS-DOS opens a full-screen prompt like DOS. Drive C: is the boot volume.
 
 | Command | Effect |
 |---|---|
@@ -520,7 +763,7 @@ similar commands are harmless.
 
 ![ProDOS](screenshots/prodos.png)
 
-Start > Programs > Tools > ProDOS: the same full screen with a `]` prompt. Paths are written the ProDOS
+Start > Programs > System Tools > ProDOS: the same full screen with a `]` prompt. Paths are written the ProDOS
 way with `/` (`/SYSTEM.DISK/SYSTEM`) and are relative to the prefix.
 
 | Command | Effect |
@@ -563,7 +806,7 @@ To open a picture, press B in the picture viewer. In the browser, Ctrl-P opens a
 
 | Program | Use |
 |---|---|
-| **Notepad** | Text files up to 32,000 characters, word wrap at the window edge, umlauts. Arrows, Apple-arrows (line start/end, page), Option-arrows (word), Delete, Ctrl-D (delete right), click to place the cursor. **Select:** drag with the mouse, Shift-click, Shift with the arrows, Apple-A for all. **Clipboard:** Apple-C, Apple-X, Apple-V. **Find:** Apple-F (case-insensitive), Apple-G again, Apple-R replace all. **Apple-Z** undoes typing or deleting (again: redo). **Apple-P** prints to `.PRINTER`. Apple-E inserts an e-mail template, Apple-M sends it. Apple-S saves (new texts ask for a path), Apple-N new, Esc closes (asks if changed). Lines end with CR |
+| **Notepad** | Text files up to 32,000 characters, word wrap at the window edge, umlauts. Arrows, Apple-arrows (line start/end, page), Option-arrows (word), Delete, Ctrl-D (delete right), click to place the cursor. **Select:** drag with the mouse, Shift-click, Shift with the arrows, Apple-A for all. **Clipboard:** Apple-C, Apple-X, Apple-V. **Find:** Apple-F (case-insensitive), Apple-G again, Apple-R replace all. **Apple-L** goes to a line number. **Apple-Z** undoes typing or deleting (again: redo). **Apple-P** prints to `.PRINTER`. Apple-E inserts an e-mail template, Apple-M sends it. Apple-S saves (new texts ask for a path), Apple-N new, Esc closes (asks if changed). Lines end with CR |
 | **Date/Time** | Click the clock: month calendar (today in blue), clock face, full date. Arrows change month, up/down change year, H jumps to today, "Change…" sets the clock |
 | **Calculator** | 16 digits. Digits, `+ - * /`, Return or `=`, `%`. W square root, Q square, R 1/x, ! factorial, P pi, N sign, memory keys. Esc clears, Esc twice closes. **Scientific:** F switches the top row to sin, cos, tan (degrees), ln, log and x^y; keys S, O, T, L, G, Y, and X for e to the x |
 | **Sticky Note** | Start > Programs > Tools > Sticky Note. A yellow note at the top right: type, Return for a new line, Delete. Esc saves and closes. The text is kept in `*:SYSTEM:GSOS95.NOTIZ` (saved on Return, Esc and every minute) |
@@ -573,6 +816,7 @@ To open a picture, press B in the picture viewer. In the browser, Ctrl-P opens a
 | **Hearts** | Start > Programs > Games > Hearts. You against West, North and East with the Windows rules: pass three cards (left, right, across, none), the 2 of clubs leads, follow suit, no hearts led until hearts are broken, no points in the first trick. Hearts 1 point, queen of spades 13; taking all 26 shoots the moon and everybody else gets 26. The game ends at 100 points, lowest score wins. N new game |
 | **Pinball** | Start > Programs > Games > Pinball. One table with a dome, launch lane, three bumpers (100 points), two slingshots and three rollover lanes at the top (500 points each; all three: 2000 bonus and a higher multiplier up to x5). Three drop targets on the left (750 each; all three: 5000 points and they pop up again; every second time an extra ball). An outlane beside each return lane drains the ball. During play the mouse pointer stays visible outside the table; a click pauses the game and goes to the window you clicked (the X closes Pinball). Hold and release Space = plunger (longer is stronger), Z or Option = left flipper, / or Apple = right flipper, Esc = pause, N = new game. Three balls; the high score stays until you switch off. |
 | **Spider Solitaire** | Start > Programs > Games > Spider Solitaire. 104 cards in ten columns; same-suit descending runs move as a whole, any card goes on one rank higher. A complete king-to-ace run leaves by itself; eight of them win. Click a card (the run from there), then the target column. *Deal* (bottom right) or Space puts one card on every column (none may be empty). 1, 2 or 4 picks the number of suits, U undoes, N starts over. |
+| **Battleships** | See [Battleships](#battleships). |
 | **Ski Run** | Start > Programs > Games > Ski Run. A SkiFree-style game: left/right arrows steer in five steps, down arrow goes straight (fastest). Avoid trees and rocks; falls cost time. After 2000 m the yeti comes – go straight to escape. Space or click starts, Esc pauses, N new game. |
 | **Solitaire** | Klondike as in Windows. Drag cards, double-click sends a card to a foundation, click the stock to draw. N new game, U undo, D draw one/three, A move everything possible |
 | **Minesweeper** | 9 × 9 cells, 10 mines. Option-click places a flag. The smiley starts a new game; the best time is saved |
@@ -580,13 +824,83 @@ To open a picture, press B in the picture viewer. In the browser, Ctrl-P opens a
 | **News** | RSS/Atom feeds as a page (`about:rss`) |
 | **Software Archive** | browse and download the Asimov archive (`about:archiv`) |
 | **Weather** | forecast for a town (`about:wetter`) |
-| **System Monitor** | Start > Programs > Tools. Processor and speed, memory (total, free, largest block), versions, clock, the use of every memory bank and the cards in the slots. The switch "Simulate random crashes" is here too. R measures again, C shows the crash dialog now |
+| **System Monitor** | Start > Programs > System Tools. Processor and speed, memory (total, free, largest block), versions, clock, the use of every memory bank and the cards in the slots. Below that the detected accelerator card: AppleSqueezer (v1, GS, GS Turbo) with core version, speed, RAM/XRAM and whether DMA is possible (its settings are only read), ZipGS with speed in percent, cache size and DMA. A TransWarp GS cannot be detected. The "-" and "+" buttons next to the card (or the - and + keys) change the speed at once: the AppleSqueezer in the steps of its control panel (GS 3/5/8/10/14 MHz, never below 3 MHz; GS Turbo 2.8/7/16/24/48 MHz), the ZipGS in 6.25 % steps. A speed set this way is marked "(set here)" and lasts until reset; when you leave GS/OS95 the stored speed comes back. With the "keep" box ticked GS/OS95 sets the chosen speed again every time it starts (only if the same kind of card is installed); every change with "-"/"+" is then kept as well. T switches the IIgs clock between fast and 1 MHz. The AppleSqueezer's acceleration, RAM and XRAM have no register for use while running: use the card's control panel and Ctrl-Apple-Reset. GS/OS95 never writes the card's flash. The switch "Simulate crashes" is here too. R measures again, C shows the crash dialog now |
+| **Task Manager** | Ctrl-Apple-Delete or Start > Programs > System Tools > Task Manager. Lists the open windows, free memory and window count. Arrows select, Return or Delete closes the selected window, Esc closes the Task Manager |
+| **Back up drive** | Start > Programs > System Tools > Back up drive. Lists the drives with a volume. Right arrow chooses the target: a file *:ABBILDER:NAME.PO (ProDOS image, free blocks take no space) or an image on the AppleSqueezer SD card. Return writes the image. Z followed by Y (or J) restores the image onto the selected drive (never the startup drive); restart afterwards |
+| **Speed per program** | Text file *:SYSTEM:GSOS95.TEMPO, one line per program: `NAME=MHz` (file name without path, speed such as 2.8, 7, 16, 24 or 48). When such a program starts, GS/OS95 first sets the AppleSqueezer to that speed; back in GS/OS95 the stored speed applies again. Lines starting with `;` are comments; the file shipped contains only examples |
+| **Pictures on HDMI** | Experimental, only AppleSqueezer GS Turbo from core 27 with graphics. Double-click a .BMP file (256 colours, 320 pixels wide, 200 lines or more, uncompressed): the picture appears in full colour on the card's HDMI output while the IIgs monitor keeps showing the desktop. Right arrow or Space shows the next .BMP in the same folder, Left arrow the previous one (wrapping around), any other key switches back. Sample pictures: folder HDMI.BILDER on the startup drive (Mandelbrot, plasma, sunset, colour chart, colour wheel). Without a suitable card a message appears |
+| **HDMI display** | Apple-H (desktop or Explorer) turns on a second screen on the GS Turbo HDMI output: a large clock with seconds, weekday and date, free memory and window count, updated every second. The IIgs monitor carries on as usual. While it is on, IIgs pictures (type $C1, 32 KB) open on HDMI by double-click; after the picture the display returns. GS/OS95 turns it off before starting a program |
+| **Screenshot** | Apple-# (Apple-Shift-3) saves the desktop as `*:FOTO01.BMP`, `FOTO02.BMP` … (320 × 200, 256 colours from the 16 IIgs palettes). Open it on a PC or double-click it for HDMI |
+| **HDMI: stars and music** | A second Apple-H switches the HDMI display from the clock to a star field (screen saver), a third turns it off. While music plays (Extras > Music), HDMI shows four rainbow level bars, one per channel |
+| **Self test** (Extras) | report on build, memory, accelerator, slots and all devices with volume name; for CD drives whether the CD is recognised as CD-ROM; note about a crash log. M also measures RAM disk and SD card, S saves the report as `*:GSOS95.TEST` – please attach it to bug reports. Arrows scroll |
+| **Log viewer** (Extras) | shows `*:SYSTEM:GSOS95.LOG` (key 1) or `GSOS95.ABSTURZ` (key 2); K writes both plus the self test as `*:FEHLERBERICHT.TXT` |
+| **Music** (Extras) | Player for MOD modules (4, 6 or 8 channels) on the Ensoniq sound chip; Scream Tracker 3 (.S3M) and FastTracker 2 (.XM) modules are converted to a MOD while loading (since 2.1.96). **Left** the file list: folders in [ ], [..] goes one level up, at the top all drives; a click selects, a second click or Return opens the folder or plays the MOD. ^/v page. **Right** a level per channel (green/yellow/red), position/row and volume (0–8). **Buttons:** Play, Stop, Next, Mode (Single / All = in order / Shuffle, from the folder shown), - and +. Keys: Space stop, N next, M mode, -/+ volume, Delete or Left one level up, Esc stops and closes. Double-clicking a .MOD file in Explorer plays it too. Music keeps playing while you work. **Since 2.1.86:** all ProTracker effects (0 arpeggio, 1/2/3 pitch slides, 4/6 vibrato, 5/A volume slide, 7 tremolo, 8 left/right, 9 sample offset (approximated to 256-byte pages), B/D jumps, C volume, F speed, E1–EE incl. loop, retrigger, cut, delay, pattern delay; E0, E3, EF have no effect), finetune, stereo L R R L, modules with 4, 6 or 8 channels (M.K., 6CHN, 8CHN, OCTA …) and old 15-instrument Soundtracker modules. If the samples do not fit into the sound chip's 64 KB they are halved or quartered when loading (a bit duller). **P** shows the pattern view: the notes around the row being played, like a tracker (4 channels). While music plays a note sits in the tray at the bottom right; click it to open Music. **Chess (since 2.1.90):** Start > Programs > Games > Chess. *Vs. PC*: you play white, the computer answers after a few seconds ("Thinking ..."). *Network*: the opponent is the chat partner; you play white, the board opens by itself on the other IIgs with black at the bottom. Click a piece, then the target square; promotion is always to a queen. *Resign* ends the game, *Flip* turns the board. **Compare files (since 2.1.90):** select two files in the Explorer, Option-click > *Compare*: lines only in the first file in red with "-", only in the second in green with "+". **Since 2.1.89:** a click on the note in the tray opens the **mini player** above the clock: title, position, progress, buttons Pause/Play, Next, Stop and Player (keys Space, N, S, P; Esc only closes the window). In the big player **O** cycles through levels, the **oscilloscope** (waveform of each channel) and (since 2.1.92) the **spectrum**: 16 bands over three octaves, computed from the pitch and level of the channels. **Since 2.1.97:** the S3M/XM **volume column** is kept completely (as a separate layer next to the patterns), even when the same row has an effect. A "Converting to MOD ..." box with a bar is shown while converting. **Since 2.1.96:** **.S3M** (Scream Tracker 3) and **.XM** (FastTracker 2) files are recognised too and converted to a MOD while loading: the first 8 used channels, the first sample of each instrument (8 or 16 bit, 16 bit uses the high byte), pitch via C2SPD or relative note and finetune, XM patterns with a row count other than 64 are split. Most effects are translated to ProTracker effects (speed, jumps, slides, vibrato, volume incl. volume column, fine slides, retrigger, note off); what MOD cannot do (envelopes, panning slides, global volume) is dropped. The original file is not changed. **Since 2.1.95:** in "Shuffle" mode every piece in the folder plays once before the order is reshuffled. **Since 2.1.94:** view and volume are kept across restarts (GSOS95.NET); sound RAM pages 1-7 are saved while playing, used for samples and written back on stop. **Since 2.1.93:** **S** or the **+Spectrum** button shows the spectrum below the bars (bars then half height); the **View** button cycles like O. Opening the mini player hides the big one. **Since 2.1.92:** the note in the tray is always shown (blue while music plays, grey otherwise); without music a click opens the player. Sound: an instrument without a note only switches the sample at the next note (before, pitch and loop were wrong afterwards); samples are packed more densely into sound RAM (58 instead of 52 KB usable, large tables first, a sample only takes its own pages), so samples need to be reduced far less often; samples over 32 KB are halved instead of cut off; all 32 oscillators are enabled. **Chess since 2.1.97:** five levels: *Novice* (depth 1, every second move random), Easy, Medium, Hard and *Master* (after Hard it searches 4 plies deep; if the 90-second limit is not enough, the Hard move is played - without an accelerator a move can take up to two minutes). **Chess since 2.1.95:** when a pawn reaches the last rank, four buttons appear on the right (Queen, Rook, Bishop, Knight; keys Q R B N, German D T L S, Esc cancels). The computer plays its first moves from a small opening book (12 openings, chosen at random). Threefold repetition and 50 moves without pawn move or capture end the game in a draw. **Chess since 2.1.94:** the move list (last 13 moves) is shown on the right, below it the captured pieces per side (W:/B:, Q R B N P). **Save** (key S) stores the game vs. the computer in *:System:GSOS95.SCHACH, **Load** (key L) brings it back (not in network games). **Chess since 2.1.92:** *Undo* (or key U) takes back your move and the computer's reply (up to 40 plies, only vs. the PC); *Level* switches Easy (1 ply search), Medium (2) and Hard (3, much slower without an accelerator). While music plays the screen saver picks **Flying Windows**, whose speed follows the level. **Since 2.1.87:** above the list the buttons **Up** (one level up) and **Drives** (all drives); folders and drives open with one click, a MOD plays on the second click. Files ending in .MOD and Amiga names like MOD.TITLE are recognised, up to 96 entries per folder and modules up to 1.25 MB. Modules with more than 8 channels (e.g. 28CH) are refused with "Too many channels". The sound is fixed: correct pitch for long samples too, loops without gaps; if not everything fits into the sound chip, only the largest sample is reduced. Five original examples are in MUSIK |
+| **Magnifier** (Extras) | shows the area around the mouse pointer four times larger; - switches to 2x, + back |
+| **Character map** (Extras) | all characters of the system font. Arrows and Return or a click collect characters in the line below, Delete removes the last one, Apple-C or "Copy" puts the line on the clipboard (paste in the Editor with Apple-V) |
+| **Themes** (Extras) | Twelve colour schemes on the left (since 2.1.92 also Sunset, Lavender, Ocean, Midnight), wallpapers on the right (IIgs pictures type $C1, 32 KB, in the folder `*:HINTERGRUND`, up to 11) with a preview. A click applies at once and is remembered. Keyboard: Tab or Left/Right switches the list, Up/Down chooses. "(none)" turns the picture off. Nine examples are included: clouds, tiles and since 2.1.92 stars, sunset, mountains, waves, tartan, marble, wood |
+| **Startup check** | If GS/OS95 was not left via Shut Down (switched off, crash), a window appears at the next start: S runs ScanDisk, W loads the last known good settings (saved at the last proper shutdown as `GSOS95.PREFS.OK` and `GSOS95.NET.OK`), A never asks again, Esc continues |
+| **Net clock** | Clicking the clock opens Date/Time. The box "Net clock" (or key N) sets the clock over the network at every start (otherwise it happens at the first page load). Only with a network card set up; startup then takes a few seconds longer |
+| **Weekly backup** | In Back up drive, A turns on the automatic backup for the selected drive and target. At startup GS/OS95 backs up the drive when the last backup is at least a week old and reports the result. A again turns it off |
+| **Packing several files** | Multiple selection (Shift/Apple-click, Ctrl+A) and then File > Compress (ShrinkIt): all selected files and folders go into one archive, folders with their name in front |
+| **Properties – Details** | New tab next to General: file and aux type, storage type (seedling, sapling, tree, extended), data and resource fork, blocks used, fragments (counted directly on ProDOS volumes: 1 = contiguous) and access rights |
 | **Drives** | properties of each volume: file system, used, free, capacity and a Windows 95 style 3D pie chart. Left/right arrow switch volumes. Buttons for ScanDisk and Defrag |
-| **ScanDisk** | reads the real ProDOS volume bitmap (read only), shows it as a grid and checks it area by area; at the end it compares the free blocks with GS/OS |
-| **Disk Defragmenter** | shows the same grid and moves the areas to the front like Windows 95 – only as a show, nothing on the disk is moved |
-| **Simulated crashes** | off by default. When on, about once every half hour "Program not responding" appears for the window in front ("End Task" closes simple windows, never Notepad or Paint), and rarely the blue screen. Just for fun |
+| **ScanDisk** | reads the real ProDOS volume bitmap and shows it as a grid. Since 2.1.92 the buttons **<** and **>** at the bottom left (or Left/Right) choose the drive; before, it was always the startup drive. Then it walks all folders and files and compares the blocks really in use with the bitmap (see [ScanDisk](#scandisk)) |
+| **Disk Defragmenter** | checks first like ScanDisk and then, on an error-free ProDOS volume, moves every fragmented file into one piece of free space and packs the disk so the free space lies at the end (see [ScanDisk](#scandisk)); afterwards the grid shows the new layout |
+| **Simulated crashes** | off by default. When on, about once every half hour "Program not responding" appears for the window in front ("End Task" closes simple windows, never Notepad or Paint), and rarely the blue screen. Each crash names a different exception, 24-bit address (bank/address, e.g. `E1/5BD0`) and module. Just for fun |
+
+> **CD Player and accelerator cards:** Apple's High-Speed SCSI card transfers data by **DMA**. With
+> accelerators that do not support DMA, the CD Player therefore does not work – for example with the
+> **AppleSqueezer GS** while acceleration and memory expansion are on. Workarounds:
+> - switch the accelerator off while listening to CDs (on the AppleSqueezer GS, "transparent mode"; DMA
+>   then works, but without acceleration and extra memory), or
+> - run the SCSI card without DMA: it has a **pseudo-DMA mode** in which the processor moves the data
+>   itself. Switch it with the DMA switch (DIP switch 1 on the card; the card's manual says which position is
+>   "off"). This should work with any accelerator but has not been tested with GS/OS95 yet. Without DMA, hard
+>   disks on this card get somewhat slower.
+>
+> Older **TransWarp GS** cards are DMA-capable only with the "2B" GAL. Other accelerators (e.g. ZipGS) have
+> not been tested yet – please report your experience. The same note is in the built-in help (Start > Help).
 
 ![FreeCell](screenshots/freecell.png) ![Hearts](screenshots/hearts.png) ![Pinball](screenshots/pinball.png) ![System Monitor](screenshots/sysmon.png) ![Drives](screenshots/drives.png) ![ScanDisk](screenshots/scandisk.png) ![Defrag](screenshots/defrag.png) ![Crash](screenshots/crash.png)
+
+#### ScanDisk
+
+![ScanDisk with errors](screenshots/scandisk_check.png)
+
+ScanDisk (Tools > ScanDisk or the button in the Drives window) checks ProDOS volumes **read only**.
+After the pass over the grid it walks the volume directory and all subfolders, reads every file's
+index blocks (large files and files with a resource fork too) and ticks off each block in use. Then
+it compares that with the volume bitmap and shows:
+
+- **Checked:** number of folders and files
+- **Lost blocks:** marked used but not used by any file (wasted space)
+- **Cross-linked blocks:** two files share a block (one of them is damaged)
+- **In use but marked free:** dangerous – the block may be overwritten by the next write
+- **Entries with wrong block count:** the directory entry does not match the file
+- **Invalid block pointers:** pointers past the end of the volume or unreadable blocks
+
+Lines with errors are red. Esc or a click cancels.
+
+**Repair (R):** after a check that found errors, the R key fixes what can be fixed safely and checks
+again. Blocks in use but marked free are always marked used. Lost blocks are freed and wrong block
+counts corrected only when the volume is otherwise intact (no cross-linked blocks, no invalid
+pointers, nothing unknown such as a Pascal area) - otherwise blocks of unread parts could be lost.
+When two files share a block, one of them gets its own copy (both then hold the same content; ScanDisk cannot know which file was right). Invalid pointers are left alone. Restart
+afterwards. ScanDisk reports write-protected volumes.
+
+**Defragmenting:** checks first and only continues without errors. Every fragmented file (resource
+forks included) is copied into one contiguous free area; only then does the
+directory entry point to the new place, and then the old blocks are freed. If the power fails in
+between, the file is intact; at most lost blocks remain, which ScanDisk frees with R. Then files with room further front move forward (up to four passes). **Since 2.2.2** it then packs the
+disk: each gap, from the front, is filled with the largest file further back that fits; if none fits, the
+file after the gap moves back and the gap grows. In the end the files sit at the front and the free space
+lies in one piece at the end; only before folders, which are not moved, small gaps can remain. The bar
+shows the check up to 50 %, joining up to 75 % and then how much of the disk is already without gaps.
+Esc stops between two files. Restart afterwards.
+
+**Backup prompt (since 2.1.84):** before R and before defragmenting GS/OS95 asks whether to back up
+the drive first. Y opens "Back up drive", N carries on without a backup, any other key cancels. It asks
+once per open window.
 
 ![Notepad](screenshots/notepad.png) ![Date/Time](screenshots/calendar.png) ![Solitaire](screenshots/solitaire.png) ![Calculator](screenshots/calculator.png) ![CD Player](screenshots/cdplayer.png)
 
@@ -624,6 +938,8 @@ accessory you clicked last, and Esc closes it.
 | | Ctrl-N / E / D / P | new folder / rename / delete / properties |
 | | Ctrl-X / C / V / A | cut / copy / paste / select all |
 | | Ctrl-R / Ctrl-L | refresh / eject |
+| | Ctrl-Z | undo rename/move (Recycle Bin too; not copy or delete) |
+| | View > Two windows | two Explorer windows one above the other (top/bottom half), to copy by dragging (2.1.86) |
 | Text fields | Option-arrow | word by word |
 | | Apple-arrow, Ctrl-A / Ctrl-E | start / end |
 | Notepad | Apple-S / Apple-N / Esc | save / new / close |
@@ -667,13 +983,14 @@ Start > Help shows the complete list.
 
 ## 14. Known limits and tips
 
-- **Browser:** only small 90s-style JavaScript (no `onmouseover`, timers or `<script src>`), CSS only for bold, centring and text colour, JPEG/PNG only through wsrv.nl. Sites made for vintage computers (FrogFind,
+- **Browser:** only small 90s-style JavaScript (no `<script src>`, of the DOM only forms and images, up to four timers), CSS only for bold, centring and text colour, JPEG/PNG only through wsrv.nl. Sites made for vintage computers (FrogFind,
   68k.news, wiby.me) work best.
 - **https** needs a CoGS or FujiNet, or else a proxy. **SSH** needs a FujiNet.
-- **FTP** does not work with the Wi-Fi modem; uploads do not work with the FujiNet. The **web server** needs the Uthernet II.
+- **FTP** does not work with the Wi-Fi modem; uploads do not work with the FujiNet. The **web server** needs the Uthernet II or Marinetti.
 - **E-mail/news:** passwords are stored in plain text in `*:System:GSOS95.MAIL` and travel
   unencrypted without a CoGS card.
-- **ScanDisk and the Defragmenter** only look; they never repair or move anything.
+- **ScanDisk** does not fix invalid pointers; the **Defragmenter** does not move folders.
+- **HDMI**: the card's 320 × 240 mode is not used (pictures and display are 320 × 200).
 - **Other programs:** radio buttons, scroll bars and menus keep Apple's look.
 - **5.25" drives** are only read when opened. An empty drive takes about 20 seconds to report "no disk".
 - **Memory:** the browser and Paint allocate extra memory when needed (the browser a whole 64 KB bank),

@@ -107,6 +107,9 @@ TBIR:     .res 2
 TBIM:     .res 2
 TXTEND:  .res 2
 WRAPW:   .res 2                 ; Breite des letzten Umbruchs
+FLX:     .res 2                 ; Rand fuer ein Bild links daneben (bro.inc)
+IMGX:    .res 2                 ; Bildstreifen: Versatz nach rechts
+LNOW:    .res 2                 ; Lauftext: nicht umbrechen
 ADRFOC:  .res 2                 ; Adresszeile hat den Fokus
 ADRSEL:  .res 2                 ; ganze Adresse markiert
 STMSG:   .res 2                 ; Statuszeile: Text (0 = leer)
@@ -169,7 +172,7 @@ HC:      .res 2
 HCL:     .res 2                 ; schliessendes Tag
 HACT:    .res 2
 TNAME:   .res 12
-ANAME:   .res 10
+ANAME:   .res 12
 SKNAME:  .res 12
 SKDEP:   .res 2                 ; Tiefe gleicher Tags beim Ueberspringen
 JSON:    .res 2                 ; JavaScript fuer diese Seite an
@@ -730,7 +733,12 @@ st_draw:
         clc
         adc DXO
         sta CLIPR
-        lda STMSG
+        lda STXK
+        cmp #4                  ; Text aus JavaScript / Linkziel (X6)
+        bne @n4
+        JSLF xf_js_stdraw
+        bra @e
+@n4:    lda STMSG
         JSLF xf_ui_str
         lda STXK
         cmp #1
@@ -927,13 +935,14 @@ ln_col: lda WHASC
         iny
         BRD
         dey
-        cmp #16
+        cmp #$40                ; (Bit 5: blinkend)
         bcs @l
         sta DTXC
 @r:     rts
 ; Zeile DLN bei DLY zeichnen
 ln_draw:
         jsr ln_get
+        JSLF xf_ln_pre          ; Bild daneben, Lauftext (bro.inc)
         jsr ln_col              ; Farbe am Zeilenanfang
         lda LFL                 ; Bildzeile
         and #4
@@ -1088,6 +1097,9 @@ ln_draw:
         lda #LINKC
         bra @sc
 @blk:   lda DTXC
+        bit #$20                ; blinkend
+        beq @sc
+        JSLF xf_bro_blink
 @sc:    cmp DCOL
         beq @sk
         sta DCOL
@@ -1132,7 +1144,8 @@ ln_draw:
         lda LXNS                ; Leerzeichen am Zeilenende nicht unterstreichen
         sta WLX
         jsr ln_ul
-@r:     rts
+@r:     JSLF xf_ln_post         ; Tabellenrahmen, Lauftext (bro.inc)
+        rts
 
 ; Unterstreichung von ULX bis WLX
 ln_ul:  lda WLX
@@ -1198,6 +1211,7 @@ web_title:
 ; ================= Zeilenumbruch =================
 lay_all:
         jsr net_ptr0
+        JSLF xf_lay_beg
         jsr tab_meas
         lda #$FF
         sta TCUR
@@ -1213,7 +1227,9 @@ lay_all:
 @l:     lda LPOS
         cmp TXTEND
         bcc @go
-        jmp lay_cen             ; letzte Zeile zentrieren
+        jsr lay_cen             ; letzte Zeile zentrieren
+        JSLF xf_lay_end
+        rts
 @go:    tay
         BRD
         cmp #$20
@@ -1257,7 +1273,7 @@ lay_all:
         and #$FFFE
         sta LFL
         inc LPOS
-        bra @l
+        jmp @l
 @c4:    cmp #$11
         bne @c5
         lda LFL
@@ -1387,8 +1403,14 @@ lay_all:
         sta LCL
         bra @skip
 @cn2:   cmp #$1F
-        bne @skip
+        bne @cn3
         stz LCEN
+@cn3:   cmp #$13                ; Lauftext: kein Umbruch
+        bne @cn4
+        sta LNOW
+@cn4:   cmp #$03
+        bne @skip
+        stz LNOW
 @skip:  inc LPOS
         jmp @l
 @vis:   jsr cw
@@ -1406,6 +1428,8 @@ lay_all:
         beq @fit
         lda LCH
         beq @fit
+        lda LNOW
+        bne @fit
 @wrp:   lda BRW                 ; Breite bis zur Umbruchstelle
         sta LWID
         lda BRP                 ; umbrechen
@@ -1476,6 +1500,8 @@ mg_w:   sta HT
         clc
         adc HT
         asl
+        clc
+        adc FLX                 ; Bild links daneben
         rts
 
 ; neue Zeile ab LPOS mit aktuellem Zustand. C=1 wenn Tabelle voll
@@ -1507,6 +1533,7 @@ lay_new:
         lda LLK
         sta [PSRC],y
         inc NLINES
+        JSLF xf_lay_nl          ; Tabellen, Bild daneben (bro.inc)
         lda LMG
         jsr mg_w
         sta WLX
@@ -1713,6 +1740,7 @@ link_hit:
         CALL lmx
         sta HITX
         jsr ln_get
+        JSLF xf_ln_hit          ; Bild daneben, Lauftext (bro.inc)
         lda LFL                 ; Bildzeile: Klick zeigt das Bild gross
         and #4
         beq @tl
@@ -2290,6 +2318,40 @@ his_push:
         inc HISN
 @r:     rts
 
+; Einspruenge fuer js7.inc / bro.inc (X6)
+xf_w_linkhit:
+        jsr net_ptr0
+        jsr link_hit
+        rtl
+xf_w_imgone:
+        jsr img_one
+        rtl
+xf_w_lay:
+        jsr net_ptr0
+        jsr lay_all
+        rtl
+xf_w_stshow:
+        jsr st_show
+        rtl
+xf_w_act:
+        jsr js_act
+        rtl
+xf_w_block:
+        jsr block
+        jsr flush
+        rtl
+xf_w_outb:
+        jsr out_b
+        rtl
+xf_w_col:
+        jsr col_out
+        rtl
+xf_w_imgline:
+        jsr img_line
+        rtl
+xf_w_ptr0:
+        jsr net_ptr0
+        rtl
 ; Ergebnis eines Skripts (A, X siehe js6.inc)
 js_act: cmp #1
         bne @2

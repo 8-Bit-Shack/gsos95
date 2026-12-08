@@ -319,6 +319,230 @@ FEATURES
     Build 2.1.46: fix. With 2.1.45 GS/OS95 no longer found the network card
     under real GS/OS (GSSquared showed 0.0.0.0 everywhere). The cause is the
     compact relocation format; the load file is back to the classic form.
+    Build 2.2.2: GS Messenger file transfer, Defragment packs the disk, Control
+      Panel > Accelerator (AppleSqueezer, ZipGS, TransWarp GS).
+    Build 2.2.1: GS Messenger: scrollable 100-line history, word wrap, 30 smileys
+      with a picker, emoji shown as pictures, decimal-mode fix (GSSquared),
+      caret blink no longer makes the pointer flicker.
+    Build 2.2.0: Messenger falls back to socket 0 if socket 2 fails.
+    Build 2.1.99: clicking a covered window brings it to front even with
+    Minesweeper on top; pointer only hidden per drawn area (no flicker);
+    Messenger shows sign-in steps and error numbers.
+    Build 2.1.98: new GS Messenger (IRC #gsos95 on irc.libera.chat,
+    contact list, status, conversations, smileys, nudge, sign-in pop-up,
+    own connection). Music playback needs about half the CPU time.
+    Build 2.1.97: S3M/XM volume column kept (separate layer), progress
+    bar while converting; chess levels Novice and Master; every Start
+    menu program has its own icon; no pointer flicker while music plays;
+    Defragmenter shows its work in the map.
+    Build 2.1.96: Music also plays .S3M (Scream Tracker 3) and .XM
+    (FastTracker 2), converted to a MOD while loading (up to 8 channels,
+    first sample per instrument, most effects translated; envelopes and
+    panning are dropped). The file itself is not changed.
+    Build 2.1.95: fixed wrong branch distances (chess save/load in
+    2.1.94, ScanDisk/Defragmenter progress bar in 2.1.92-2.1.94) that
+    executed a random instruction on real hardware; the build now checks
+    this. Defragmenter verifies every write. Chess promotion choice,
+    opening book, draws. Shuffle plays every piece once. New code bank
+    (segment 11, 64 KB more memory). Hardware checklist added.
+    Build 2.1.94: ScanDisk folder queue is a ring (before, it stopped
+    after 192 folders and reported their blocks as lost), honest "not
+    everything read" message, backup question before every repair or
+    defragmentation; player remembers view and volume; 1.75 KB more
+    sound RAM; chess move list, captured pieces, save/load.
+    Build 2.1.93: important fix - the MOD player's interrupt tick
+    changed a program pointer; with music playing, ScanDisk, repair and
+    defragmenting could report false errors and write a directory block
+    to the wrong place. Real progress bars in ScanDisk/Defragmenter,
+    spectrum in addition to the bars (key S, +Spectrum button), mini
+    player hides the big player, grey tray note when idle.
+    Build 2.1.92: better MOD sound (instrument without note no longer
+    detunes, denser sound RAM so samples are rarely reduced or dropped,
+    all 32 oscillators enabled), spectrum view (key O), live display no
+    longer paints over covering windows, tray note always shown, chess
+    undo and levels, 4 colour schemes and 7 wallpapers more, drive
+    selection in ScanDisk and Defragmenter.
+    Build 2.1.91: faster music live display, faster chess search,
+    compare shows only changes with context.
+    Build 2.1.90: Chess (vs. computer or over the network via the chat
+    partner), Compare two files (Explorer context menu, diff-like).
+    Build 2.1.89: mini player from the tray note (pause/next/stop),
+    oscilloscope in the player (key O), screen saver "Flying Windows"
+    that follows the music, live display fixed.
+    Build 2.1.88: music tick from the VBL interrupt (even tempo while the
+    desktop draws), sound-chip accesses locked against interrupts, volume
+    headroom.
+    Build 2.1.87: music player sound fixed (frequency was octaves too high
+    for samples of 512 bytes or more; gapless loops with oscillator pairs
+    in swap mode); file list with Up/Drives buttons, one-click folders,
+    MOD.xxx names, up to 1.25 MB; self test lines start at the left again;
+    floppy icons in the Explorer tree; new tray network icon; Start menu
+    groups close at once when a program starts; own icons for System Tools.
+    Build 2.1.86: fix for the Disk Defragmenter crash ("System memory was
+    damaged", $0681); music player with all ProTracker effects, 6/8
+    channels, pattern view and a tray note; Explorer View > Two windows;
+    "Net clock" sets the clock over the network at every start.
+    Build 2.1.85: Programs split into Tools and System Tools (long group
+    lists ran off the screen and could not be clicked); music player with
+    file list, drives, level meters, volume and Single/All/Shuffle; four
+    more demo MODs; clickable wallpaper list with preview; startup check
+    after an improper shutdown; Apple-L in the Editor; code bank X9.
+    Build 2.1.84: new Start menu group Extras with Self test (report,
+    saved as *:GSOS95.TEST), Log viewer (writes *:FEHLERBERICHT.TXT),
+    Music (4-channel MOD player on the Ensoniq chip, plays in the
+    background, files in *:MUSIK), Magnifier, Character map and Themes
+    (colour schemes, wallpapers from $C1 pictures in *:HINTERGRUND);
+    Ctrl-Z in Explorer undoes rename and moves; HDMI star field screen
+    saver (second Apple-H) and music level bars; ScanDisk R and the
+    defragmenter offer a backup first.
+    Build 2.1.83: HDMI second screen with a large clock (Apple-H), IIgs
+    pictures on HDMI, desktop screenshot as BMP (Apple-#), ScanDisk fixes
+    cross-linked blocks, defragmenter with resource forks and compaction,
+    weekly automatic backup, several files into one ShrinkIt archive,
+    Properties with a Details tab (storage, forks, fragments, access).
+    Build 2.1.82: ScanDisk repairs (R), the Disk Defragmenter really joins
+    fragmented files (copy, switch the entry, free the old blocks); HDMI
+    picture slide show (arrow keys, Space), five sample
+    pictures in HDMI.BILDER; an unreadable CD is never offered for
+    formatting, even when the CD driver does not report a CD-ROM device
+    (GS/OS95 checks the drive with SCSI INQUIRY).
+    Build 2.1.81: Task Manager (Ctrl-Apple-Delete) lists open windows and
+    free memory and closes a window; Back up drive (Accessories) writes a
+    drive as a sparse ProDOS image *:ABBILDER:NAME.PO or onto an
+    AppleSqueezer SD card image and restores it (never onto the startup
+    drive); speed per program via *:SYSTEM:GSOS95.TEMPO (NAME=MHz); Find
+    with Apple-F and # for searching inside text files; help extended and
+    moved to the ninth code bank; experimental 256-colour BMP viewer on the
+    AppleSqueezer GS Turbo HDMI output (core 27).
+    Build 2.1.80: crash log (*:SYSTEM:GSOS95.LOG, kept as
+    SYSTEM:GSOS95.ABSTURZ after a session that did not shut down), RAM
+    disk backup copies only new and changed files and removes deleted
+    ones, fast start from the RAM disk (Device Manager, key Q; new start
+    program SYSTEM:START), Find (Start > Programs > Accessories > Find),
+    AppleSqueezer SD card images marked in My Computer, RAM disk backup
+    block by block to RAMDISK.PO on the SD card (src/tools/mksdimage.py),
+    RAM disk 32 MB or 224 MB (key G), speed measurement (key M), ASSDDriver
+    shipped and switched on with the card, backup on by default, data CD
+    double-click fixed, duplicate CD drive hidden, small icons in the tree.
+    Build 2.1.79: AppleSqueezer RAM disk driver. The driver from the
+    AppleSqueezer disk (RAM.DRIVER/DRIVER.A) was disassembled, rebuilt and
+    fixed (source in src/asram). It is on the image, inactive, as
+    SYSTEM:DRIVERS:ASRAMDISK. When GS/OS95 finds an AppleSqueezer GS (core
+    7 or newer) at start-up it switches the driver on and tells you that
+    the RAM disk (32 MB, :AppleSqueezer) appears after the next restart.
+    Without the card it is switched off again. The Device Manager shows
+    the state. Fixed: transfers across the 16 MB boundary were written to
+    block 0, no check for the end of the 32 MB, device without the card,
+    formatting after any start-up error.
+    Build 2.1.78: RAM disk backup: turn it on in the Device Manager (key
+    A). When shutting down, GS/OS95 copies the RAM disk to *:RAM.SICHERUNG
+    (the previous backup is kept as RAM.SICHERUNG.ALT until the copy
+    succeeds); at the next start the contents come back if the RAM disk is
+    empty. Key S backs up at once. An empty RAM disk never overwrites a
+    backup. Switching off without shutting down loses the changes since
+    the last backup. Every backup copies everything. CD-ROM: a data CD
+    still spinning up is no longer taken for an audio CD (table of contents
+    checked, no auto-play, read again a few seconds later). Device Manager:
+    slots 14/15 shown as 6/7, type $0002 as "drive (firmware)", size and
+    volume name for every drive. Close box: cross centred.
+    Build 2.1.77: System Monitor "Measure" button; RAM disks (including
+    the AppleSqueezer RAM disk created by the card's own driver in its
+    224 MB window) get their own icon in My Computer - GS/OS95 does not add
+    a second driver, as two drivers would overwrite each other's data;
+    Device Manager shows the AppleSqueezer SD card, its images (name, size,
+    state) and a RAM disk note, plus the size of every RAM disk; the
+    shut-down dialog reminds you that RAM disks are lost when switching off.
+    Build 2.1.76: Device Manager (slots incl. "internal port", accelerator
+    and DMA, all GS/OS devices with type, slot and SCSI identification);
+    System Monitor key B measures the real speed; shared clipboard between
+    two IIgs (Network Neighborhood, "Clipbrd", up to 200 characters);
+    network updates: run "python3 src/tools/updateserver.py" on a Mac in
+    the gsos95 folder, open "Update-Server" in Network Neighborhood and
+    click "Update" (key U) when a newer build is offered; the old program
+    stays as SYSTEM:GSOS95.ALT; restart afterwards. Only the program is
+    replaced, not the startup files. CD Player hint: "Turn off DMA: SCSI
+    switch 1 up" (confirmed on real hardware).
+    Build 2.1.75: My Computer always shows CD-ROM drives: a data CD as a
+    drive with a CD icon, an audio CD as "Audio CD" with a music CD icon
+    (double-click opens the CD Player), an empty drive as "CD drive".
+    Build 2.1.74: "About GS/OS95" (Explorer and Help) now shows the
+    current build number instead of the old fixed "Version 2.18.0".
+    Build 2.1.73: CD Player: buttons and track buttons briefly show as
+    pressed when clicked, so you can see the click arrived.
+    Build 2.1.72: CD Player: if a drive or driver rejects PLAY AUDIO MSF
+    ($47), GS/OS95 also tries it via DStatus, then PLAY AUDIO TRACK/INDEX
+    ($48) and PLAY AUDIO(10) ($45). If nothing works, the first line shows
+    the error, e.g. "Error $0027 on $47, Sense 05/24/00" (GS/OS error, SCSI
+    command, sense key/ASC/ASCQ). Please report that line. The drive name
+    now has a space: "MATSHITA CD-ROM CR-8004".
+    Build 2.1.71: "keep" box in the System Monitor next to "-"/"+": the
+    chosen speed is set again every time GS/OS95 starts (only for the same
+    kind of card; GS never below 3 MHz). Leaving GS/OS95 still restores the
+    speed from the card's control panel.
+    Build 2.1.70: speed while running. In the System Monitor the "-" and
+    "+" buttons (or keys) change the speed at once: the AppleSqueezer in its
+    control-panel steps (GS 3-14 MHz, never below 3 MHz; GS Turbo 2.8-48
+    MHz) via its speed register, the ZipGS in 6.25 % steps. T toggles the
+    IIgs clock between fast and 1 MHz. The stored speed is restored when
+    you leave GS/OS95. The AppleSqueezer's acceleration, RAM and XRAM
+    cannot be switched while running (no register): use the card's
+    control panel and Ctrl-Apple-Reset. GS/OS95 never writes its flash.
+    Build 2.1.69: the System Monitor shows the accelerator card: the
+    AppleSqueezer (v1, GS, GS Turbo) with core version, speed, RAM/XRAM and
+    DMA (its settings are only read from flash, never written) and the
+    ZipGS with speed in percent, cache and DMA. A TransWarp GS cannot be
+    detected. The CD Player warns by itself ("No DMA: set SCSI to
+    pseudo-DMA") when an accelerator without DMA and a SCSI card are
+    installed together. Rarely used dialogs moved to a far code bank,
+    freeing about 2.7 KB in the main bank.
+    Build 2.1.68: note on the CD Player: Apple's High-Speed SCSI card uses
+    DMA, so with accelerators without DMA (e.g. the AppleSqueezer GS with
+    acceleration on) the CD Player does not work. Switch the accelerator off
+    for CDs (AppleSqueezer: transparent mode) or run the SCSI card in its
+    pseudo-DMA mode without DMA (DMA switch 1 on the card; should work, not
+    yet tested). Older TransWarp GS cards need the "2B"
+    GAL for DMA. Also in the built-in help.
+    Build 2.1.67: Network Neighborhood (Start > Programs > Internet) lists
+    the other GS/OS95 machines on your network (broadcast with the
+    Uthernet II, otherwise by asking entered addresses); from there chat,
+    open their shared folder (the web-server folder, copied to *:Downloads
+    with file type) or play Battleships, which also plays against the
+    computer. File > Compress (ShrinkIt) packs files and folders into
+    NAME.SHK (LZW/2 like GS/ShrinkIt). Double-click a 140 KB/800 KB disk
+    image (.po, .2mg, .dsk, .do) to write it to a real floppy. New system
+    sounds and a media player for WAV files.
+    Build 2.1.66: ScanDisk really checks the disk (read only): it walks all
+    folders and files (large files and resource forks too), ticks off every
+    block in use and compares that with the volume bitmap. It reports lost
+    blocks, cross-linked blocks, blocks in use but marked free, entries with
+    a wrong block count and invalid block pointers; lines with errors are
+    red, nothing is repaired. New: Chat (Start > Programs > Internet > Chat)
+    sends short messages from IIgs to IIgs on your network, like WinPopup.
+    Receiving on port 6502 needs the Uthernet II or Marinetti, sending works
+    with every card. An incoming message brings the window to the front with
+    a beep; an empty "To:" gets the sender's address. Partner and name are
+    kept in *:SYSTEM:GSOS95.CHAT.
+    Build 2.1.65: every game has its own Start menu icon (FreeCell, Hearts,
+    Pinball, Spider, Ski Run). The blue screen and "Program not responding"
+    name a different exception, 24-bit address (bank/address, e.g. E1/5BD0)
+    and module each time. Eighth code bank: JavaScript and the browser
+    extras moved there, so there is room for new programs again. Ski Run
+    steers with the arrow keys again and Esc or a click pauses it (keys now
+    come from the event queue). Pinball: Esc works and the ball no longer
+    slips through the top left corner.
+    Build 2.1.64: JavaScript image rollovers (onmouseover/onmouseout on
+    links, document.NAME.src, document.images[n].src, new Image() to
+    preload), window.status and defaultStatus, setTimeout/setInterval/
+    clearTimeout (up to 4 timers, e.g. scrolling status text); the
+    interpreter cleans up its memory between runs. The status bar shows the
+    address of the link under the pointer. <marquee> scrolls, <blink>
+    blinks, <table border> gets grid lines, <img align=left|right> sits
+    beside the text. Web server 2.0: also over Marinetti, folder of your
+    choice (click the "Folder:" line, kept in *:SYSTEM:GSOS95.WEBSRV),
+    <!--#counter--> and <!--#date--> in HTML files, guestbook at
+    /guestbook (entries in GUESTBOOK.TXT), status page /status. Fixes:
+    a table no longer centres the rest of the page; the web server no
+    longer answers "/" with 404 after a request for "/..".
     Build 2.1.63: fixes from Rob Perissi's CoGS port (thanks!): boot picture
     without colored stripes on real hardware, fast mouse takes effect at once
     (ROM 01 and ROM 3), GSOS95.INIT keeps control IDs of restyled controls,

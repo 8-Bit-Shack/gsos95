@@ -67,7 +67,7 @@ T = [  # name, deutsch, english, bold, scale
  ("t_datum","Datum/Uhrzeit","Date/Time",False,1),
  ("t_ok","OK","OK",False,1),
  ("t_abbr","Abbrechen","Cancel",False,1),
- ("t_i1","GS/OS95  Version 2.18.0","GS/OS95  Version 2.18.0",True,1),
+ ("t_i1","GS/OS95  Build "+__import__('splashgrad').BUILD,"GS/OS95  Build "+__import__('splashgrad').BUILD,True,1),   # immer aus BUILD
  ("t_i2","Eine Oberfläche im Stil von 1995","A desktop in the style of 1995",False,1),
  ("t_i3","für den Apple IIgs mit GS/OS.","for the Apple IIgs with GS/OS.",False,1),
  ("t_i4","Erstellt von Marc Golombeck.","Created by Marc Golombeck.",False,1),
@@ -84,8 +84,6 @@ T = [  # name, deutsch, english, bold, scale
  ("t_build","Build v"+__import__('splashgrad').BUILD,"Build v"+__import__('splashgrad').BUILD,False,1),
  ("t_down","GS/OS95 wird heruntergefahren...","GS/OS95 is shutting down...",True,1),
  ("t_up","Aufwärts","Up",False,1),
- ("t_lt","<","<",False,1),
- ("t_gt",">",">",False,1),
  ("t_e1","Diese Datei kann nicht geöffnet werden.","This file cannot be opened.",False,1),
  ("t_e2","Es ist kein Programm damit verknüpft.","No program is associated with it.",False,1),
  ("t_e3","Ordner oder Laufwerk ist nicht lesbar.","The folder or drive cannot be read.",False,1),
@@ -170,7 +168,6 @@ T = [  # name, deutsch, english, bold, scale
  ("t_e6","Ordner kopieren ist noch nicht möglich.","Copying folders is not supported yet.",False,1),
  ("t_e7","Bitte zuerst einen Ordner öffnen.","Please open a folder first.",False,1),
  ("t_e8","Die Zwischenablage ist leer.","The clipboard is empty.",False,1),
- ("t_busy","Kopiere...","Copying...",False,1),
  ("fm_eject","Auswerfen","Eject",False,1),
  ("sc_j","Strg+L","Ctrl+L",False,1),
  ("t_e10","Dieses Bildformat wird nicht unterstützt.","This picture format is not supported.",False,1),
@@ -182,6 +179,11 @@ T = [  # name, deutsch, english, bold, scale
  ("fm_erase","Datenträger löschen...","Erase Disk...",False,1),
  ("p_unf","Nicht formatiert","Unformatted",False,1),
  ("p_525","5,25-Zoll-Laufwerk","5.25-inch drive",False,1),
+ ("p_cdat","Daten-CD","Data CD",False,1),
+ ("p_caud","Audio-CD","Audio CD",False,1),
+ ("p_cdrv","CD-Laufwerk","CD drive",False,1),
+ ("p_ramd","RAM-Laufwerk","RAM disk",False,1),
+ ("p_sdimg","SD-Abbild","SD card image",False,1),
  ("m_zub","Zubehör","Accessories",False,1),
  ("m_dok","Dokumente","Documents",False,1),
  ("s_saver","Schoner (Min.):","Saver (min):",False,1),
@@ -190,6 +192,7 @@ T = [  # name, deutsch, english, bold, scale
  ("s_chime","Startklang:","Startup sound:",False,1),
  ("t_leerm","(leer)","(empty)",False,1),
  ("fm_prgadd","Ins Startmenü","Add to Start menu",False,1),
+ ("fm_shk","Komprimieren (ShrinkIt)","Compress (ShrinkIt)",False,1),
  ("ti_14","Zubehör","Accessories",True,1),
  ("t_e17","BASIC.SYSTEM wurde nicht gefunden.","BASIC.SYSTEM was not found.",False,1),
  ("t_e18","Der Pfad ist für ProDOS 8 zu lang.","The path is too long for ProDOS 8.",False,1),
@@ -223,7 +226,7 @@ T = [  # name, deutsch, english, bold, scale
  ("ti_27","Datum/Uhrzeit","Date/Time",True,1),
  ("ti_28","Editor","Notepad",True,1),
  ("t_netz","Netzwerk","Network",False,1),
- ("t_obj7","7 Objekt(e)","7 object(s)",False,1),
+ ("t_obj7","8 Objekt(e)","8 object(s)",False,1),
  ("t_mbest","Bestzeit","Best time",False,1),
  ("t_mwon","Gewonnen!","You win!",True,1),
  ("t_mlost","Verloren! Smiley = neues Spiel","Boom! Click the smiley",True,1),
@@ -237,7 +240,6 @@ T = [  # name, deutsch, english, bold, scale
  ("t_ton","Ton","Sound",False,1),
  ("t_sprache","Deutsch","English",False,1),
  ("t_weitere","Weitere...","More...",False,1),
- ("t_obj6","6 Objekt(e)","6 object(s)",False,1),
  ("s_tag","Tag:","Day:",False,1),
  ("s_mon","Monat:","Month:",False,1),
  ("s_jahr","Jahr:","Year:",False,1),
@@ -597,6 +599,60 @@ ICONS['i_floppy'] = """
 .kddwkkkkkwwdk..
 .kddwwwwwwwwdk..
 .kkkkkkkkkkkkk..
+................
+................
+"""
+ICONS['i_cddata'] = """
+.....kkkkkk.....
+...kkwwwwgggkk..
+..kwwwwwgggggdk.
+.kwwwwwggggggcdk
+.kwwwwgggggcccdk
+kwwwwgggggcccgdk
+kwwwgggkkkccggdk
+kwwgggk..kgggggk
+kwwgggk..kgggddk
+kwgggggkkkgggddk
+kwggggggggkkkkkk
+.kggggggggkwwwk.
+..kggggggdkbbbk.
+...kkgggddkwwwk.
+.....kkkkkkkkkk.
+................
+"""
+ICONS['i_cdaudio'] = """
+.....kkkkkk.....
+...kkwwwwgggnn..
+..kwwwwwggggnnn.
+.kwwwwwgggggncnk
+.kwwwwgggggcncnk
+kwwwwgggggccngdk
+kwwwgggkkkccngdk
+kwwgggk..kggnggk
+kwwgggk..knnnddk
+kwgggggkkknnnddk
+kwgggggggggndddk
+.kggggggggddddk.
+..kggggggdddk...
+...kkgggddkk....
+.....kkkkkk.....
+................
+"""
+ICONS['i_ramd'] = """
+................
+................
+................
+..d.d.d.d.d.d...
+..d.d.d.d.d.d...
+.kkkkkkkkkkkkkk.
+.kGGGGGGGGGGGGk.
+.kGwwwwGGGGGGGk.
+.kGGGGGGGGGGGGk.
+.kGGGGGGGyyyGGk.
+.kGGGGGGGGGGGGk.
+.kkkkkkkkkkkkkk.
+..d.d.d.d.d.d...
+..d.d.d.d.d.d...
 ................
 ................
 """
@@ -1089,6 +1145,94 @@ kkkkwkkwk
 ...kwwwwk
 ...kkkkkk
 """
+ICONS['i_mfcell'] = """
+kkkkkkkkk
+kwwwkwwwk
+kwwkkkwwk
+kwkkkkkwk
+kwkkwkkwk
+kwwwkwwwk
+kwwkkkwwk
+kwwwwwwwk
+kkkkkkkkk
+"""
+ICONS['i_mheart'] = """
+.kk...kk.
+krrk.krrk
+krwrkrrrk
+krrrrrrrk
+.krrrrrk.
+..krrrk..
+...krk...
+....k....
+.........
+"""
+ICONS['i_mpin'] = """
+...kkk...
+..kwwwk..
+..kwwgk..
+...kkk...
+.........
+k........
+kyyy.....
+.kyyyyy..
+..kkkkk..
+"""
+ICONS['i_mspid'] = """
+.k.....k.
+..k...k..
+k..kkk..k
+.kkkkkkk.
+...krk...
+.kkkkkkk.
+k..kkk..k
+..k...k..
+.k.....k.
+"""
+ICONS['i_mski'] = """
+.....oo..
+.....oo..
+...bbbb..
+..b.bb...
+....bb...
+....b.b..
+.r.b...b.
+..rrr....
+.....rrr.
+"""
+ICONS['i_mship'] = """
+....k....
+....kk...
+....kkk..
+....k....
+kkkkkkkkk
+.kggggggk
+..kkkkkk.
+bbbbbbbbb
+.b.b.b.b.
+"""
+ICONS['i_mnet'] = """
+kkkk.....
+kcck.....
+kkkk.....
+.kk..kkkk
+.k...kcck
+.kkkkkkkk
+......kk.
+.....kkkk
+.........
+"""
+ICONS['i_mchat'] = """
+kkkkkk...
+kwwwwk...
+kwkkwkkkk
+kwwwwyyyk
+kkwkkyyyk
+..kkykkyk
+....kyyyk
+....kkyk.
+.......k.
+"""
 ICONS['i_qweb'] = """
 ..kkkkk..
 .kbbGbbk.
@@ -1188,16 +1332,6 @@ k....kwwk..
 .....kwwk..
 ......kk...
 """
-ICONS['i_close'] = """
-kk....kk
-.kk..kk.
-..kkkk..
-...kk...
-..kkkk..
-.kk..kk.
-kk....kk
-"""
-
 ICONS['i_blank'] = """
 ..kkkkkkkkk.....
 ..kwwwwwwwkk....

@@ -347,6 +347,7 @@ ed_gs:  sta EDT
         lda EDT
         pha
         jsl $E100B0
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
 
 ; ---------- Laden: EDPATH -> Text ----------
@@ -1672,6 +1673,8 @@ ed_acmd:
         .addr ed_ce-1
         .byte 'M'
         .addr ed_cm-1
+        .byte 'L'
+        .addr ed_cl-1
         .byte 0
 
 ; Apfel-E: Vorlage fuer eine E-Mail einfuegen (Schreibmarke hinter "An: ")
@@ -1782,8 +1785,66 @@ ed_cz:  lda EDUOK               ; rueckgaengig (nochmal = wiederholen)
         rtl
 ed_cf:  lda #2                  ; suchen
         jmp ed_prstart
+ed_cl:  lda #5                  ; 2.1.85: Gehe zu Zeile
+        jmp ed_prstart
+; Zahl in EDIN -> Zeile; Schreibmarke an ihren Anfang
+ed_goline:
+        stz EDQ
+        ldx #0
+@d:     cpx EDIN
+        bcs @g
+        lda EDIN+2,x
+        and #$00FF
+        sec
+        sbc #'0'
+        cmp #10
+        bcs @nd
+        pha
+        lda EDQ                 ; EDQ = EDQ*10 + Ziffer
+        asl
+        sta EDI
+        asl
+        asl
+        clc
+        adc EDI
+        sta EDQ
+        pla
+        clc
+        adc EDQ
+        sta EDQ
+@nd:    inx
+        bra @d
+@g:     jsr ed_ptr
+        ldy #0
+        lda #1
+        sta EDI                 ; aktuelle Zeile
+@l:     lda EDI
+        cmp EDQ
+        bcs @hit
+        cpy EDLEN
+        bcs @hit
+        lda [PSRC],y
+        and #$00FF
+        iny
+        cmp #13
+        bne @l
+        inc EDI
+        bra @l
+@hit:   sty EDCUR
+        lda #$FFFF
+        sta EDSEL
+        stz EDLCP               ; Zeilenzaehler neu
+        lda #1
+        sta EDLCN
+        jsr ed_goal
+        jsr ed_show
+        jsr ed_kwin
+        jsr ed_redraw
+        jsr ed_stat
+        rtl
 ed_cg:  lda EDFIND              ; weitersuchen
-        beq ed_cf
+        bne *+5
+        jmp ed_cf
         jsr ed_findn
         rtl
 ed_cr:  jsr ed_rochk            ; ersetzen
@@ -1910,6 +1971,93 @@ ed_copy:
         ldx #ed_tcopy_en
         jsr ed_smsg
 @r:     rts
+
+; Ablage von aussen setzen (gemeinsame Zwischenablage, netz.inc):
+; A = Laenge, [PSRC] = Text (CR als Zeilenende)
+xf_ed_setclip:                  ; (setzt selbst DB = Hauptbank)
+        phb
+        pha
+        sep #$20
+        lda MYBANK              ; Direktseite
+        pha
+        plb
+        rep #$20
+        pla
+        sta EDQ
+        lda EDCH
+        ora EDCH+2
+        beq @n
+        lda EDCH+2
+        pha
+        lda EDCH
+        pha
+        TOOL $1002              ; DisposeHandle
+@n:     stz EDCH
+        stz EDCH+2
+        stz EDCLEN
+        lda EDQ
+        beq @r
+        pha
+        pha
+        pea $0000
+        lda EDQ
+        pha
+        lda USERID
+        pha
+        pea $C018
+        pea $0000
+        pea $0000
+        TOOL $0902              ; NewHandle
+        pla
+        sta EDCH
+        pla
+        sta EDCH+2
+        bcc @ok
+        stz EDCH
+        stz EDCH+2
+        bra @r
+@ok:    lda EDCH
+        sta PDST
+        lda EDCH+2
+        sta PDST+2
+        ldy #2
+        lda [PDST],y
+        tax
+        lda [PDST]
+        sta PDST
+        stx PDST+2
+        ldy #0
+@c:     cpy EDQ
+        bcs @d
+        lda [PSRC],y
+        sep #$20
+        sta [PDST],y
+        rep #$20
+        iny
+        bra @c
+@d:     lda EDQ
+        sta EDCLEN
+@r:     plb
+        rtl
+; Ablage lesen: A = Laenge (0 = leer), [PDST] = Text (nur bis zum naechsten Aufruf gueltig)
+xf_ed_getclip:                  ; (DB = Hauptbank)
+        lda EDCH
+        ora EDCH+2
+        beq @e
+        lda EDCH
+        sta PDST
+        lda EDCH+2
+        sta PDST+2
+        ldy #2
+        lda [PDST],y
+        tax
+        lda [PDST]
+        sta PDST
+        stx PDST+2
+        lda EDCLEN
+        rtl
+@e:     lda #0
+        rtl
 
 ; Ablage an der Cursorstelle einfuegen
 ed_paste:
@@ -2273,7 +2421,11 @@ ed_pflush:
 ed_prstart:
         sta EDPR
         ldx #0                  ; Vorgabe in EDIN
-        cmp #1
+        cmp #5                  ; 2.1.85: Gehe zu Zeile - leer
+        bne @n0
+        stz EDIN
+        bra @s
+@n0:    cmp #1
         bne @n1
 @p1:    lda EDPATH,x
         sta EDIN,x
@@ -2818,7 +2970,10 @@ ed_pdone:
         jsr ed_save
         CALL redraw_all
         rtl
-@n1:    cmp #4
+@n1:    cmp #5
+        bne @n1b
+        jmp ed_goline
+@n1b:   cmp #4
         beq @n4
         ldx #0                  ; Suchbegriff
 @c2:    lda EDIN,x
@@ -2853,8 +3008,10 @@ ed_pdone:
 ed_tdef:     .byte "*:TEXT"
 ed_tprn:     .word 8
              .byte ".PRINTER"
-ed_tpr:      .addr ed_tsas, ed_tfnd, ed_trw1, ed_trw2
-ed_tpr_en:   .addr ed_tsas_en, ed_tfnd_en, ed_trw1_en, ed_trw2_en
+ed_tpr:      .addr ed_tsas, ed_tfnd, ed_trw1, ed_trw2, ed_tgo
+ed_tpr_en:   .addr ed_tsas_en, ed_tfnd_en, ed_trw1_en, ed_trw2_en, ed_tgo_en
+ed_tgo:      .byte 15,"Gehe zu Zeile: "
+ed_tgo_en:   .byte 12,"Go to line: "
 ed_tfnd:     .byte 8,"Suchen: "
 ed_tfnd_en:  .byte 6,"Find: "
 ed_trw1:     .byte 10,"Ersetzen: "

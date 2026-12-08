@@ -7,7 +7,7 @@ def buf():
     p = cpu.rd16(ADDR + lbl['EDP']) | cpu.mem[ADDR + lbl['EDP'] + 2] << 16
     return bytes(cpu.mem[p:p + w('EDLEN')])
 A, SH, OPT = 0x0100, 0x0200, 0x0800
-key(9); key(0x15); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x0A); key(0x0A); key(0x0D)
+key(9); key(0x15); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x0D)
 check(w('WIN') == 28, 'Editor offen')
 typ('eins zwei drei'); key(0x0D); typ('vier')
 # Shift-Pfeile markieren

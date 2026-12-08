@@ -9,6 +9,8 @@ tp_setcolor: jsr setcolor
         rtl
 tp_fillrect: jsr fillrect
         rtl
+tp_fr_curhit: jsr fr_curhit      ; 2.1.98
+        rtl
 tp_bevel: jsr bevel
         rtl
 tp_blit1: jsr blit1
@@ -44,8 +46,6 @@ tp_redraw_rect: jsr redraw_rect
 tp_drawstr: jsr drawstr
         rtl
 tp_strwidth: jsr strwidth
-        rtl
-tp_drawnum: jsr drawnum
         rtl
 tp_putch: jsr putch
         rtl
@@ -86,6 +86,8 @@ tp_redraw_top: jsr redraw_top
 tp_is_active: jsr is_active
         rtl
 tp_nda_list: jsr nda_list
+        rtl
+tp_draw_title: jsr draw_title
         rtl
 tp_recaddr: jsr recaddr
         rtl
@@ -188,6 +190,8 @@ tp_win_unmin: jsr win_unmin
         rtl
 tp_win_front: jsr win_front
         rtl
+tp_win_min1: jsr win_min1         ; 2.1.92
+        rtl
 tp_win_load: jsr win_load
         rtl
 tp_redraw_cont: jsr redraw_cont
@@ -245,7 +249,29 @@ tp_sel_list: JSLF xf_sel_list
         rtl
 act_restore_m: JSLF xf_act_restore
         rts
+act_shk_m: JSLF xf_sh_pack
+        rts
 tp_ec_em: jsr ec_em
         rtl
 tp_entaddr: jsr entaddr
+        rtl
+tp_put2dec: jsr put2dec
+        rtl
+tp_puthex2: jsr puthex2
+        rtl
+tp_ep_nm: jsr ep_nm
+        rtl
+tp_access_go: jsr access_go
+        rtl
+tp_confirm_yes: jsr confirm_yes
+        rtl
+tp_confirm_no: jsr confirm_no
+        rtl
+tp_drawnum: jsr drawnum
+        rtl
+tp_copy_tree: jsr copy_tree
+        rtl
+tp_top_rect: jsr top_rect
+        rtl
+tp_load_prefs: jsr load_prefs
         rtl

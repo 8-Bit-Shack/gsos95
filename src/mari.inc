@@ -10,6 +10,7 @@
         .segment "BSS"
 MRIPID: .res 2                  ; ipid der offenen Verbindung (0 = keine)
 MRIP1:  .res 2                  ; FTP-Daten (NSOCK = 1)
+MRIP2:  .res 2                  ; 2.1.98: Messenger (NSOCK = 2)
 MRSTART:.res 2                  ; 1 = TCPIPStartUp von uns
 MRWANT: .res 2                  ; 1 = notfalls verbinden (TCPIPConnect)
 MRSR:   .res 22                 ; srBuff von TCPIPStatusTCP
@@ -374,11 +375,19 @@ mr_close:
 mr_sw:  pha
         lda NSOCK
         beq @r
+        cmp #2                  ; 2.1.98: Messenger
+        beq @m
         lda MRIPID
         ldx MRIP1
         sta MRIP1
         stx MRIPID
 @r:     pla
+        rts
+@m:     lda MRIPID
+        ldx MRIP2
+        sta MRIP2
+        stx MRIPID
+        pla
         rts
 mrx_open:
         jsr mr_sw
@@ -388,6 +397,8 @@ mrx_open:
         plp
         bcc @r
         lda NSOCK               ; Daten gehen nicht: Steuerverbindung auch zu
+        beq @e
+        cmp #2                  ; 2.1.98: Messenger: nur die eigene
         beq @e
         stz NSOCK
         jsr mr_close
@@ -412,6 +423,9 @@ mrx_back:
 mrx_close:
         lda NSOCK
         beq @c
+        cmp #2                  ; 2.1.98: Messenger: nur die eigene
+        bne *+5
+        jmp mr_close1
         jsr mr_close1
         stz NSOCK
 @c:     jmp mr_close

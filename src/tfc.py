@@ -1,12 +1,12 @@
 # 2.1.48: FreeCell (Fensterart 29)
 from twbase import *
 import twbase
-X5 = 0x311000
+X5 = 0x360000                                   # 2.1.85: Spiele liegen in Bank X9
 def w6(n): return cpu.rd16(X5 + lbl[n])
 def b6(n, i=0): return cpu.mem[X5 + lbl[n] + i]
 def s6(n, v): cpu.wr16(X5 + lbl[n], v)
 cpu = boot(); settle()
-key(9); key(0x15); key(0x0A); key(0x0A); key(0x15); key(0x0A); key(0x0A); key(0x0D)   # Spiele > FreeCell
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x15); key(0x0A); key(0x0A); key(0x0D)   # Spiele > FreeCell
 check(w('WIN') == 29, 'Start > Programme > Spiele > FreeCell (WIN %d)' % w('WIN'))
 s6('FCGAME', 1); key(ord('r'))
 col0 = [b6('FCP', 8 * 24 + i) for i in range(b6('FCN', 8))]

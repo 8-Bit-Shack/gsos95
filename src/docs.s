@@ -54,7 +54,12 @@ open_doc:
         cmp #$00B0              ; SRC
         beq @txt
         cmp #$00C1              ; Super-Hi-Res-Bild
-        beq @pic
+        bne @nc1
+        CALL entry_path         ; 2.1.83: bei HDMI-Anzeige auf HDMI (hd.inc)
+        JSLF xf_hd_shrtry
+        bcc @pic
+        rts
+@nc1:
         cmp #$00C0              ; gepacktes Bild
         beq @pic
         cmp #$00D8              ; Klangdatei: abspielen
@@ -62,7 +67,19 @@ open_doc:
         JSLF xf_snd_file
         sec
         rts
-@nsd:   cmp #$00E0              ; Archiv? (ShrinkIt erkennt X6 am Inhalt)
+@nsd:   cmp #$0006              ; 2.1.81: .BMP auf dem HDMI-Ausgang (hd.inc)?
+        beq @hd
+        cmp #$0000
+        bne @nhd
+@hd:    CALL entry_path
+        JSLF xf_hd_try
+        bcc @nhd0
+        rts
+@nhd0:  JSLF xf_mu_try          ; 2.1.84: .MOD spielen (mu.inc)
+        bcc @nhd1
+        rts
+@nhd1:  lda [EP]
+@nhd:   cmp #$00E0              ; Archiv? (ShrinkIt erkennt X6 am Inhalt)
         beq @sx
         cmp #$0006
         beq @sx

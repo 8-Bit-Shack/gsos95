@@ -977,7 +977,7 @@ h_attrs:
         sta HT
         lda ANAME
         and #$00FF
-        cmp #8
+        cmp #11
         bcs @an1
         inc a
         tax
@@ -1313,6 +1313,7 @@ ho_a:   jsr link_end
         bcc @ok
         rts
 @ok:    jsr flush
+        JSLF xf_js_link         ; onmouseover/onmouseout: Stelle merken
         lda #$01
         jsr out_b
         lda UN
@@ -1421,8 +1422,9 @@ ho_li:  lda #1
         jmp mg_out
 ho_tr:  lda #1
         jsr block
+        jsr flush
         stz HTD
-        lda #$1E                ; Zeilenanfang (fuer die Spaltenbreiten)
+        lda #$04                ; Tabellenzeile beginnt (Spaltenbreiten, Rahmen)
         jmp out_b
 ; Tabellen: $1C t ... $1D t (t = Nummer 0..15, $FF = innere/zu viele)
 ho_table:

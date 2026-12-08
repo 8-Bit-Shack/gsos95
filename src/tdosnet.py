@@ -62,7 +62,7 @@ def has(t): return any(t in r for r in scr())
 def show(): print('\n'.join(r for r in scr() if r))
 def cmd(t): typ(t); key(0x0D); settle()
 cpu = boot(); settle()
-key(9); key(0x15); key(0x15); key(0x0A); key(0x0A); key(0x0D)   # Werkzeuge > MS-DOS
+key(9); key(0x15); key(0x0A); key(0x15); key(0x0D)   # Werkzeuge > MS-DOS
 check(w('DOSON') == 1, 'MS-DOS offen')
 cmd('ipconfig')
 show()

@@ -9,6 +9,9 @@ xf_deskpat:
         jsr deskpat
         rtl
 deskpat:
+        JSLF xf_wp_draw         ; 2.1.84: Hintergrundbild (ds.inc)
+        bcc *+3
+        rts
         lda DESKPAT
         bne @go
         rts

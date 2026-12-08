@@ -491,6 +491,8 @@ cg_close:
         jsr cg_close1
         lda NSOCK
         beq @r
+        cmp #2                  ; 2.1.98: Messenger: nur die eigene
+        beq @r
         stz NSOCK
         bra cg_close
 @r:     clc

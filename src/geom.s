@@ -454,7 +454,7 @@ draw_window:
         sta CLIPR
         jsr anc_r
         BUTTON WX+WW-17,WY+5,13,10
-        TEXT WX+WW-14,WY+6,i_close_m,BLACK
+        TEXT WX+WW-15,WY+6,i_close_m,BLACK
         jsr is_resz
         bcs *+5
         jmp @nm

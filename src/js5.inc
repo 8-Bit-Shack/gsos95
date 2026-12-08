@@ -29,7 +29,7 @@ js_native:
         lda JT0
         sta JAB
         pla
-        cmp #N_FROMCC+1
+        cmp #N_CLRTO+1
         bcc @g
         jmp js_und
 @g:     asl
@@ -46,7 +46,7 @@ js_nattab:
         .addr js_n_lower, js_n_split, js_n_ccode, js_n_concat, js_n_replace, js_n_tostr, js_n_trim, js_n_fixed
         .addr js_n_join, js_n_push, js_n_pop, js_n_rev, js_n_atostr, js_und, js_n_gfy, js_n_gy
         .addr js_n_gmon, js_n_gdate, js_n_gday, js_n_ghour, js_n_gmin, js_n_gsec, js_n_dstr, js_n_ddstr
-        .addr js_n_dtstr, js_n_gtime, js_n_zero, js_n_submit, js_und
+        .addr js_n_dtstr, js_n_gtime, js_n_zero, js_n_submit, js_und, js_n_setiv, js_n_clrto
 
 ; js_arg/js_this mit JAB
 js_n_alert:
@@ -161,9 +161,6 @@ js_n_obj:
         sta VL
         stz VH
         rts
-js_n_timeo:
-        lda #1
-        jmp js_num
 js_n_false:
         lda #0
         jmp js_bool
@@ -1587,7 +1584,7 @@ js_formbyname:
         rts
 @n:     inc JT3
         bra @l
-@u:     jmp js_und
+@u:     jmp js7_imgbyname
 ; Feld.value = V
 js_fldset:
         jsr js_tostr
@@ -1657,7 +1654,8 @@ js_fldcheck:
 js_cptab:
         .addr js_p_empty, js_p_title, js_p_lastmod, js_p_false, js_p_url, js_p_host, js_p_true, js_p_path
         .addr js_p_proto, js_p_search, js_p_slen, js_p_alen, js_p_flen, js_p_fmlen, js_p_fmname, js_p_action
-        .addr js_p_val, js_p_fname, js_p_checked, js_p_type, js_p_form, js_p_selidx, js_p_empty
+        .addr js_p_val, js_p_fname, js_p_checked, js_p_type, js_p_form, js_p_selidx, js_p_empty, js_p_empty
+        .addr js_p_isrc, js_p_imlen, js_p_hsrc
 js_p_empty:
         lda #0
         jsr js_snew

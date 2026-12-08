@@ -128,8 +128,17 @@ S = [  # Name, Deutsch, Englisch
  ('edit',   'Editor', 'Notepad'),
  ('wx',     'Wetter', 'Weather'),
  ('wsrv',   'Webserver', 'Web Server'),
+ ('chat',   'Chat', 'Chat'),
+ ('msn',    'GS Messenger', 'GS Messenger'),
+ ('netz',   'Netzwerkumgebung', 'Network Places'),
+ ('ship',   'Schiffe versenken', 'Battleships'),
+ ('chess',  'Schach', 'Chess'),
  ('prodos', 'ProDOS', 'ProDOS'),
  ('mon',    'Systemmonitor', 'System Monitor'),
+ ('dm',     'Geräte-Manager', 'Device Manager'),
+ ('find',   'Suchen', 'Find'),
+ ('imgb',   'Laufwerk sichern', 'Back up drive'),
+ ('task',   'Task-Manager', 'Task Manager'),
  ('drv',    'Laufwerke', 'Drives'),
  ('scan',   'ScanDisk', 'ScanDisk'),
  ('defrag', 'Defragmentierung', 'Disk Defragmenter'),
@@ -140,11 +149,19 @@ S = [  # Name, Deutsch, Englisch
  ('pinball', 'Flipper', 'Pinball'),
  ('spider', 'Spider-Solitär', 'Spider Solitaire'),
  ('note', 'Notizzettel', 'Sticky Note'),
- ('appt', 'Termine & Wecker', 'Appointments & Alarm'),
+ ('appt', 'Termine & Wecker', 'Calendar & Alarm'),
  ('ski', 'Abfahrt', 'Ski Run'),
  ('gtools', 'Werkzeuge', 'Tools'),
+ ('gsys',   'Systemprogramme', 'System Tools'),
  ('ginet',  'Internet', 'Internet'),
  ('ggames', 'Spiele', 'Games'),
+ ('gext',   'Extras', 'Extras'),
+ ('selft',  'Selbsttest', 'Self test'),
+ ('logv',   'Protokoll', 'Log viewer'),
+ ('music',  'Musik (MOD)', 'Music (MOD)'),
+ ('lupe',   'Lupe', 'Magnifier'),
+ ('ztab',   'Zeichentabelle', 'Character map'),
+ ('dsgn',   'Designs', 'Themes'),
  ('mine',   'Minesweeper', 'Minesweeper'),
  ('sol',    'Solitär', 'Solitaire'),
  ('bbtit',  'Mailbox-Telefonbuch', 'BBS phone book'),
@@ -343,7 +360,7 @@ for lab, txt in (('w_start', START_DE), ('w_start_en', START_EN)):
 open('webdata.inc', 'w').write('\n'.join(lines) + '\n')
 print('webdata.inc', len(lines))
 
-# ---------------- keyhtml.inc: Hilfeseite Tastenkuerzel (about:keys, liegt in XCODE3) ----------------
+# ---------------- keyhtml.inc: Hilfeseite Tastenkuerzel (about:keys, liegt in XCODE8) ----------------
 KEYS_DE = """<title>Tastenk&uuml;rzel</title>
 <h1>GS/OS95 - Tastenk&uuml;rzel</h1>
 <h2>Schreibtisch und Fenster</h2>
@@ -359,7 +376,7 @@ KEYS_DE = """<title>Tastenk&uuml;rzel</title>
 <li>Delete oder Apfel-Pfeil hoch: eine Ebene h&ouml;her, der Ordner, aus dem man kommt, bleibt markiert.
 <li>Strg-N neuer Ordner, Strg-E umbenennen, Strg-D l&ouml;schen, Strg-P Eigenschaften.
 <li>Strg-X ausschneiden, Strg-C kopieren, Strg-V einf&uuml;gen, Strg-A alles markieren.
-<li>Strg-R aktualisieren, Strg-L Diskette auswerfen.
+<li>Strg-R aktualisieren, Strg-L Diskette auswerfen, Strg-Z r&uuml;ckg&auml;ngig (Umbenennen, Verschieben).
 <li>Shift- oder Apfel-Klick: mehrere Objekte markieren.
 <li>Wahltaste beim Klick auf &quot;Papierkorb leeren&quot;: ohne R&uuml;ckfrage leeren. Esc oder Apfel-Punkt bricht ab.
 <li>Objekte auf den Ordner System ziehen: Kontrollfelder, Zubeh&ouml;r, Schriften, Treiber, Werkzeuge und Erweiterungen werden auf Wunsch in die passenden Unterordner einsortiert.
@@ -391,6 +408,36 @@ KEYS_DE = """<title>Tastenk&uuml;rzel</title>
 <h2>CD-Wiedergabe</h2>
 <ul><li>Leertaste Wiedergabe/Pause, Eingabetaste Wiedergabe, Pfeil links/rechts Titel zur&uuml;ck/weiter.
 <li>S Stopp, E Auswerfen, L n&auml;chstes Laufwerk, I Titelnamen aus dem Internet (<a href="about:cddb">about:cddb</a>), Esc schlie&szlig;t (die CD spielt weiter).</ul>
+<p><b>Beschleuniger:</b> Die Apple High-Speed-SCSI-Karte &uuml;bertr&auml;gt mit DMA. Mit Beschleunigern ohne DMA, etwa dem AppleSqueezer GS bei eingeschalteter Beschleunigung, l&auml;uft die CD-Wiedergabe darum nicht. Abhilfe: den Beschleuniger f&uuml;r die CD abschalten (beim AppleSqueezer der transparente Modus) oder auf der SCSI-Karte DMA abschalten: DIP-Schalter 1 auf offen (nach oben). Das ist auf echter Hardware best&auml;tigt; die Karte ist dann etwas langsamer, f&uuml;r CD-Audio und CD-ROM reicht es. &Auml;ltere TransWarp GS brauchen f&uuml;r DMA den GAL &bdquo;2B&ldquo;. Andere Beschleuniger sind noch nicht getestet. GS/OS95 erkennt AppleSqueezer und ZipGS selbst: Der Systemmonitor zeigt Karte, Tempo und ob DMA m&ouml;glich ist, und die CD-Wiedergabe warnt in der Anzeige (&bdquo;DMA aus: SCSI-Schalter 1 oben&ldquo;), wenn ein Beschleuniger ohne DMA und eine SCSI-Karte zusammen stecken. Eine TransWarp GS l&auml;sst sich nicht erkennen.</p>
+<p><b>Tempo im laufenden Betrieb:</b> Im Systemmonitor stellen die Kn&ouml;pfe &bdquo;-&ldquo; und &bdquo;+&ldquo; (oder die Tasten - und +) das Tempo sofort um: beim AppleSqueezer in den Stufen des Kontrollfelds (GS 3 bis 14 MHz, GS Turbo 2,8 bis 48 MHz), beim ZipGS in Schritten von 6,25 %. T schaltet den IIgs-Takt zwischen schnell und 1 MHz. Beim Verlassen von GS/OS95 kommt das gespeicherte Tempo zur&uuml;ck. Mit dem K&auml;stchen &bdquo;merken&ldquo; stellt GS/OS95 das gew&auml;hlte Tempo bei jedem Start wieder ein (nur f&uuml;r dieselbe Kartenart). Beschleunigung, RAM und XRAM der AppleSqueezer lassen sich nur im Kontrollfeld der Karte und mit Ctrl-Apfel-Reset &auml;ndern; GS/OS95 schreibt nie in ihren Flash.</p>
+<p><b>Tempo messen:</b> Im Systemmonitor misst der Knopf &bdquo;Tempo messen&ldquo; (oder die Taste B) eine Sekunde lang, wie schnell der Rechner wirklich rechnet (&bdquo;gemessen 7,9 MHz&ldquo;).</p>
+<p><b>Ger&auml;te-Manager</b> (Start &gt; Programme &gt; Zubeh&ouml;r): Steckpl&auml;tze mit Kartenart oder &bdquo;interner Anschluss&ldquo;, Beschleuniger mit DMA, alle GS/OS-Ger&auml;te mit Art und Steckplatz, bei SCSI-Ger&auml;ten die Kennung des Laufwerks. Pfeile/Leertaste bl&auml;ttern, R liest neu ein. Ger&auml;te ohne GS/OS-Treiber erscheinen nicht.</p>
+<p><b>RAM-Laufwerk der AppleSqueezer:</b> GS/OS95 bringt den RAM-Disk-Treiber der AppleSqueezer in korrigierter Fassung mit (SYSTEM:DRIVERS:ASRAMDISK). Findet GS/OS95 beim Start eine AppleSqueezer GS mit Kern 7 oder neuer, schaltet es den Treiber ein; nach dem n&auml;chsten Neustart erscheint das RAM-Laufwerk (32 MB, beim ersten Mal als :AppleSqueezer formatiert). Ohne Karte bleibt der Treiber aus. Im AppleSqueezer-Kontrollfeld muss die eingebaute RAM eingeschaltet sein. Der Inhalt &uuml;bersteht einen Reset, nicht das Ausschalten.</p>
+<p><b>RAM-Laufwerk sichern:</b> Ist an (im Ger&auml;te-Manager schaltet A aus und ein). Beim Herunterfahren sichert GS/OS95 das RAM-Laufwerk, beim n&auml;chsten Start spielt es die Sicherung zur&uuml;ck, wenn das RAM-Laufwerk leer ist (ein unformatiertes wird vorher formatiert). S sichert sofort. Ziel: Gibt es auf der SD-Karte der AppleSqueezer die Datei RAMDISK.PO (am Mac anlegen mit src/tools/mksdimage.py), wird Block f&uuml;r Block dorthin kopiert, bei ProDOS nur die belegten Bl&ouml;cke. Sonst werden die Dateien nach *:RAM.SICHERUNG kopiert, nur Neues und Ge&auml;ndertes; ist zu wenig Platz, wird nicht gesichert. Ein leeres RAM-Laufwerk &uuml;berschreibt nie eine Sicherung. Wer ohne Herunterfahren ausschaltet, verliert die &Auml;nderungen seit der letzten Sicherung.</p>
+<p><b>AppleSqueezer:</b> GS/OS95 schaltet die Treiber f&uuml;r RAM-Laufwerk und SD-Karte selbst ein, wenn es die Karte findet (wirksam nach dem Neustart). G im Ger&auml;te-Manager w&auml;hlt 32 MB (ProDOS) oder 224 MB (HFS; nur blockweise auf ein 224-MB-Abbild sicherbar). M misst das Tempo von RAM-Laufwerk und SD-Karte und zeigt, wie lange eine Sicherung dauert. Q schaltet den Schnellstart ein: GS/OS95 legt eine Kopie von sich auf das RAM-Laufwerk, Programme kehren dann schneller zur&uuml;ck.</p>
+<p><b>Protokoll:</b> Wichtige Ereignisse (Start, Ende, Datentr&auml;gerwechsel, CDs, Meldungen) stehen in *:SYSTEM:GSOS95.LOG. Endet eine Sitzung ohne Herunterfahren, hei&szlig;t sie beim n&auml;chsten Start GSOS95.ABSTURZ; der Ger&auml;te-Manager weist darauf hin.</p>
+<p><b>Suchen:</b> Start &gt; Programme &gt; Zubeh&ouml;r &gt; Suchen oder Apfel-F. Teil eines Namens eingeben, Return sucht auf allen Laufwerken (ohne 5,25 Zoll), Esc bricht ab. Beginnt die Eingabe mit #, wird im Inhalt von Text- und Quelltextdateien gesucht. Return auf einem Treffer &ouml;ffnet seinen Ordner.</p>
+<p><b>Task-Manager:</b> Ctrl-Apfel-Entf oder Start &gt; Programme &gt; Zubeh&ouml;r &gt; Task-Manager. Zeigt die offenen Fenster und den freien Speicher; Return oder Entf schlie&szlig;t das gew&auml;hlte Fenster.</p>
+<p><b>Laufwerk sichern:</b> Start &gt; Programme &gt; Zubeh&ouml;r &gt; Laufwerk sichern. Laufwerk w&auml;hlen, Pfeil rechts w&auml;hlt das Ziel (Datei *:ABBILDER:NAME.PO oder ein Abbild auf der SD-Karte der AppleSqueezer), Return schreibt das Abbild. Z und dann J spielt ein Abbild zur&uuml;ck (nie auf das Startlaufwerk); danach neu starten.</p>
+<p><b>Tempo pro Programm:</b> In der Textdatei *:SYSTEM:GSOS95.TEMPO stehen Zeilen wie <tt>APPLEWORKS.GS=7</tt> (Name des Programms, Tempo in MHz, etwa 2,8 oder 48). Beim Starten eines solchen Programms stellt GS/OS95 die AppleSqueezer auf dieses Tempo; nach der R&uuml;ckkehr gilt wieder das gemerkte Tempo. Zeilen mit ; sind Kommentare.</p>
+<p><b>ScanDisk und Defragmentieren:</b> Start &gt; Programme &gt; Zubeh&ouml;r. ScanDisk pr&uuml;ft bei ProDOS alle Ordner, Dateien und die Belegungstabelle. Findet es Fehler, behebt R sie: als frei markierte, aber benutzte Bl&ouml;cke werden belegt; teilen sich zwei Dateien einen Block, bekommt eine davon eine Kopie; verlorene Bl&ouml;cke werden freigegeben und falsche Blockzahlen eingetragen, wenn der Datentr&auml;ger sonst heil ist. Ung&uuml;ltige Zeiger bleiben. Defragmentieren pr&uuml;ft zuerst und legt dann zerst&uuml;ckelte Dateien (auch mit Ressourcenzweig) an einem St&uuml;ck in freien Platz und r&uuml;ckt sie nach vorn, so dass der freie Platz hinten zusammenkommt; Ordner bleiben, wo sie sind. Die Datei bleibt dabei immer lesbar. Esc bricht zwischen zwei Dateien ab. Danach neu starten. Vor R und vor dem Defragmentieren fragt GS/OS95, ob erst gesichert werden soll: J &ouml;ffnet Laufwerk sichern, N macht ohne Sicherung weiter.</p>
+<p><b>HDMI-Anzeige:</b> Apfel-H auf dem Schreibtisch zeigt am HDMI-Ausgang der AppleSqueezer GS Turbo eine gro&szlig;e Uhr mit Datum, freiem Speicher und Zahl der Fenster, w&auml;hrend der IIgs-Monitor normal weiterl&auml;uft. Ist sie an, &ouml;ffnen sich auch IIgs-Bilder (Typ $C1) auf HDMI. Apfel-H schaltet sie wieder aus.</p>
+<p><b>Bildschirmfoto:</b> Apfel-# (Apfel-Umschalt-3) speichert den Schreibtisch als *:FOTO01.BMP, FOTO02.BMP ... mit 256 Farben; am PC zu &ouml;ffnen oder per Doppelklick auf HDMI.</p>
+<p><b>Mehrere Dateien packen:</b> Mit Umschalt-/Apfel-Klick oder Strg+A mehrere Eintr&auml;ge w&auml;hlen, dann Datei &gt; Komprimieren (ShrinkIt): alles kommt in ein Archiv.</p>
+<p><b>Eigenschaften:</b> Die Karte Details zeigt Dateityp, Hilfstyp, Speicherart, Datenzweig und Ressourcenzweig, belegte Bl&ouml;cke, Fragmente (wie zerst&uuml;ckelt die Datei auf dem Datentr&auml;ger liegt) und die Zugriffsrechte.</p>
+<p><b>W&ouml;chentliche Sicherung:</b> In Laufwerk sichern schaltet A f&uuml;r das gew&auml;hlte Laufwerk und Ziel eine automatische Sicherung ein: beim Start sichert GS/OS95 das Laufwerk, wenn die letzte Sicherung eine Woche her ist. Noch einmal A schaltet sie aus.</p>
+<p><b>Bilder auf HDMI (Versuch):</b> Mit einer AppleSqueezer GS Turbo ab Kern 27 zeigt ein Doppelklick auf eine .BMP-Datei (256 Farben, 320 Punkte breit, 200 Zeilen, unkomprimiert) das Bild in voller Farbe am HDMI-Ausgang der Karte. Der Monitor des IIgs zeigt weiter den Schreibtisch. Pfeil rechts oder Leertaste zeigt das n&auml;chste Bild im Ordner, Pfeil links das vorige, jede andere Taste schaltet zur&uuml;ck. Beispielbilder liegen im Ordner HDMI.BILDER.</p>
+<p><b>Gemeinsame Zwischenablage:</b> In der Netzwerkumgebung einen Rechner w&auml;hlen und &bdquo;Ablage&ldquo; klicken: der Text der Ablage (im Editor kopiert, bis 200 Zeichen) geht an den anderen IIgs und liegt dort sofort in dessen Ablage.</p>
+<p><b>Extras</b> (Start &gt; Programme &gt; Extras, neu in 2.1.84):</p>
+<ul><li><b>Selbsttest:</b> Bericht &uuml;ber Build, Speicher, Beschleuniger, Steckpl&auml;tze und Ger&auml;te (auch ob die CD als CD-ROM erkannt wird). M misst RAM-Laufwerk und SD-Karte, S speichert als *:GSOS95.TEST.
+<li><b>Protokoll-Betrachter:</b> zeigt *:SYSTEM:GSOS95.LOG (Taste 1) oder GSOS95.ABSTURZ (Taste 2). K schreibt beides zusammen mit dem Selbsttest als *:FEHLERBERICHT.TXT.
+<li><b>Musik:</b> spielt 4-Kanal-MOD-Dateien (M.K.) &uuml;ber den Ensoniq-Klangchip. Links eine Dateiliste: Ordner in [ ], [..] geht h&ouml;her, ganz oben alle Datentr&auml;ger; Klick w&auml;hlt, zweiter Klick oder Return &ouml;ffnet/spielt. Rechts Pegel je Kanal, Position und Lautst&auml;rke. Kn&ouml;pfe Spielen, Stopp, Weiter, Modus (Einzeln/Alle/Zufall), - und +. Tasten: Leertaste Stopp, N weiter, M Modus, -/+ Lautst&auml;rke, Entf eine Stufe h&ouml;her. Alle ProTracker-Effekte, Feinstimmung, Stereo, 4/6/8 Kan&auml;le und alte 15-Instrumente-Module; zu gro&szlig;e Module werden beim Laden verkleinert. P zeigt die Noten wie ein Tracker. Solange Musik spielt, steht unten rechts eine Note; Klick &ouml;ffnet die Musik.
+<li><b>Lupe:</b> vergr&ouml;&szlig;ert die Umgebung des Mauszeigers vierfach im Lupenfenster; - schaltet auf zweifach, + wieder auf vierfach.
+<li><b>Zeichentabelle:</b> alle Zeichen der Schrift. Pfeile und Return oder Klick sammeln Zeichen, Entf l&ouml;scht, Apfel-C oder &bdquo;Kopieren&ldquo; legt sie in die Ablage (zum Einf&uuml;gen im Editor).
+<li><b>Designs:</b> links die Farbschemata, rechts die Hintergrundbilder (IIgs-Bilder, Typ $C1, im Ordner *:HINTERGRUND, bis 11) mit Vorschau. Klick w&auml;hlt sofort; mit der Tastatur wechselt Tab (oder Pfeil links/rechts) die Liste, Pfeil hoch/runter w&auml;hlt. &bdquo;(kein Bild)&ldquo; schaltet das Bild ab.</ul><p><b>Startpr&uuml;fung (2.1.85):</b> wurde GS/OS95 nicht &uuml;ber Beenden verlassen (z. B. ausgeschaltet), fragt es beim n&auml;chsten Start: S ScanDisk, W letzte funktionierende Einstellungen (vom letzten richtigen Beenden), A nicht mehr fragen, Esc weiter.</p><p><b>Editor:</b> Apfel-L geht zu einer Zeilennummer.</p><p><b>Explorer:</b> Ansicht &gt; Zwei Fenster legt zwei Explorer-Fenster untereinander (zum Kopieren per Ziehen).</p><p><b>Uhr:</b> Klick auf die Uhr, K&auml;stchen &bdquo;Uhr per Netz&ldquo; (oder N): die Uhr wird bei jedem Start &uuml;ber das Netz gestellt.</p><p><b>Startmen&uuml;:</b> Programme ist geteilt in Werkzeuge (Rechner, CD, Paint, Editor, Notizzettel, Termine) und Systemprogramme (MS-DOS, ProDOS, Systemmonitor, Laufwerke, ScanDisk, Defragmentierung, Ger&auml;te-Manager, Suchen, Laufwerk sichern, Task-Manager).</p>
+<p><b>R&uuml;ckg&auml;ngig im Explorer:</b> Strg-Z nimmt das letzte Umbenennen, Verschieben (auf demselben Laufwerk) oder Verschieben in den Papierkorb zur&uuml;ck, auch wenn mehrere Dateien auf einmal bewegt wurden. Kopieren und L&ouml;schen lassen sich nicht zur&uuml;cknehmen.</p>
+<p><b>HDMI: Sterne und Musik:</b> Das zweite Apfel-H schaltet die HDMI-Anzeige von der Uhr auf einen Sternenflug um (Bildschirmschoner), das dritte schaltet sie aus. L&auml;uft Musik, zeigt HDMI vier Pegels&auml;ulen in Regenbogenfarben, eine je Kanal.</p>
+<p><b>Update:</b> Auf dem Mac im Ordner gsos95 <code>python3 src/tools/updateserver.py</code> starten. In der Netzwerkumgebung erscheint dann &bdquo;Update-Server&ldquo;; dessen Ordner zeigt &bdquo;Neuer Build verf&uuml;gbar&ldquo; und den Knopf Update (oder Taste U). GS/OS95 l&auml;dt das Programm, legt das alte als SYSTEM:GSOS95.ALT ab und setzt das neue ein; danach neu starten.</p>
 """
 KEYS_EN = """<title>Keyboard shortcuts</title>
 <h1>GS/OS95 - Keyboard shortcuts</h1>
@@ -407,7 +454,7 @@ KEYS_EN = """<title>Keyboard shortcuts</title>
 <li>Delete or Apple-Up: go up one level; the folder you came from stays selected.
 <li>Ctrl-N new folder, Ctrl-E rename, Ctrl-D delete, Ctrl-P properties.
 <li>Ctrl-X cut, Ctrl-C copy, Ctrl-V paste, Ctrl-A select all.
-<li>Ctrl-R refresh, Ctrl-L eject disk.
+<li>Ctrl-R refresh, Ctrl-L eject disk, Ctrl-Z undo (rename, move).
 <li>Shift- or Apple-click: select several items.
 <li>Option while choosing &quot;Empty Recycle Bin&quot;: empty without asking. Esc or Apple-period cancels.
 <li>Drag items onto the System folder: control panels, desk accessories, fonts, drivers, tools and extensions are sorted into the matching subfolders if you agree.
@@ -439,6 +486,36 @@ KEYS_EN = """<title>Keyboard shortcuts</title>
 <h2>CD Player</h2>
 <ul><li>Space play/pause, Return play, left/right arrow previous/next track.
 <li>S stop, E eject, L next drive, I track names from the Internet (<a href="about:cddb">about:cddb</a>), Esc closes (the CD keeps playing).</ul>
+<p><b>Accelerators:</b> Apple's High-Speed SCSI card transfers by DMA. With accelerators that do not support DMA, such as the AppleSqueezer GS with acceleration on, the CD Player therefore does not work. Workaround: switch the accelerator off for the CD (on the AppleSqueezer, transparent mode) or turn DMA off on the SCSI card: DIP switch 1 open (up). This is confirmed on real hardware; the card is a little slower then, which is fine for CD audio and CD-ROM. Older TransWarp GS cards need the "2B" GAL for DMA. Other accelerators have not been tested yet. GS/OS95 detects the AppleSqueezer and ZipGS itself: the System Monitor shows the card, its speed and whether DMA is possible, and the CD Player warns in its display ("Turn off DMA: SCSI switch 1 up") when an accelerator without DMA and a SCSI card are installed together. A TransWarp GS cannot be detected.</p>
+<p><b>Speed while running:</b> In the System Monitor the "-" and "+" buttons (or the - and + keys) change the speed at once: on the AppleSqueezer in the steps of its control panel (GS 3 to 14 MHz, GS Turbo 2.8 to 48 MHz), on the ZipGS in 6.25 % steps. T switches the IIgs clock between fast and 1 MHz. When you leave GS/OS95 the stored speed comes back. With the "keep" box ticked GS/OS95 sets the chosen speed again every time it starts (only for the same kind of card). The AppleSqueezer's acceleration, RAM and XRAM can only be changed in the card's control panel followed by Ctrl-Apple-Reset; GS/OS95 never writes its flash.</p>
+<p><b>Measure speed:</b> In the System Monitor, the "Measure" button (or key B) measures for one second how fast the computer really runs ("measured 7.9 MHz").</p>
+<p><b>Device Manager</b> (Start &gt; Programs &gt; Accessories): slots with the kind of card or "internal port", the accelerator with DMA, all GS/OS devices with type and slot, and the drive's identification for SCSI devices. Arrows/Space scroll, R rescans. Devices without a GS/OS driver do not appear.</p>
+<p><b>AppleSqueezer RAM disk:</b> GS/OS95 comes with a fixed version of the AppleSqueezer RAM disk driver (SYSTEM:DRIVERS:ASRAMDISK). When GS/OS95 finds an AppleSqueezer GS with core 7 or newer at start-up, it switches the driver on; the RAM disk (32 MB, formatted as :AppleSqueezer the first time) appears after the next restart. Without the card the driver stays off. Built-in RAM must be on in the AppleSqueezer control panel. The contents survive a reset, not switching off.</p>
+<p><b>Back up the RAM disk:</b> On by default (key A in the Device Manager turns it off and on). When shutting down GS/OS95 backs up the RAM disk; at the next start it restores the backup if the RAM disk is empty (an unformatted one is formatted first). Key S backs up at once. Target: if the AppleSqueezer SD card holds the file RAMDISK.PO (create it on the Mac with src/tools/mksdimage.py), the RAM disk is copied there block by block, for ProDOS only the blocks in use. Otherwise the files go to *:RAM.SICHERUNG, only new and changed ones; without enough room nothing is backed up. An empty RAM disk never overwrites a backup. Switching off without shutting down loses the changes since the last backup.</p>
+<p><b>AppleSqueezer:</b> GS/OS95 switches on the drivers for the RAM disk and the SD card itself when it finds the card (they work after a restart). Key G in the Device Manager chooses 32 MB (ProDOS) or 224 MB (HFS; can only be backed up block by block to a 224 MB image). Key M measures the RAM disk and SD card speed and shows how long a backup takes. Key Q turns on fast start: GS/OS95 keeps a copy of itself on the RAM disk, so programs return faster.</p>
+<p><b>Log:</b> Important events (start, end, disk changes, CDs, messages) go to *:SYSTEM:GSOS95.LOG. If a session ends without shutting down, it is renamed GSOS95.ABSTURZ at the next start and the Device Manager points to it.</p>
+<p><b>Find:</b> Start &gt; Programs &gt; Accessories &gt; Find, or Apple-F. Type part of a name, Return searches all drives (not 5.25 inch), Esc stops. Input starting with # searches the contents of text and source files. Return on a hit opens its folder.</p>
+<p><b>Task Manager:</b> Ctrl-Apple-Delete or Start &gt; Programs &gt; Accessories &gt; Task Manager. Shows the open windows and free memory; Return or Delete closes the selected window.</p>
+<p><b>Back up a drive:</b> Start &gt; Programs &gt; Accessories &gt; Back up drive. Choose a drive, Right arrow picks the target (file *:ABBILDER:NAME.PO or an image on the AppleSqueezer SD card), Return writes the image. Z then Y restores an image (never onto the startup drive); restart afterwards.</p>
+<p><b>Speed per program:</b> The text file *:SYSTEM:GSOS95.TEMPO holds lines like <tt>APPLEWORKS.GS=7</tt> (program name, speed in MHz, such as 2.8 or 48). When such a program starts, GS/OS95 sets the AppleSqueezer to that speed; after returning the stored speed applies again. Lines starting with ; are comments.</p>
+<p><b>ScanDisk and Disk Defragmenter:</b> Start &gt; Programs &gt; Accessories. On ProDOS volumes ScanDisk checks all folders, files and the volume bitmap. If it finds errors, R repairs them: blocks in use but marked free are marked used; when two files share a block, one of them gets a copy; lost blocks are freed and wrong block counts corrected when the volume is otherwise intact. Invalid pointers are left alone. The defragmenter checks first, then moves fragmented files (resource forks too) into one piece of free space and towards the front so that free space gathers at the end; folders stay where they are. The file stays readable at every moment. Esc stops between two files. Restart afterwards. Before R and before defragmenting GS/OS95 asks whether to back up first: Y opens Back up drive, N carries on without a backup.</p>
+<p><b>HDMI display:</b> Apple-H on the desktop shows a large clock with date, free memory and window count on the AppleSqueezer GS Turbo HDMI output while the IIgs monitor carries on as usual. While it is on, IIgs pictures (type $C1) open on HDMI too. Apple-H turns it off again.</p>
+<p><b>Screenshot:</b> Apple-# (Apple-Shift-3) saves the desktop as *:FOTO01.BMP, FOTO02.BMP ... with 256 colours; open it on a PC or double-click it for HDMI.</p>
+<p><b>Packing several files:</b> select several entries with Shift/Apple-click or Ctrl+A, then File &gt; Compress (ShrinkIt): everything goes into one archive.</p>
+<p><b>Properties:</b> the Details tab shows file type, aux type, storage type, data and resource fork, blocks used, fragments (how scattered the file is on the disk) and access rights.</p>
+<p><b>Weekly backup:</b> in Back up drive, A turns on an automatic backup for the selected drive and target: at startup GS/OS95 backs up the drive when the last backup is a week old. A again turns it off.</p>
+<p><b>Pictures on HDMI (experimental):</b> With an AppleSqueezer GS Turbo from core 27, double-clicking a .BMP file (256 colours, 320 pixels wide, 200 lines, uncompressed) shows the picture in full colour on the card's HDMI output. The IIgs monitor keeps showing the desktop. Right arrow or Space shows the next picture in the folder, Left arrow the previous one, any other key switches back. Sample pictures are in the HDMI.BILDER folder.</p>
+<p><b>Shared clipboard:</b> In Network Neighborhood pick a computer and click "Clipbrd": the clipboard text (copied in the Editor, up to 200 characters) goes to the other IIgs and is in its clipboard at once.</p>
+<p><b>Extras</b> (Start &gt; Programs &gt; Extras, new in 2.1.84):</p>
+<ul><li><b>Self test:</b> report on build, memory, accelerator, slots and devices (including whether the CD is seen as CD-ROM). M measures RAM disk and SD card, S saves it as *:GSOS95.TEST.
+<li><b>Log viewer:</b> shows *:SYSTEM:GSOS95.LOG (key 1) or GSOS95.ABSTURZ (key 2). K writes both together with the self test as *:FEHLERBERICHT.TXT.
+<li><b>Music:</b> plays 4-channel MOD files (M.K.) on the Ensoniq sound chip. On the left a file list: folders in [ ], [..] goes up, at the top all drives; click selects, a second click or Return opens/plays. On the right a level per channel, position and volume. Buttons Play, Stop, Next, Mode (Single/All/Shuffle), - and +. Keys: Space stop, N next, M mode, -/+ volume, Delete one level up. All ProTracker effects, finetune, stereo, 4/6/8 channels and old 15-instrument modules; modules that are too big are reduced when loading. P shows the notes like a tracker. While music plays, a note sits at the bottom right; click it to open Music.
+<li><b>Magnifier:</b> shows the area around the mouse pointer four times larger in its window; - switches to 2x, + back to 4x.
+<li><b>Character map:</b> all characters of the font. Arrows and Return or a click collect characters, Delete removes, Apple-C or "Copy" puts them on the clipboard (to paste in the Editor).
+<li><b>Themes:</b> colour schemes on the left, wallpapers on the right (IIgs pictures, type $C1, in the folder *:HINTERGRUND, up to 11) with a preview. A click applies at once; on the keyboard Tab (or Left/Right) switches the list, Up/Down chooses. "(none)" turns the picture off.</ul><p><b>Startup check (2.1.85):</b> if GS/OS95 was not left via Shut Down (e.g. switched off), the next start asks: S ScanDisk, W last known good settings (from the last proper shutdown), A do not ask again, Esc continue.</p><p><b>Editor:</b> Apple-L goes to a line number.</p><p><b>Explorer:</b> View &gt; Two windows puts two Explorer windows one above the other (to copy by dragging).</p><p><b>Clock:</b> click the clock, tick "Net clock" (or N): the clock is set over the network at every start.</p><p><b>Start menu:</b> Programs is split into Tools (Calculator, CD, Paint, Editor, Sticky note, Appointments) and System Tools (MS-DOS, ProDOS, System Monitor, Drives, ScanDisk, Defragmenter, Device Manager, Find, Back up drive, Task Manager).</p>
+<p><b>Undo in Explorer:</b> Ctrl-Z undoes the last rename, move (on the same drive) or move to the Recycle Bin, even when several files were moved at once. Copying and deleting cannot be undone.</p>
+<p><b>HDMI: stars and music:</b> a second Apple-H switches the HDMI display from the clock to a star field (screen saver), a third turns it off. While music plays, HDMI shows four level bars in rainbow colours, one per channel.</p>
+<p><b>Update:</b> On the Mac, run <code>python3 src/tools/updateserver.py</code> in the gsos95 folder. Network Neighborhood then shows "Update-Server"; its folder says "New build available" and offers the Update button (or key U). GS/OS95 downloads the program, keeps the old one as SYSTEM:GSOS95.ALT and puts the new one in place; restart afterwards.</p>
 """
 kl = ['; erzeugt von mkwebstr.py: about:keys']
 for lab, txt in (('w_keys', KEYS_DE), ('w_keys_en', KEYS_EN)):

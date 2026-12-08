@@ -141,10 +141,12 @@ class W5100:
                     if m is None or len(bd) >= int(m.group(1)): s.http(i)
         elif c == 0x40:
             s.feed(i)
-    def client(s, i, data):
+    def client(s, i, data, ip='10.0.2.99'):
         # Gegenstelle verbindet sich mit dem lauschenden Socket i und schickt data
         so = s.sock[i]
         if so['st'] != 0x14: return False
+        b = s.SREG + i * 0x100
+        s.mem[b + 0x0C:b + 0x10] = bytes(int(x) for x in ip.split('.'))
         so['st'] = 0x17; so['srv'] = 'client'; so['resp'] = b''; s.put(i, data); return True
     def txdata(s, i):
         b = s.SREG + i * 0x100; base, sz = s.tx[i]
@@ -182,6 +184,13 @@ class W5100:
         if dport == 67 and s.net.dhcp: rep, src = s.dhcp(data), '10.0.2.2'
         elif dport == 53 and s.net.udp_dns: rep, src = s.dnsr(data), dip
         elif dport == 123 and getattr(s.net, 'ntp', None) is not None: rep, src = s.ntpr(data), dip
+        elif dport == 6502:                                   # Netzwerkumgebung
+            s.net.log.append(('nb', dip, data))
+            if data.startswith(b'GSOS95-WER'):
+                for ip, r in getattr(s.net, 'peers', {}).items():
+                    if dip in ('255.255.255.255', ip):
+                        s.put(i, bytes(int(x) for x in ip.split('.')) + struct.pack('>HH', 6502, len(r)) + r)
+            return
         else: return
         if rep is None: return
         hdr = bytes(int(x) for x in src.split('.')) + struct.pack('>HH', dport if dport != 67 else 67, len(rep))
@@ -235,3 +244,7 @@ class W5100:
         if rep == 'hang': return
         so['closing'] = True
         s.put(i, rep)
+
+def udp_in(chip, i, ip, port, data):
+    """UDP-Paket von ip:port an Socket i (muss UDP offen sein)"""
+    chip.put(i, bytes(int(x) for x in ip.split('.')) + struct.pack('>HH', port, len(data)) + data)

@@ -233,7 +233,7 @@ click(250, 150); typ_url('about:email?inbox')
 check(PL[:2] == ['USER ich', 'PASS geh@im'] and any('Posteingang (2)' in l for l in lines()), 'about:email?inbox ruft ab')
 # Senden aus dem Editor: Apfel-E Vorlage, Apfel-M
 key(9); key(0x15); key(0x15)
-for k in range(5): key(0x0A)
+for i in range(3): key(0x0A)
 key(0x0D)
 check(w('WIN') == 28, 'Editor offen (WIN %d)' % w('WIN'))
 key(ord('e'), 0x0100)
@@ -252,7 +252,7 @@ check(SL[-1] == 'QUIT', 'QUIT')
 render(cpu, 'tmail_4.png', 3)
 # Antworten: Nachricht 1 zeigen, dann about:email?re -> Editor mit Vorlage
 cpu.wr16(ADDR + lbl['EDMOD'], 0)
-key(9); key(0x15); key(0x0A); key(0x15); key(0x0D)        # Browser nach vorn/neu
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x15); key(0x0D)        # Browser nach vorn/neu
 click(150, 28); typ('pop://ich:geh%40im@mail.test/1'); key(0x0D)
 for k in range(8): settle()
 check(any('Antworten' in l for l in lines()), 'Link Antworten')
@@ -269,7 +269,7 @@ def edtext():
     p = cpu.rd16(ADDR + lbl['EDP']) | cpu.mem[ADDR + lbl['EDP'] + 2] << 16
     return bytes(cpu.mem[p:p + w('EDLEN')])
 cpu.wr16(ADDR + lbl['EDMOD'], 0)
-key(9); key(0x15); key(0x0A); key(0x15); key(0x0D)
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x15); key(0x0D)
 click(150, 28); typ('news://news.test/comp.sys.apple2/3049'); key(0x0D)
 for k in range(8): settle()
 check(any('Antworten' in l for l in lines()), 'News: Link Antworten')
@@ -291,7 +291,7 @@ check(b'To:' not in NB['art'], 'kein To: bei News')
 render(cpu, 'tnews_2.png', 3)
 # neuer Beitrag aus der Gruppenseite
 cpu.wr16(ADDR + lbl['EDMOD'], 0)
-key(9); key(0x15); key(0x0A); key(0x15); key(0x0D)
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x15); key(0x0D)
 click(150, 28); typ('news://news.test/comp.sys.apple2'); key(0x0D)
 for k in range(8): settle()
 check(any('Neuer Beitrag' in l for l in lines()), 'Gruppe: Link Neuer Beitrag')

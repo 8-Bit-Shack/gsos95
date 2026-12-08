@@ -1,5 +1,5 @@
 ; ================================================================
-; GS/OS95: Spider-Solitaer (Fensterart 36), Bank X5
+; GS/OS95: Spider-Solitaer (Fensterart 36), Bank X9 (seit 2.1.85)
 ; 104 Karten in 10 Spalten (4 x 6, 6 x 5, die oberste offen), 50 bleiben
 ; zum Austeilen (5 x 10). Absteigende Folgen in einer Farbe ziehen als
 ; Ganzes; jede Karte darf auf eine um eins hoehere, leere Spalten nehmen
@@ -25,7 +25,7 @@ ZPFT:   .res 2
 
 xf_sp_open:
         lda #ZPKIND
-        jsr x5_find
+        jsr y9_find
         bcs @o
         LDAL ZPSUIT
         bne @g
@@ -37,13 +37,13 @@ xf_sp_open:
 @o:     lda #ZPKIND
         ldx #SP_W
         ldy #SP_H
-        jsr x5_open
+        jsr y9_open
         rtl
 
 sp_title:
         lda #sp_ttl
         ldx #sp_ttl_en
-        jmp t5_sl
+        jmp u9_sl
 
 ; ---------- Austeilen ----------
 sp_new: lda #1
@@ -81,7 +81,7 @@ sp_new: lda #1
         bcc @d
         ldx #103                ; mischen
 @m:     phx
-        jsr x5_rnd
+        jsr y9_rnd
         and #$7FFF
         pha
         lda 3,s
@@ -558,7 +558,7 @@ sp_draw:
         lda #SP_H-17
         sta RH
         lda #FC_BG
-        jsr x5_fill
+        jsr y9_fill
         lda #$FFFE              ; (keine FreeCell-Markierung)
         STAL FCI
         ldx #0
@@ -586,7 +586,7 @@ sp_col: stx ZPA0
         lda #FC_CH
         sta RH
         lda #TEAL
-        jmp x5_fill
+        jmp y9_fill
 @n:     lda #0
         STAL ZPI
 @l:     ldx ZPA0
@@ -615,7 +615,7 @@ sp_col: stx ZPA0
         LDAL FCH                ; Rueckseite
         sta RH
         lda #WHITE
-        jsr x5_fill
+        jsr y9_fill
         inc RX
         inc RY
         dec RW
@@ -626,7 +626,7 @@ sp_col: stx ZPA0
         bne @b2
         dec RH
 @b2:    lda #NAVY
-        jsr x5_fill
+        jsr y9_fill
         bra @nx
 @up:    ldx ZPA0
         LDAL ZPI
@@ -650,7 +650,7 @@ sp_col: stx ZPA0
         LDAL FCH
         sta RH
         lda #7
-        jsr x5_fill
+        jsr y9_fill
 @nx:    INCL ZPI
         LDAL ZPI
         CMPL ZPT3
@@ -668,53 +668,53 @@ sp_stat:
         lda #11
         sta RH
         lda #GRAY
-        jsr x5_fill
-        jsr t5_clr
+        jsr y9_fill
+        jsr u9_clr
         LDAL ZPWON
         beq @n
         lda #sp_twon
         ldx #sp_twon_en
-        jsr t5_sl
+        jsr u9_sl
         bra @d
 @n:     lda #sp_tdone
         ldx #sp_tdone_en
-        jsr t5_sl
+        jsr u9_sl
         LDAL ZPF
         ldx #0
-        jsr t5_num
+        jsr u9_num
         lda #sp_tmv
         ldx #sp_tmv_en
-        jsr t5_sl
+        jsr u9_sl
         LDAL ZPMV
         ldx #0
-        jsr t5_num
+        jsr u9_num
 @d:     lda #WX+6
         sta SX
         lda #SP_SY
         sta SY
         lda #BLACK
         CALL setcolor
-        jsr t5_draw
+        jsr u9_draw
         LDAL ZPSN               ; "Austeilen (k)" rechts
         beq @r
-        jsr t5_clr
+        jsr u9_clr
         lda #sp_tdeal
         ldx #sp_tdeal_en
-        jsr t5_sl
+        jsr u9_sl
         LDAL ZPSN
         ldx #10
         CALL gdiv
         ldx #0
-        jsr t5_num
+        jsr u9_num
         lda #')'
-        jsr t5_ch
+        jsr u9_ch
         lda #WX+SP_W-86
         sta SX
         lda #SP_SY
         sta SY
         lda #NAVY
         CALL setcolor
-        jmp t5_draw
+        jmp u9_draw
 @r:     rts
 
 ; ---------- Klick ----------

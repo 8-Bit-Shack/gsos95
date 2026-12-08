@@ -505,25 +505,67 @@ dpoll:
         jmp @dev
 @end:   lda #1
         sta DPINI
-        lda DPCHG
+        lda CDRETRY             ; Daten-CD lief noch an: nach ein paar Runden neu
+        beq @nrt
+        dec CDRETRY
+        bne @nrt
+        lda CDRDEV
+        sta DPNEW
+        inc DPCHG
+@nrt:   lda DPCHG
         bne @chg
 @r:     rts
 @chg:   stz VOLOK
         lda DPNEW
-        beq @show
+        bne *+5
+        jmp @show
         ; neuer Datentraeger: lesbar?
+        tax                     ; Protokoll vor dem Zugriff (Absturz beim CD-Wechsel)
+        lda #2
+        JSLF xf_log_ev
+        lda DPNEW
         sta di8_pb+2
         GSOS $202C,di8_pb
         GSOS $2008,volume_pb
-        bcc @show
+        bcs *+5
+        jmp @show
         lda di8_pb+20           ; CD-ROM ohne lesbaren Datentraeger: Audio-CD abspielen
         cmp #$0007
         bne @fmt
+        lda DPNEW               ; Daten-CD (laeuft evtl. noch an): nicht abspielen,
+        JSLF xf_cd_kind         ; sondern spaeter noch einmal lesen (hoechstens 5-mal)
+        pha
+        tax
+        lda #3
+        JSLF xf_log_ev
+        pla
+        cmp #2
+        bne @aud
+        lda CDRTN
+        cmp #5
+        bcs @dsh
+        inc CDRTN
+        lda #3
+        sta CDRETRY
+        lda DPNEW
+        sta CDRDEV
+@dsh:   jmp @show
+@aud:   stz CDRTN
+        lda #4
+        ldx DPNEW
+        JSLF xf_log_ev
         lda DPNEW
         JSLF xf_cd_auto
         rts
 @fmt:   ; unlesbar: Arbeitsplatz zeigen und Formatieren anbieten
-        jsr dp_explorer
+        lda DPNEW               ; 2.1.82: nie bei einer CD (INQUIRY Art 5)
+        JSLF xf_cd_isrom
+        bcc @fmt1
+        lda #27                 ; "Daten-CD nicht lesbar"
+        CALL show_msg_nr
+        CALL redraw_all
+        rts
+@fmt1:  jsr dp_explorer
         stz SEL2
 @f:     lda SEL2
         cmp COUNT

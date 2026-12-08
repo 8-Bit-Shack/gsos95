@@ -163,7 +163,15 @@ WDEF_ON = 1
         .addr target
         .byte 0
         .pushseg
-  .if FARMODE = 6
+  .if FARMODE = 10
+        .segment "FXK"
+  .elseif FARMODE = 9
+        .segment "FXJ"
+  .elseif FARMODE = 8
+        .segment "FXI"
+  .elseif FARMODE = 7
+        .segment "FXH"
+  .elseif FARMODE = 6
         .segment "FXG"
   .elseif FARMODE = 5
         .segment "FXF"
@@ -182,7 +190,15 @@ WDEF_ON = 1
         .popseg
 .endmacro
 .macro FXSEG
-  .if FARMODE = 6
+  .if FARMODE = 10
+        .segment "FXK"
+  .elseif FARMODE = 9
+        .segment "FXJ"
+  .elseif FARMODE = 8
+        .segment "FXI"
+  .elseif FARMODE = 7
+        .segment "FXH"
+  .elseif FARMODE = 6
         .segment "FXG"
   .elseif FARMODE = 5
         .segment "FXF"
@@ -236,6 +252,9 @@ WDEF_ON = 1
 .macro ADCLX v
         LOP $7F, v
 .endmacro
+.macro SBCLX v
+        LOP $FF, v
+.endmacro
 .macro EORLX v
         LOP $5F, v
 .endmacro
@@ -277,6 +296,7 @@ WDEF_ON = 1
         tcd
         ldx #num
         jsl $E10000
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         php
         pha
         lda SAVD
@@ -597,12 +617,42 @@ start:
         jsr redraw_all          ; erst der Schreibtisch, dann die Fenster vom letzten
         jsr cur_show            ; Mal (Laufwerke abfragen kann dauern)
         JSLF xf_win_restore
+        JSLF xf_net_ld              ; 2.1.80: GSOS95.NET gleich laden (Einstellungen ab NPREF+2040)
+        JSLF xf_ds_boot             ; 2.1.84: Design und Hintergrundbild (ds.inc)
+        JSLF xf_rb_boot             ; 2.1.85: richtig beendet? (rb.inc)
+        JSLF xf_cal_boot            ; 2.1.86: Uhr per Netz beim Start (cal.inc)
+        JSLF xf_log_start           ; Protokoll *:SYSTEM:GSOS95.LOG (log.inc)
         jsr redraw_all
+        JSLF xf_acc_boot            ; gemerktes Beschleuniger-Tempo (acc.inc)
+        JSLF xf_asr_boot            ; RAM-Disk-Treiber der AppleSqueezer (acc.inc)
+        cmp #0
+        beq asr_nomsg
+        lda #25
+        jsr show_msg_nr
+        jsr redraw_all
+asr_nomsg:
+        JSLF xf_rd_load             ; RAM-Laufwerk wiederherstellen (rdsave.inc)
+        JSLF xf_qs_boot             ; Schnellstart: Kopie auf dem RAM-Laufwerk (qs.inc)
+        JSLF xf_im_auto         ; 2.1.83: woechentliche Sicherung (drvimg.inc)
         JSLF xf_boot_chime          ; Startklang nur kurz nach dem Einschalten
         JSLF xf_idle_reset
 
 ; ================= Hauptschleife =================
 mainloop:
+        php                     ; DEBUG 2.2.1: kommt der Dezimalmodus von aussen?
+        sep #$20
+        pla
+        rep #$20
+        and #$0008
+        beq @ndm
+        cld
+        lda DMLOG
+        bne @ndm
+        inc DMLOG               ; nur einmal pro Start protokollieren
+        ldx #$0008
+        lda #13
+        JSLF xf_log_ev
+@ndm:   cld                     ; 2.2.1: Dezimalmodus aus (GSSquared/Treiber)
         pea $0000               ; Ergebnis
         pea $FFFF               ; alle Ereignisse
         pea $0000               ; Zeiger auf Ereignis-Record (Bank 0)
@@ -657,15 +707,41 @@ mainloop:
 @nd7:   cmp #1                  ; mouseDown
         bne @nk
         jsr click
-        bra @fr
+        jmp @fr
 @nk:    cmp #3                  ; keyDown
         beq @key
         cmp #5                  ; autoKey
-        bne @fr
+        beq *+5
+        jmp @fr
 @key:   lda EVREC+14        ; Wahl-Apfel-C oder Strg-Apfel-C: Bluescreen (Chef kommt)
         and #$0100
         beq @key2
-        lda EVREC+2
+        lda EVREC+2             ; 2.1.81: Apfel-Entf Task-Manager, Apfel-F Suchen
+        and #$007F
+        cmp #$7F
+        bne @kf
+        JSLF xf_qm_open
+        jmp @fr
+@kf:    cmp #'#'                ; 2.1.83: Apfel-# Bildschirmfoto (hm.inc)
+        bne @kf1
+        JSLF xf_shot
+        jmp @fr
+@kf1:   and #$005F
+        cmp #'H'                ; 2.1.83: Apfel-H HDMI-Anzeige
+        bne @kf2
+        lda WIN
+        cmp #5
+        bcs @kc
+        JSLF xf_hm_toggle
+        jmp @fr
+@kf2:   cmp #'F'
+        bne @kc
+        lda WIN                 ; nur Schreibtisch und Explorer (Editor: eigenes Apfel-F)
+        cmp #5
+        bcs @kc
+        JSLF xf_fs_open
+        jmp @fr
+@kc:    lda EVREC+2
         and #$007F
         cmp #$03
         beq @bsod
@@ -1033,7 +1109,11 @@ explorer_key:
         jmp redraw_top
 @rdir:  jsr load_dir
         jmp redraw_top
-@e0b:   cmp #$7F                ; Delete = Aufwaerts
+@e0b:   cmp #$1A                ; 2.1.84: Strg-Z = rueckgaengig (un.inc)
+        bne @e0c
+        JSLF xf_un_do
+        rts
+@e0c:   cmp #$7F                ; Delete = Aufwaerts
         bne @e1
         jmp go_up
 @e1:    cmp #$0D
@@ -1140,9 +1220,13 @@ poll_frame:
         bne @r
         JSLF xf_dpoll               ; Disketten eingelegt/entnommen?
         jsr read_clock
+        JSLF xf_mu_ison         ; Musik an/aus geaendert? (2.1.86)
+        cmp TRAYMU
+        bne @tr
         lda NSTATE              ; Netzwerksymbol: Zustand geaendert?
         cmp TRAYST
         beq @nm
+@tr:
         jsr cur_hide
         jsr org0
         jsr draw_tray
@@ -1203,6 +1287,7 @@ gsos:
         lda GSNUM
         pha
         jsl $E100B0
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
 
 ; ================= Zeichenroutinen =================
@@ -1262,6 +1347,36 @@ setpixel_raw:
         rep #$20
 @out:   rts
 
+; 2.1.98: Flaeche FX/FY/FW/FH trifft den Mauszeiger (16 x 16 ab MX/MY)? C=1
+fr_curhit:
+        lda MX
+        clc
+        adc #16
+        cmp FX
+        bcc @n
+        beq @n
+        lda FX
+        clc
+        adc FW
+        cmp MX
+        bcc @n
+        beq @n
+        lda MY
+        clc
+        adc #16
+        cmp FY
+        bcc @n
+        beq @n
+        lda FY
+        clc
+        adc FH
+        cmp MY
+        bcc @n
+        beq @n
+        sec
+        rts
+@n:     clc
+        rts
 fillrect:
         lda RX
         clc
@@ -1334,7 +1449,16 @@ fillrect:
         bmi @q
         beq @q
         sta FH
-@cb:    lda FW                  ; 1-2 Pixel breit: senkrechte Linie
+@cb:    lda CURVIS              ; 2.1.98: Zeiger nur weg, wenn die Flaeche ihn trifft
+        beq @cb2                ; (und nur so kurz wie diese eine Flaeche)
+        lda OFFON
+        bne @cb2
+        jsr fr_curhit
+        bcc @cb2
+        jsr cur_hide
+        jsr @cb2
+        jmp cur_show
+@cb2:   lda FW                  ; 1-2 Pixel breit: senkrechte Linie
         cmp #3
         bcs @gen
         jmp fill_narrow
@@ -2550,8 +2674,11 @@ desk_sel_redraw:
         ora DVCNT               ; Laufwerke rechts: ganz neu zeichnen
         beq @part
         jmp redraw_all
-@part:  lda DESKPAT             ; mit Muster: ganz neu zeichnen
+@part:  JSLF xf_wp_on            ; 2.1.84: Hintergrundbild: ganz neu
+        bcs @full
+        lda DESKPAT             ; mit Muster: ganz neu zeichnen
         beq @pp
+@full:
         jmp redraw_all
 @pp:    RECT 0,0,120,186
         lda DESKC
@@ -2586,7 +2713,8 @@ draw_taskbar0:
         ICON 121,189,i_qdesk
         FILL 132,188,1,11,DKGRAY
         FILL 133,188,1,11,WHITE
-        SUNKEN 268,188,50,11    ; Infobereich: Netzwerksymbol und Uhr
+        BEVEL 256,188,62,11,DKGRAY,WHITE ; Infobereich: Musik, Netzwerk, Uhr
+        FILL 257,189,60,9,GRAY  ; 2.1.92: ohne schwarze Innenlinie
         jsr draw_tray
         jmp draw_clock
 
@@ -2595,22 +2723,43 @@ draw_tray:
         lda VTON
         beq *+3
         rts
+        JSLF xf_mu_ison         ; 2.1.86: Note, solange Musik spielt
+        sta TRAYMU
+        FILL 258,189,10,9,GRAY
+        lda #DKGRAY             ; 2.1.92: Note immer (Klick: Player), grau,
+        ldx TRAYMU              ; blau, solange Musik spielt
+        beq @nc
+        lda #NAVY
+@nc:    jsr setcolor
+        RECT 264,190,1,6        ; Hals
+        jsr fillrect
+        RECT 265,190,2,1        ; Faehnchen
+        jsr fillrect
+        RECT 266,191,1,1
+        jsr fillrect
+        RECT 261,195,4,2        ; Kopf
+        jsr fillrect
+        RECT 260,196,1,1
+        jsr fillrect
         lda NSTATE
         sta TRAYST
-        FILL 270,189,12,9,GRAY
-        FILL 271,189,7,6,BLACK          ; hinterer Bildschirm
-        FILL 275,192,7,6,BLACK          ; vorderer Bildschirm
+        FILL 268,189,14,9,GRAY  ; 2.1.87: zwei Rechner (Netzwerk)
+        FILL 268,189,6,5,BLACK          ; hinterer Rechner
+        FILL 270,194,2,1,BLACK          ; Fuss
+        FILL 271,195,4,1,DKGRAY         ; Kabel
+        FILL 275,192,6,5,BLACK          ; vorderer Rechner
+        FILL 277,197,2,1,BLACK
         lda #DKGRAY
         ldx TRAYST
         beq @c
         lda #TEAL
 @c:     pha
         jsr setcolor
-        RECT 272,190,5,4
+        RECT 269,190,4,3
         jsr fillrect
         pla
         jsr setcolor
-        RECT 276,193,5,4
+        RECT 276,193,4,3
         jmp fillrect
 
 ; Fenstertitel an SX,SY (Farbe gesetzt)
@@ -2754,7 +2903,7 @@ titles: .word 0,ti_1,ti_2,ti_3,ti_4,ti_5,ti_6,ti_7,ti_8,ti_9,ti_10,ti_11,ti_12,t
 titles_en: .word 0,ti_1_en,ti_2_en,ti_3_en,ti_4_en,ti_5_en,ti_6_en,ti_7_en,ti_8_en,ti_9_en,ti_10_en,ti_11_en,ti_12_en,ti_13_en,ti_14_en,ti_15_en,ti_16_en,ti_17_en,ti_18_en,ti_19_en,ti_20_en,ti_21_en,ti_22_en,ti_23_en,ti_24_en,ti_25_en,ti_26_en,ti_27_en,ti_28_en,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28
 
 ; ================= Fenster =================
-wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg
+wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg   ; 2.2.2: 67 Beschleuniger; 2.1.98: 65, 66 Messenger; 2.1.84: 55-60 (g9.inc, X5), 2.1.85: 61, 2.1.89: 62, 2.1.90: 63, 64
 wc_mine: JSLF xf_mine_draw
         rts
 wc_web: JSLF xf_web_draw
@@ -2795,62 +2944,14 @@ wc_doku:
         TEXT WX+12,WY+36,t_keinedok,BLACK
         TEXT WX+8,WY+WH-14,t_obj0,BLACK
         rts
-wc_quit:
-        ICON WX+14,WY+28,i_comp
-        TEXT WX+40,WY+32,t_q1,BLACK
-        BUTTON WX+60,WY+50,120,15
-        TEXTC WX+120,WY+54,t_bshut,BLACK
-        BUTTON WX+60,WY+70,120,15
-        TEXTC WX+120,WY+74,t_brest,BLACK
-        BUTTON WX+60,WY+90,120,15
-        TEXTC WX+120,WY+94,t_bfind,BLACK
-        BUTTON WX+WW-72,WY+WH-26,62,15
-        TEXTC WX+WW-41,WY+WH-22,t_abbr,BLACK
+; nach Bank X7 verschoben (mainx.inc)
+wc_quit:  JSLF xf_mf_wc_quit
         rts
-wc_lies:
-        TEXT WX+7,WY+18,t_menubar,BLACK
-        SUNKEN WX+4,WY+28,WW-8,WH-32
-        FILL WX+6,WY+30,WW-12,WH-36,WHITE
-        lda #BLACK
-        jsr setcolor
-        lda #WY+33
-        sta IY
-        ldx #0
-@l:     phx
-        lda LANG
-        beq @nde
-        lda note_tab_en,x
-        bra @nst
-@nde:   lda note_tab,x
-@nst:
-        beq @skip
-        sta SPR
-        lda #WX+9
-        sta SX
-        lda IY
-        sta SY
-        jsr blit1
-@skip:  lda IY
-        clc
-        adc #10
-        sta IY
-        plx
-        inx
-        inx
-        cpx #NOTE_LINES*2
-        bcc @l
+wc_lies:  JSLF xf_mf_wc_lies
         rts
-wc_info:
-        ICON WX+14,WY+26,i_comp
-        TEXT WX+40,WY+28,t_i1,BLACK
-        TEXT WX+40,WY+44,t_i2,BLACK
-        TEXT WX+40,WY+56,t_i3,BLACK
-        FILL WX+40,WY+72,WW-52,1,DKGRAY
-        FILL WX+40,WY+73,WW-52,1,WHITE
-        TEXT WX+40,WY+82,t_i4,BLACK
-        TEXT WX+40,WY+94,t_i5,BLACK
-okbtn:  BUTTON WX+WW/2-28,WY+WH-26,56,15
-        TEXTC WX+WW/2,WY+WH-22,t_ok,BLACK
+wc_info:  JSLF xf_mf_wc_info
+        rts
+okbtn:  JSLF xf_mf_okbtn
         rts
 wc_run:
         ICON WX+14,WY+28,i_run
@@ -2867,8 +2968,22 @@ wc_msg:
         ICON WX+14,WY+30,i_help
         lda ERRMSG
         cmp #24                 ; Ausfuehren fand nichts: Text in run.inc
-        bne @tab
+        bne @t25
         JSLF xf_run_msg
+        jmp okbtn
+@t25:   cmp #25                 ; RAM-Disk-Treiber eingeschaltet (acc.inc)
+        bne @t27
+        JSLF xf_asr_msg
+        jmp okbtn
+@t27:   cmp #27                 ; Daten-CD nicht lesbar (cd.inc)
+        bne @tab0
+        JSLF xf_cdro_msg
+        jmp okbtn
+@tab0:  cmp #28                 ; 28-34: HDMI, Foto, Sicherung (hd.inc)
+        bcc @tab
+        cmp #35
+        bcs @tab
+        JSLF xf_hd_msg
         jmp okbtn
 @tab:   lda ERRMSG
         asl
@@ -3026,8 +3141,7 @@ draw_entry:
         lda IDX
         jsr entep
         bra @icd
-@own:   lda [EP]
-        jsr type_icon
+@own:   jsr ent_ticon
         sta SPR
         lda CX
         sec
@@ -3248,7 +3362,8 @@ scan_volumes:
         stz COUNT
         lda #1
         sta TCNT
-@dev:   lda TCNT
+@dev:   stz CDKND
+        lda TCNT
         sta dinfo_pb+2
         GSOS $202C,dinfo_pb     ; DInfo
         bcc @ok
@@ -3272,8 +3387,61 @@ scan_volumes:
         lda devname_buf+2
         sta STRN
         jsr store_name
-        bra @dv
+        jmp @dv
 @ask:   GSOS $2008,volume_pb    ; Volume
+        php
+        pha
+        stz CDKND
+        lda dinfo_pb+20         ; RAM-Laufwerk ($000E): eigenes Symbol
+        cmp #$000E
+        bne @nrd
+        lda #4
+        sta CDKND
+        bra @ncd
+@nrd:   jsr sd_isimg            ; Abbild der AppleSqueezer-SD-Karte?
+        bcc @nsd
+        lda #6
+        sta CDKND
+        bra @ncd
+@nsd:   lda dinfo_pb+20
+        cmp #$0007              ; CD-Laufwerk (Geraetekennung $0007)?
+        bne @ncd
+        lda TCNT                ; dasselbe Laufwerk unter zweiter Nummer: weglassen
+        JSLF xf_cd_dup
+        bcc @ndup
+        pla
+        plp
+        jmp @next
+@ndup:  lda dinfo_pb+20
+        lda #1                  ; Daten-CD
+        sta CDKND
+        lda 3,s
+        and #$0001              ; Carry aus Volume
+        beq @ncd
+        lda TCNT                ; keine lesbare CD: Audio-CD, Daten-CD oder leer?
+        JSLF xf_cd_tur
+        ldx #3
+        cmp #0
+        beq @ck
+        lda TCNT
+        JSLF xf_cd_kind         ; Inhaltsverzeichnis: erster Titel Daten?
+        ldx #2
+        cmp #2
+        bne @ck
+        ldx #5                  ; Daten-CD, (noch) nicht lesbar
+@ck:    stx CDKND
+        pla
+        plp
+        lda COUNT               ; immer anzeigen (Doppelklick: CD-Wiedergabe)
+        jsr entep
+        lda #$0101
+        sta [EP]
+        jsr ent_zero
+        jsr cd_entname
+        bra @dv
+@ncd:   JSLF xf_flkind          ; 2.1.87: Diskettenlaufwerk -> Art 7
+        pla
+        plp
         bcc @vol
         cmp #$0052              ; unbekanntes Format
         beq @unf
@@ -3301,7 +3469,9 @@ scan_volumes:
         lda volname_buf+2
         sta STRN
         jsr store_name
-@dv:
+@dv:    lda CDKND               ; Art des CD-Eintrags merken (Symbol)
+        ldy #E_AUX
+        sta [EP],y
         lda COUNT
         asl
         tax
@@ -3317,6 +3487,107 @@ scan_volumes:
         bcs @done
         jmp @dev
 @done:  rts
+
+; CD-Eintrag ohne lesbare CD: Name "Audio-CD" bzw. "CD-Laufwerk"
+cd_entname:
+        lda CDKND
+        cmp #5
+        bne @a
+        lda #cdn_dat
+        ldx LANG
+        beq @s
+        lda #cdn_dat_en
+        bra @s
+@a:     cmp #2
+        bne @e
+        lda #cdn_aud
+        ldx LANG
+        beq @s
+        lda #cdn_aud_en
+        bra @s
+@e:     lda #cdn_drv
+        ldx LANG
+        beq @s
+        lda #cdn_drv_en
+@s:     sta STRP
+        lda (STRP)
+        and #$00FF
+        sta STRN
+        inc STRP
+        jmp store_name
+cdn_dat:    .byte 8,"Daten-CD"
+cdn_dat_en: .byte 7,"Data CD"
+cdn_aud:    .byte 8,"Audio-CD"
+cdn_aud_en: .byte 8,"Audio CD"
+cdn_drv:    .byte 11,"CD-Laufwerk"
+cdn_drv_en: .byte 8,"CD drive"
+CDKND:  .word 0
+CDRETRY: .word 0                ; Daten-CD noch nicht lesbar: neu pruefen (more.s)
+CDRDEV:  .word 0
+CDRTN:   .word 0
+
+; Symbol und Typname fuer Eintrag EP (Laufwerke: CD-Arten aus E_AUX)
+ent_ticon:
+        lda [EP]
+        and #$FF00
+        cmp #$0100
+        bne @n
+        ldy #E_AUX
+        lda [EP],y
+        beq @n
+        cmp #7                  ; Diskette ohne Datentraeger: Typtext "Nicht formatiert"
+        bcc @k
+        bne @n
+        lda [EP]
+        cmp #$0100
+        bne @n
+        lda #7
+@k:     dec a
+        asl
+        asl
+        asl
+        tax
+        lda LANG
+        beq @de
+        lda cdtyp+6,x
+        bra @st
+@de:    lda cdtyp+4,x
+@st:    sta TYPN
+        lda cdtyp+2,x
+        rts
+@n:     lda [EP]
+        jmp type_icon
+cdtyp:  TYP $0100,i_cddata,p_cdat
+        TYP $0101,i_cdaudio,p_caud
+        TYP $0101,i_hdd,p_cdrv  ; leeres CD-Laufwerk
+        TYP $0100,i_ramd,p_ramd ; RAM-Laufwerk (Kennung $000E)
+        TYP $0101,i_cddata,p_cdat ; Daten-CD, noch nicht lesbar
+        TYP $0100,i_hdd,p_sdimg ; Abbild auf der SD-Karte (ASSDDriver)
+        TYP $0100,i_floppy,p_vol ; 2.1.87: Diskette
+
+; C=1 wenn das Geraet in devname_buf .ASSDDEVICEx heisst
+sd_isimg:
+        ldx #0
+        lda devname_buf+4
+        and #$00FF
+        cmp #'.'
+        bne @c
+        inx
+@c:     ldy #0
+@l:     lda devname_buf+4,x
+        cmp sdnm,y
+        bne @no
+        inx
+        inx
+        iny
+        iny
+        cpy #10
+        bcc @l
+        sec
+        rts
+@no:    clc
+        rts
+sdnm:   .byte "ASSDDEVICE"
 
 ; Name STRP/STRN in Eintrag EP (Typ schon gesetzt), fuehrendes ':'/'/' weg
 store_name:
@@ -3522,7 +3793,28 @@ open_entry:
         lda IDX
         sta SEL2
         JSLF xf_vol_bad         ; CD-ROM: CD-Wiedergabe, sonst Formatieren anbieten
+        bcs @cdok               ; Daten-CD inzwischen lesbar (A = Geraet)
         rts
+@cdok:  pha
+        stz VOLOK               ; neu einlesen (Zwischenspeicher hat noch "Daten-CD")
+        jsr load_volumes
+        ldx #0
+@cf:    txa
+        lsr
+        cmp COUNT
+        bcs @cfr
+        lda voldev,x
+        cmp 1,s
+        beq @cfo
+        inx
+        inx
+        bra @cf
+@cfo:   pla
+        txa
+        lsr
+        jmp open_entry
+@cfr:   pla
+        jmp redraw_all
 @vok:   stz pathbuf
         jsr path_append
         bra @enter
@@ -3635,17 +3927,32 @@ go_up:
 
 ; ---------- Programm starten (GS/OS Quit mit Ruecksprung) ----------
 launch:
+        JSLF xf_tp_launch       ; 2.1.81: Tempo pro Programm (tp.inc)
+        lda #6                  ; Protokoll: Programm starten, dann ENDE
+        ldx #$FFFF
+        JSLF xf_log_ev
+        jsr log_ende
         jsr tools_down
         GSOS $2029,quit_pb      ; Quit -> startet Programm, kehrt danach zurueck
         ; nur bei Fehler hier
         jmp restart_app
 
+log_ende:
+        lda #1
+        ldx #$FFFF
+        JSLF xf_log_ev
+        JSLF xf_rb_quit             ; 2.1.85: Merker weg, Einstellungen sichern
+        rts
+
 do_quit:
+        jsr log_ende
         jsr tools_down
         GSOS $2029,quit0_pb
         jmp restart_app
 
 tools_down:
+        JSLF xf_mu_down             ; 2.1.88: Musik aus, Takt-Interrupt abmelden
+        JSLF xf_acc_rest            ; Beschleuniger-Tempo zurueck (acc.inc)
         JSLF xf_win_store           ; offene Ordnerfenster merken
         JSLF xf_snd_down
         jsr desk_down
@@ -3948,9 +4255,13 @@ on_click:
         cmp #188
         bcc @ncl
         lda MX
-        cmp #268
+        cmp #256
         bcc @ncl
-        cmp #284                ; Netzwerksymbol: Einstellungen > Netzwerk
+        cmp #268                ; 2.1.86: Note -> Musik (2.1.89: Mini-Player)
+        bcs @nnt
+        JSLF xf_mm_open
+        rts
+@nnt:   cmp #284                ; Netzwerksymbol: Einstellungen > Netzwerk
         bcs @clk
         JSLF xf_ndlg_init
         lda #22
@@ -3972,6 +4283,8 @@ on_click:
         bcs @win
         lda WIN                 ; Dialog oben: modal
         cmp #21                 ; (Browser und CD-Player nicht)
+        beq @lower
+        cmp #20                 ; 2.1.99: Minesweeper ist kein Dialog
         beq @lower
         cmp #23
         bcs @lower              ; (CD-Player, Rechner)
@@ -4142,6 +4455,8 @@ iconwin: .word 1,2,3
 quit_click:
         HIT WX+60,WY+50,120,15
         bcc @q1
+        JSLF xf_rd_save         ; RAM-Laufwerk sichern (rdsave.inc)
+        jsr log_ende
         jsr win_closeall
         jmp shutdown
 @q1:    HIT WX+60,WY+70,120,15
@@ -4166,6 +4481,7 @@ launch_finder:
         jmp launch
 
 do_restart:
+        jsr log_ende
         jsr tools_down
         GSOS $2003,shut_pb      ; OSShutdown: Neustart
         jmp restart_app
@@ -4300,7 +4616,8 @@ save_prefs:
         sta prefsbuf+6
         GSOS $2013,prw_pb       ; Write
         GSOS $2014,pclose_pb
-@r:     rts
+@r:     JSLF xf_net_psave       ; 2.1.80: auch NPREF (+2040.. Monitor, RAM ...)
+        rts
 
 close_win:
         jmp win_close
@@ -4433,6 +4750,10 @@ shutdown:
         .include "x4.s"
         .include "x5.s"
         .include "x6.s"
+        .include "x7.s"
+        .include "x8.s"
+        .include "x9.s"
+        .include "x10.s"
         .include "tramp.s"
 
 code_end:
@@ -4602,6 +4923,7 @@ i_close_m:
         .segment "BSS"
 linetab: .res 400
 ABANK:   .res 2
+DMLOG:   .res 2
 TYPN:    .res 2
 TYPQ:    .res 2
 PICH:    .res 4
@@ -4843,6 +5165,7 @@ OFFB:    .res 2
 SAVD:    .res 2
 SCRDP:   .res 2
 TRAYST:  .res 2                 ; gezeichneter Zustand des Netzwerksymbols
+TRAYMU:  .res 2                 ; gezeichneter Zustand der Musik-Note (2.1.86)
 ndanames: .res NDAMAX*NDANL
 dgents:  .res SELMAX*ENTSZ
 dgent = dgents

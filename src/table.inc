@@ -1,6 +1,6 @@
 ; ================================================================
 ; GS/OS95 Browser: Spaltenbreiten fuer Tabellen (Teil von web.s)
-; Textstrom: $1C t (Tabelle t beginnt), $1D t (endet), $1E (neue Zeile),
+; Textstrom: $1C t (Tabelle t beginnt), $1D t (endet), $04 (neue Zeile),
 ; $17 s b (Zelle in Spalte s; b = Breite bis dorthin, traegt lay_all ein).
 ; tab_meas misst vorab je Tabelle die breiteste Zeile jeder Spalte (bis 8
 ; Spalten, 16 Tabellen); col_w richtet die Zellen danach aus. Ist eine
@@ -150,10 +150,10 @@ tc_addr:
         rts
 
 ; Sprungtabelle muss im Codesegment liegen (jmp (abs,x) liest aus der Programmbank)
-tm_tab: .word tm_1, tm_lnk, tm_1, tm_1, tm_1, tm_1, tm_1, tm_1          ; 00-07
+tm_tab: .word tm_1, tm_lnk, tm_1, tm_1, tm_row, tm_1, tm_1, tm_1        ; 00-07
         .word tm_1, tm_1, tm_nl, tm_1, tm_1, tm_1, tm_1, tm_1           ; 08-0F
         .word tm_b0, tm_b1, tm_1, tm_1, tm_2, tm_gap, tm_1, tm_col      ; 10-17
-        .word tm_fld, tm_fld, tm_2, tm_1, tm_tb, tm_te, tm_row, tm_1    ; 18-1F
+        .word tm_fld, tm_fld, tm_2, tm_1, tm_tb, tm_te, tm_1, tm_1      ; 18-1F
 
 ; ---------- Durchgang 2: Breite fuer Spalte A ab WLX ----------
 col_w:  sta TMS

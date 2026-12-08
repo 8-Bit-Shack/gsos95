@@ -64,6 +64,7 @@ img_reg:
         inx
         bra @c
 @d:     lda IMGN
+        JSLF xf_img_regh        ; Name, Ausrichtung (X6)
         asl
         tax
         stz IMGH,x
@@ -274,6 +275,9 @@ img_lay:
         tax
         lda IMGH,x
         beq @skip
+        JSLF xf_flt_beg         ; align=left/right: neben den Text (bro.inc)
+        bcs @skip
+        lda IMGH,x
         clc                     ; Streifen = Hoehe / LH (aufgerundet)
         adc #LH-1
         ldx #LH
@@ -333,7 +337,8 @@ img_mark:
 img_line:
         lda LLK
         cmp IMGN
-        bcs @r
+        bcc *+5
+        jmp @r
         asl
         tax
         lda IMGH,x
@@ -379,6 +384,8 @@ img_line:
         lda #WX+8
         clc
         adc DXO
+        clc
+        adc IMGX
         sta F_GDX
         pla
         jsr g_row

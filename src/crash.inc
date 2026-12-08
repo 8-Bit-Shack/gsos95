@@ -7,7 +7,7 @@
 ; ================================================================
 CRKIND = 33
 CR_W   = 236
-CR_H   = 98
+CR_H   = 108
 
 cr_tick:
         lda CRPREF
@@ -35,18 +35,20 @@ cr_tick:
 @ok:    lda #24                 ; etwa jede halbe Stunde einmal
         jsr x5_rndn
         bne @r
-        lda #6
+        lda #2                  ; 2.1.80: halb Bluescreen, halb Dialog
         jsr x5_rndn
         bne @dlg
         JSLF xf_bsod
         rts
-@dlg:   lda #CRKIND
+@dlg:   jsr cr_gen
+        lda #CRKIND
         ldx #CR_W
         ldy #CR_H
         jmp x5_open
 @r:     rts
 ; zum Ausprobieren (Systemmonitor, Taste C)
-cr_now: lda #CRKIND
+cr_now: jsr cr_gen
+        lda #CRKIND
         ldx #CR_W
         ldy #CR_H
         jmp x5_open
@@ -112,7 +114,7 @@ cr_draw:
         STAL CRI
 @t:     LDAL CRI
         cmp #4
-        bcs @te
+        bcs @t4
         asl
         tax
         lda LANG
@@ -123,6 +125,15 @@ cr_draw:
 @s:     jsr cr_line
         INCL CRI
         bra @t
+@t4:    jsr cr_exl              ; Zeile 5: Ausnahme und 24-Bit-Adresse
+        jsr cr_lined
+        INCL CRI
+        jsr t5_clr              ; Zeile 6: Modul
+        lda #cr_tmod
+        ldx #cr_tmod_en
+        jsr t5_sl
+        jsr cr_mod
+        jsr cr_lined
 @te:    lda #0
 @bl:    pha
         jsr cr_brect
@@ -147,6 +158,7 @@ cr_line:
         jsr t5_clr
         pla
         jsr t5_s
+cr_lined:
         lda #WX+44
         sta SX
         LDAL CRI
@@ -222,6 +234,129 @@ cr_quit:
 @rd:    CALL redraw_all
 @r:     rts
 
+; ---------- Fehlerangaben auswuerfeln (jeder Absturz anders) ----------
+; Ausnahme, 24-Bit-Adresse (Bank/Adresse), Modul, Versatz im Modul
+cr_gen: lda #cr_xn
+        jsr x5_rndn
+        STAL CRX
+        lda #cr_bn
+        jsr x5_rndn
+        tax
+        LDALX cr_bks
+        and #$00FF
+        STAL CRBK
+        jsr x5_rnd
+        STAL CRAD
+        lda #cr_mn
+        jsr x5_rndn
+        STAL CRMD
+        jsr x5_rnd
+        STAL CROF
+        rts
+; Ausnahme als zwei Hexziffern, Adresse "BB/AAAA", Modul, Versatz an T5
+cr_ex:  LDAL CRX
+        asl
+        tax
+        LDALX cr_xs
+        pha
+        and #$00FF
+        jsr t5_ch
+        pla
+        xba
+        and #$00FF
+        jmp t5_ch
+cr_adr: LDAL CRBK
+        jsr cr_h2
+        lda #'/'
+        jsr t5_ch
+        LDAL CRAD
+cr_h4:  pha
+        xba
+        jsr cr_h2
+        pla
+cr_h2:  and #$00FF
+        pha
+        lsr
+        lsr
+        lsr
+        lsr
+        jsr cr_h1
+        pla
+cr_h1:  and #$000F
+        cmp #10
+        bcc @d
+        adc #6
+@d:     adc #'0'
+        jmp t5_ch
+cr_mod: LDAL CRMD
+        asl
+        tax
+        LDALX cr_ms
+        jmp t5_s
+; Dialog: "Ausnahme 0E bei E1/2A3F"
+cr_exl: jsr t5_clr
+        lda #cr_tex
+        ldx #cr_tex_en
+        jsr t5_sl
+        jsr cr_ex
+        lda #cr_tat
+        ldx #cr_tat_en
+        jsr t5_sl
+        jmp cr_adr
+
+; Bluescreen (x4/bsod.inc): neue Angaben bzw. Zeile A (0, 1) bei SX/SY zeichnen
+xf_cr_gen:
+        jsr cr_gen
+        rtl
+xf_cr_bsl:
+        pha
+        jsr t5_clr
+        pla
+        bne @2
+        lda #cr_tb1             ; "Ein schwerer Ausnahmefehler 0E ist bei E1/2A3F"
+        ldx #cr_tb1_en
+        jsr t5_sl
+        jsr cr_ex
+        lda #cr_tb2
+        ldx #cr_tb2_en
+        jsr t5_sl
+        jsr cr_adr
+        bra @d
+@2:     lda #cr_tb3             ; "in VXD QUICKDRAW(02) + 00002A3E aufgetreten."
+        jsr t5_s
+        jsr cr_mod
+        lda #cr_tb4
+        jsr t5_s
+        LDAL CROF
+        jsr cr_h4
+        lda #cr_tb5
+        ldx #cr_tb5_en
+        jsr t5_sl
+@d:     jsr t5_draw
+        rtl
+
+cr_xs:  .byte "0E0D060C00"
+cr_xn = 5
+cr_bks: .byte $00,$01,$02,$05,$0B,$1F,$E0,$E1,$FE,$FF
+cr_bn = 10
+cr_ms:  .addr cr_m1, cr_m2, cr_m3, cr_m4, cr_m5, cr_m6, cr_m7, cr_m8
+cr_mn = 8
+cr_m1:  .byte 17,"VXD QUICKDRAW(02)"
+cr_m2:  .byte 13,"VXD SOUND(03)"
+cr_m3:  .byte 18,"WINDOW MANAGER(01)"
+cr_m4:  .byte 17,"EVENT MANAGER(04)"
+cr_m5:  .byte 9,"GS/OS(01)"
+cr_m6:  .byte 17,"VXD MARINETTI(36)"
+cr_m7:  .byte 16,"DESK MANAGER(05)"
+cr_m8:  .byte 12,"TEXTEDIT(22)"
+cr_tb3: .byte 3,"in "
+cr_tb4: .byte 7," + 0000"
+
 cr_kl:  .byte 1,4,20,24,25,27,29,30,31,32,34,35
 cr_kl_e:
 CRI:    .res 2
+CRX:    .res 2                  ; Ausnahme (Nummer in cr_xs)
+CRBK:   .res 2                  ; Adresse: Bank
+CRAD:   .res 2                  ;  und Adresse in der Bank
+CRMD:   .res 2                  ; Modul
+CROF:   .res 2                  ; Versatz im Modul

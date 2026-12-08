@@ -64,6 +64,7 @@ xf_x4_key:
         .include "ssh.inc"
         .include "ssv.inc"
         .include "ssmz.inc"
+        .include "ssfw.inc"             ; 2.1.89: Fliegende Fenster
         .include "paint.inc"
         .include "bsod.inc"
         .include "lz.inc"

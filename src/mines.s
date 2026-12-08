@@ -3,8 +3,8 @@
 ; Feld-Byte: $80 Mine, $40 aufgedeckt, $20 Fahne, $10 vorgemerkt,
 ; untere 4 Bit = Zahl der Nachbarminen. Liegt in der zweiten Codebank.
 ; ================================================================
-        .segment "XCODE"
-FARMODE .set 1
+        .segment "XCODE6"               ; (frueher XCODE im Grafiksegment)
+FARMODE .set 6
 MSZ   = 11                      ; Feldgroesse in Punkten
 MFX   = WX+70                   ; Spielfeld links oben
 MFY   = WY+48

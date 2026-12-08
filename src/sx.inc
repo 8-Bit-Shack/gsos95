@@ -26,6 +26,12 @@ HSIZE  = HIN+HINSZ+$40
 ; ---------- Einsprung: C=1 behandelt (Archiv), C=0 kein Archiv ----------
 xf_sx_try:
         CALL entry_path         ; srcpath = Datei
+        JSLF xf_di_try          ; Diskettenabbild? (Bank X7)
+        bcc *+3
+        rtl
+        JSLF xf_mp_try          ; Klang (WAV, $D8)? (Bank X7)
+        bcc *+3
+        rtl
         lda #0
         STAL QXOR
         STAL QXHND

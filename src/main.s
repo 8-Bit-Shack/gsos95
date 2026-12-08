@@ -391,6 +391,7 @@ read_clock:
         pha
         ldx #$0D03              ; _ReadTimeHex (Misc Tools, ROM)
         jsl $E10000
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         pla
         sta TMP
         pla
@@ -983,7 +984,7 @@ draw_window:
         jsr setcolor
         jsr blit1
         BUTTON WX+WW-17,WY+5,13,10
-        TEXT WX+WW-14,WY+6,i_close_m,BLACK
+        TEXT WX+WW-15,WY+6,i_close_m,BLACK
         lda WIN
         asl
         tax

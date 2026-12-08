@@ -124,7 +124,7 @@ js_getprop:
         cmp #T_STR
         bne @1
         lda #js_strtab
-        bra @t
+        jmp @t
 @1:     cmp #T_NUM
         bne @2
         lda #js_numtab
@@ -141,7 +141,11 @@ js_getprop:
         bne @d
         lda #js_arrtab
         bra @t
-@d:     lda #js_datetab
+@d:     cmp #HO_IMG
+        bne @d2
+        lda #js_himgtab
+        bra @t
+@d2:    lda #js_datetab
         bra @t
 @b:     asl
         tax
@@ -157,8 +161,11 @@ js_getprop:
         bne @nf1
 @fn:    jmp js_formbyname
 @nf1:   cmp #JO_FORM
-        bne @nf2
+        bne @nf3
         jmp js_fldbyname
+@nf3:   cmp #JO_IMGS             ; images.NAME
+        bne @nf2
+        jmp js7_imgbyname
 @nf2:   cmp #JO_WIN              ; window.x = globale Variable x
         bne @u
         jsr js_vfind
@@ -177,7 +184,8 @@ js_getprop:
 
 js_otab:                        ; je Objektart (0 = Platzhalter)
         .addr 0, js_doctab, js_gtab, js_navtab, js_mathtab, js_loctab, js_histtab
-        .addr js_formstab, js_formtab, js_elemtab, js_fldtab, js_scrtab, 0, 0
+        .addr js_formstab, js_formtab, js_elemtab, js_fldtab, js_scrtab, 0, js_imgstab
+        .addr js_imgtab
 
 ; ---------- Index: Empfaenger B, Index LVN/LVNL/LVI -> V ----------
 js_getidx:
@@ -247,15 +255,10 @@ js_getidx:
         lda JBH
         ldx JT0
         jmp js_fldbyidx
-@b3:    lda JBL                  ; Platzhalter (images[n] usw.)
+@b3:    lda JBL                  ; images[n]
         cmp #JO_IMGS
         bne @u
-        lda #T_OBJ
-        sta VT
-        lda #JO_DUMMY
-        sta VL
-        stz VH
-        rts
+        jmp js7_imgidx
 @u:     jmp js_und
 ; V (Zahl) -> A ganze Zahl (unten, ab 0)
 js_vint:
@@ -404,8 +407,14 @@ js_global_set:
         cmp #$0105              ; location = "..."
         bne @y
         jmp js_navv
-@y:     cmp #$0416              ; status = "...": ignorieren
+@y:     cmp #$0416              ; status = "..."
+        bne @y2
+        jsr js7_setst
+        sec
+        rts
+@y2:    cmp #$0417              ; defaultStatus = "..."
         bne @n
+        jsr js7_setdef
         sec
         rts
 @n:     clc                     ; sonst: eigene Variable
@@ -415,9 +424,16 @@ js_global_set:
 js_setprop:
         lda LVT
         cmp #T_OBJ
-        bne @r
+        beq *+5
+        jmp @r
         lda LVL
-        cmp #JO_LOC              ; location.href = / location.x =
+        cmp #HEAP               ; new Image().src = ...
+        bcc @nh
+        jmp js7_hset
+@nh:    cmp #JO_IMG             ; img.src = ...
+        bne @ni
+        jmp js7_isset
+@ni:    cmp #JO_LOC              ; location.href = / location.x =
         beq @nav
         cmp #JO_WIN              ; window.location = / document.location =
         beq @wl
@@ -446,8 +462,14 @@ js_setprop:
         jsr js_ntab
         bcc @r
         cmp #$0105
+        beq @wn
+        cmp #$0416              ; window.status = ...
+        bne @wd
+        jmp js7_setst
+@wd:    cmp #$0417
         bne @r
-        jmp js_navv
+        jmp js7_setdef
+@wn:    jmp js_navv
 @nav:   lda LVN                 ; location.href =
         sta NMP
         lda LVNL
@@ -784,7 +806,10 @@ js_ctor:
         cmp #1
         bne @2
         jmp js_newdate
-@2:     cmp #2
+@2:     cmp #3
+        bne @3
+        jmp js7_newimg
+@3:     cmp #2
         bne js_ctor_dm
 js_ctor_arr:
         lda JARGN               ; Array(n) / Array(a, b, ...)
@@ -962,6 +987,8 @@ N_GTIME = 81
 N_ZERO  = 82
 N_SUBMIT = 83
 N_FROMCC = 84
+N_SETIV = 85
+N_CLRTO = 86
 
 js_gtab:
         JN "document", $0101
@@ -987,9 +1014,9 @@ js_gtab:
         JN "encodeURIComponent", N_ESC
         JN "decodeURIComponent", N_UNESC
         JN "setTimeout", N_TIMEO
-        JN "setInterval", N_TIMEO
-        JN "clearTimeout", N_NOP
-        JN "clearInterval", N_NOP
+        JN "setInterval", N_SETIV
+        JN "clearTimeout", N_CLRTO
+        JN "clearInterval", N_CLRTO
         JN "eval", N_NOP
         JN "open", N_OPEN
         JN "close", N_NOP
@@ -1009,7 +1036,7 @@ js_gtab:
         JN "Infinity", $0300
         JN "undefined", $FFFF
         JN "status", $0416
-        JN "defaultStatus", $0416
+        JN "defaultStatus", $0417
         JN "name", $0400
         JN "innerWidth", $0301
         JN "innerHeight", $0302
@@ -1178,4 +1205,5 @@ js_fldtab:
 js_ctab:
         JN "Date", 1
         JN "Array", 2
+        JN "Image", 3
         .byte 0

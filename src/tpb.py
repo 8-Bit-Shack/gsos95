@@ -1,7 +1,7 @@
 # 2.1.51: Flipper (Fensterart 35)
 from twbase import *
 import twbase
-X5 = 0x311000
+X5 = 0x320000
 def w6(n, i=0):
     v = cpu.rd16(X5 + lbl[n] + i); return v
 def s6(n, v, i=0): cpu.wr16(X5 + lbl[n] + i, v & 0xFFFF)
@@ -9,7 +9,7 @@ def sgn(v): return v - 0x10000 if v & 0x8000 else v
 def score(): return w6('PBSC') | w6('PBSC', 2) << 16
 def chunk(n=400_000): run(cpu, n)
 cpu = boot(); settle()
-key(9); key(0x15); key(0x0A); key(0x0A); key(0x15)
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x15)
 for k in range(4): key(0x0A)
 key(0x0D)                                     # Spiele > Flipper
 check(w('WIN') == 35, 'Start > Programme > Spiele > Flipper (WIN %d)' % w('WIN'))
@@ -47,7 +47,7 @@ for k in range(300):
     chunk(120_000)
     x, y = w6('PBPX'), w6('PBPY')
     if w6('PBST') != 1: break
-    if not (1 <= x <= 158 and y <= 172): bad += 1; print('raus', x, y)
+    if not (1 <= x <= 159 and y <= 172): bad += 1; print('raus', x, y)   # 159: Notbremse greift im selben Bild
 fr = (w6('PBFRM') - f0) & 0xFFFF
 ipf = (cpu.icount - i0) / max(fr, 1)
 print('Punkte', score(), 'verloren', lost, 'Bilder', fr, 'Befehle je Bild %.0f' % ipf)
@@ -131,11 +131,15 @@ print('Ziele', w6('PBDT'), score() - sc0)
 check(w6('PBDT') == 1 and score() - sc0 >= 750, 'Ziel 1 faellt, 750 Punkte')
 render(cpu, 'tpb_7.png', 3)
 throw(20, 46, -500, 0)
+print('PBDT nach zweitem Wurf', w6('PBDT'), w6('PBX') // 256, w6('PBY') // 256)
 check(w6('PBDT') == 1, 'gefallenes Ziel: Kugel trifft die Wand dahinter')
 throw(20, 58, -500, 0); throw(20, 70, -500, 0)
 check(w6('PBDT') == 0 and w6('PBDTC') == 1, 'alle drei: Bonus, wieder aufgestellt')
 s6('PBBALL', 2); b0 = 2
-for y in (46, 58, 70): throw(20, y, -500, 0)
+for y in (46, 58, 70):                  # 2.1.85: bis zu 3 Wuerfe je Ziel (Takt nach dem Aufstellen)
+    for k in range(3):
+        d0 = w6('PBDT'); throw(20, y, -500, 0)
+        if w6('PBDT') != d0 or w6('PBDTC') == 2: break
 check(w6('PBDTC') == 2 and w6('PBBALL') == b0 + 1 and w6('PBXB') == 1, 'zweites Mal: Extrakugel (%d -> %d)' % (b0, w6('PBBALL')))
 render(cpu, 'tpb_8.png', 3)
 # Auslauf links neben der Rueckleitung: Kugel geht verloren

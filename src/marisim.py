@@ -3,6 +3,15 @@
 import struct
 from netconn import Conn
 
+class SrvConn:
+    # Verbindung zum eigenen Webserver: Anfrage liegt bereit, Antwort sammeln
+    def __init__(s, net, data):
+        s.net, s.out, s.resp = net, bytearray(data), b''
+    def take(s, n):
+        d = bytes(s.out[:n]); del s.out[:n]; return d
+    def send(s, data): s.resp += data
+    def done(s): return False
+
 class Marinetti:
     def __init__(s, net, connected=True, can_connect=True, started=True):
         s.net = net
@@ -14,6 +23,7 @@ class Marinetti:
         s.conns = {}               # ipid -> dict
         s.next = 1
         s.log = []
+        s.incoming = []            # Anfragen an den eigenen Server (TCPIPAcceptTCP)
     def rdlong(s, cpu, a): return cpu.rd16(a) | cpu.rd16(a + 2) << 16
     def call(s, cpu, x, sp, res):
         f = x >> 8
@@ -64,6 +74,7 @@ class Marinetti:
             return res(16, [0, 0])
         if f in (0x2F, 0x30):
             ipid = cpu.rd16(sp); c = s.conns.get(ipid)
+            if c and isinstance(c['c'], SrvConn): s.net.served.append(c['c'].resp)
             if c: c['st'] = 10 if f == 0x2F else 0; c['c'] = None
             s.net.log.append(('mclose', ipid))
             return res(2, [0, 0])
@@ -77,6 +88,27 @@ class Marinetti:
             return res(6, [0, 0])
         if f == 0x24:
             s.conns.pop(cpu.rd16(sp), None); return 2
+        if f == 0x37:                                   # TCPIPSetSourcePort
+            ipid = cpu.rd16(sp + 2); c = s.conns.get(ipid)
+            if c is not None: c['sport'] = cpu.rd16(sp)
+            return 4
+        if f == 0x4E:                                   # TCPIPListenTCP
+            ipid = cpu.rd16(sp); c = s.conns.get(ipid)
+            if c is None: cpu.toolerr = 0x3601; return res(2, [0, 0])
+            c['st'] = 1; s.net.log.append(('mlisten', c.get('sport')))
+            return res(2, [0, 0])
+        if f == 0x4F:                                   # TCPIPAcceptTCP
+            ipid = cpu.rd16(sp + 2); c = s.conns.get(ipid)
+            if c is None or c['st'] != 1: cpu.toolerr = 0x3620; return res(4, [0, 0])
+            # Eintraege: Daten (an jeden lauschenden Port) oder (Port, Daten)
+            k = next((k for k, it in enumerate(s.incoming)
+                      if not isinstance(it, tuple) or it[0] == c.get('sport')), None)
+            if k is None: cpu.toolerr = 0x3619; return res(4, [0, 0])
+            data = s.incoming.pop(k)
+            if isinstance(data, tuple): data = data[1]
+            nid = s.next; s.next += 1
+            s.conns[nid] = dict(ip='client', port=c.get('sport'), st=4, c=SrvConn(s.net, data), wait=0)
+            return res(4, [nid, 0])
         raise Exception('Marinetti-Aufruf %04X' % x)
     def poll(s, cpu):
         if s.dnr:

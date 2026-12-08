@@ -60,7 +60,14 @@ props_lock_draw:
 
 ; Klick im Eigenschaften-Fenster: C=1 behandelt
 props_click:
-        JSLF xf_props_type_click
+        JSLF xf_ptd_click        ; 2.1.83: Registerkarten
+        bcc @pt
+        rts
+@pt:    JSLF xf_ptd_isdet        ; auf der Karte Details nichts anderes
+        bcc @gen
+        clc
+        rts
+@gen:   JSLF xf_props_type_click
         bcc @lk
         rts
 @lk:    lda MODE

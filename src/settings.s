@@ -21,6 +21,9 @@ xf_sdlg_init:
 xf_sdlg_ok:
         jsr sdlg_ok
         rtl
+xf_cp_more:                     ; 2.2.2: Apples Kontrollfelder (Beschleuniger > Kern aktualisieren)
+        jsr open_cpnda
+        rtl
 xf_setup_dbl:
         jsr setup_dbl
         rtl
@@ -34,12 +37,12 @@ CPCW  = 68
 CPCH  = 36
 CPX0  = WX+12
 CPY0  = WY+32
-CPN   = 7                       ; Eintraege
+CPN   = 8                       ; Eintraege (2.2.2: + Beschleuniger)
 
 ; ---------- Fenster "Systemsteuerung" ----------
         .pushseg
         .segment "RODATA"
-cp_icons:  .word i_comp, i_mouse, i_clock, i_snd, i_font, i_ctrl, i_net
+cp_icons:  .word i_comp, i_mouse, i_clock, i_snd, i_font, i_ctrl, i_net, i_ramd
 cp_texts:  .word t_anzeige, t_maus, t_datum, t_ton, t_sprache, t_weitere, t_netz
 cp_textse: .word t_anzeige_en, t_maus_en, t_datum_en, t_ton_en, t_sprache_en, t_weitere_en, t_netz_en
 
@@ -65,7 +68,13 @@ wc_ctrl:
         lda cp_icons,x
         sta SPR
         CALL blit4
-        ; Beschriftung, markiert wenn CPSEL
+        lda CPI                 ; 2.2.2: Beschleuniger (Text aus Bank X6)
+        cmp #7
+        bne @std
+        JSLF xf_acw_lbl
+        inc CPI
+        jmp @l
+@std:   ; Beschriftung, markiert wenn CPSEL
         lda CPI
         asl
         tax
@@ -277,7 +286,11 @@ cp_kind: .word 16, 17, 15, 18
         .popseg
 cp_open:
         sta CPSEL
-        cmp #6                  ; Netzwerk
+        cmp #7                  ; 2.2.2: Beschleuniger
+        bne @n7
+        JSLF xf_acw_open
+        rts
+@n7:    cmp #6                  ; Netzwerk
         bne @nn
         JSLF xf_ndlg_init
         lda #22

@@ -256,6 +256,12 @@ xf_net_esc:     jsr net_esc
         rtl
 xf_net_tick:    jsr t_now
         rtl
+xf_net_ld:      jsr net_load        ; beim Start: NPREF aus GSOS95.NET
+        rtl
+xf_net_psave:   lda NPLD            ; save_prefs: NPREF mitschreiben (nur wenn geladen)
+        beq @r
+        jsr net_save
+@r:     rtl
 xf_net_save:    jsr net_save
         rtl
 xf_putip:       jsr put_ip
@@ -1978,7 +1984,21 @@ dns_parse:
 ; ================= TCP (Socket 0) =================
 tcp_sel:
         lda NSOCK               ; 1: FTP-Daten auf Socket 1 (2 KB)
+        bne *+5
+        jmp @s0
+        cmp #2                  ; 2.1.98: 2 = Messenger auf Socket 2 (1 KB)
         bne @s1
+        lda #S1+$100
+        sta WSB
+        lda #TX1+$800
+        sta WRBASE
+        sta WTXB
+        lda #RX1+$800
+        sta WRXB
+        lda #$03FF
+        sta WRM
+        rts
+@s0:
         lda #S0
         sta WSB
         lda #TX0
@@ -2183,8 +2203,11 @@ tcp_close:
         jsr s_cmd
         lda NSOCK               ; FTP: danach auch die Steuerverbindung
         beq @c0
+        cmp #2                  ; 2.1.98: Messenger nur die eigene
+        beq @c2
         stz NSOCK
         bra @cw
+@c2:    rts
 @c0:    jsr tm_start            ; kurz warten: GSSquared liefert sonst noch Daten und
 @st:    jsr tcp_sel             ; Zustaende der alten Verbindung in die naechste
         lda #SN_SR
@@ -2285,7 +2308,34 @@ ui_strm:
         sta PDST
         lda MYBANK
         sta PDST+2
-ui_s2:  lda [PDST]
+ui_s2:  lda CURVIS              ; 2.1.98: Text in Zeigerhoehe rechts vom Anfang:
+        beq ui_s2a              ; Zeiger nur fuer diesen Text verstecken
+        lda OFFON
+        bne ui_s2a
+        lda SY
+        clc
+        adc DYO
+        sec
+        sbc #4
+        sta FY
+        lda #16
+        sta FH
+        lda SX
+        clc
+        adc DXO
+        sta FX
+        lda #320
+        sec
+        sbc FX
+        bmi ui_s2a
+        sta FW
+        CALL fr_curhit
+        bcc ui_s2a
+        CALL cur_hide
+        jsr ui_s2a
+        CALL cur_show
+        rts
+ui_s2a: lda [PDST]
         and #$00FF
         sta WDN
         inc PDST

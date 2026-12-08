@@ -1,7 +1,7 @@
 # Titelleiste: Doppelklick auf das linke Ende schliesst das Fenster (von Rob Perissi),
 # Doppelklick weiter rechts vergroessert wie bisher
 exec(open('tw1.py').read().split("# 1) Schnellstart")[0])
-key(9); key(0x15); key(0x0A); key(0x15)
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x15)
 for i in range(7): key(0x0A)
 key(0x0D)                                   # Webserver-Fenster (klein, verschiebbar)
 n0 = w('NWIN')

@@ -227,6 +227,17 @@ tb_add: lda TRCNT
         sta TBAT
         jmp tb_ins
 
+; Laufwerksart A -> X = TF_DRV + Art * 16
+tb_kind:
+        and #7
+        asl
+        asl
+        asl
+        asl
+        ora #TF_DRV
+        tax
+        rts
+
 ; tbrow aus Tiefe A, Merkmalen X und Name STRP/STRN fuellen
 tb_set: sep #$20
         sta tbrow
@@ -351,8 +362,13 @@ tb_build:
         bcs @fin
         CALL entep
         jsr tr_name
+        ldy #E_AUX              ; Art (CD, RAM ...) in Bit 4-6 der Merkmale
+        lda [EP],y
+        tax
+        lda [EP]                ; 2.1.87: Disketten (Typ $0101/$0102) = Art 6/7
+        JSLF xf_tb_kfl
+        jsr tb_kind
         lda #1
-        ldx #TF_DRV
         jsr tb_set
         jsr tb_add
         inc TRI
@@ -477,8 +493,18 @@ tb_vols:
         jsr tb_pathrow
         jsr tb_same
         beq @self
+        lda TBI
+        ldx #ENTSZ
+        CALL gmul
+        tax
+        lda volcache,x
+        pha
+        lda volcache+E_AUX,x
+        tax
+        pla
+        JSLF xf_tb_kfl
+        jsr tb_kind
         lda #1
-        ldx #TF_DRV
         jsr tb_set
         jsr tb_sib
         bra @n
@@ -653,8 +679,14 @@ tr_draw:
 @i1:    ldx TBF
         cpx #TF_DRV
         bcc @i2
-        lda #i_tdisk
+        txa                     ; CD, RAM-Laufwerk: eigenes kleines Symbol (x8.s)
+        and #$0070
+        beq @dk
+        JSLF xf_tr_kicon
+        bcs @i3
+@dk:    lda #i_tdisk
 @i2:    jsr tr_icon
+@i3:
         lda TBD
         bne @nm
         LSPR t_arbeit           ; Arbeitsplatz: Schriftzug

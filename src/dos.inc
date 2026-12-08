@@ -145,6 +145,7 @@ d_gs:   sta DST_
         lda DST_
         pha
         jsl $E100B0
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
 
 ; Startvolume nach DSPATH_ (":NAME"), sonst "*"
@@ -636,6 +637,7 @@ d_clock:
         pha
         ldx #$0D03
         jsl $E10000
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         pla
         sta DSPB_                 ; Sekunde, Minute
         pla
@@ -749,6 +751,7 @@ d_mem:  stz DSN_
         pha
         ldx #$1B02              ; FreeMem
         jsl $E10000
+        cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         pla
         sta DSN_
         pla

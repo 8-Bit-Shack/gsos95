@@ -141,19 +141,8 @@ idle_check:
         cmp TMP
         beq @go
         bcs @r
-@go:    lda SSALT               ; reihum: Linienspiel, Labyrinth, Sternenfeld
-        inc a
-        cmp #3
-        bcc @g3
-        lda #0
-@g3:    sta SSALT
-        beq @s1
-        cmp #2
-        beq @mz
-        JSLF xf_ss_myst
-        bra @s2
-@mz:    JSLF xf_ss_maze
-        bra @s2
+@go:    JSLF xf_ss_pick         ; 2.1.89: Wahl in X4 (C=0: Sternenfeld hier)
+        bcs @s2
 @s1:    jsr saver
 @s2:    jsr idle_reset
 @r:     rts

@@ -59,3 +59,13 @@ current address settings.
 
 Thank you for GSSquared - apart from this it works very well with GS/OS95's
 browser!
+
+------------------------------------------------------------------------
+Zweiter moeglicher Fehler (GS/OS95 2.2.1, Dezember 2026):
+Unter GSSquared kam der Prozessor in GS/OS95 gelegentlich mit gesetztem
+Dezimal-Flag (D) im Programm an, obwohl GS/OS95 nie SED ausfuehrt (P-Wert
+$0C beim Eintritt in eine Routine). Moegliche Ursachen: ein Interrupt- oder
+Firmware-Pfad der Emulation stellt P nicht vollstaendig wieder her, oder ein
+Treiber (Uthernet II) setzt D. GS/OS95 schaltet D seit 2.2.1 nach jedem
+Systemaufruf und in jeder Runde der Hauptschleife selbst aus; einmal pro Start
+steht dann "Dezimalmodus an! P" im Protokoll.

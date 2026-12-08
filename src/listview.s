@@ -174,8 +174,7 @@ draw_row0:
         LSPR t_kb
         jsr blit1
 @nosz:  ; Typ (Klartext)
-        lda [EP]
-        jsr type_icon
+        jsr ent_ticon
         lda TYPN
         sta SPR
         lda #LCT

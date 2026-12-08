@@ -15,7 +15,7 @@ def drag(pts):
     for (h, v) in pts[1:]: cpu.events.append((0, h, v, 0))
     cpu.events.append((2, h, v, 0)); settle(); settle()
 CX, CY = 32, 17
-key(9); key(0x15); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x0A); key(0x0D)   # Programme > Werkzeuge > Paint
+key(9); key(0x15); key(0x15); key(0x0A); key(0x0A); key(0x0D)   # Programme > Werkzeuge > Paint
 check(w('WIN') == 26, 'Start > Programme > Werkzeuge > Paint (WIN %d)' % w('WIN'))
 check(all(pix(x, y) == 15 for x, y in ((0, 0), (100, 50), (319, 199))), 'neues Bild ist weiss')
 render(cpu, 'tpaint_0.png', 3)

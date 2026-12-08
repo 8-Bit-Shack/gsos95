@@ -11,9 +11,9 @@ def key(c, mods=0): cpu.events.append((3, 300, 20, c, mods)); settle(); settle()
 key(9); key(0x15)                       # Start > Programme
 check(w('SUBM') == 1, 'Programme offen')
 render(cpu, 'tsol_m0.png', 3)
-key(0x0A); key(0x0A)                     # Spiele
+key(0x0A); key(0x0A); key(0x0A)          # Spiele (2.1.85: Systemprogramme davor)
 key(0x15)                                # Gruppe oeffnen
-check(w('S2G') == 3 and w('S2F') == 1, 'Gruppe Spiele offen (S2G %d)' % w('S2G'))
+check(w('S2G') == 4 and w('S2F') == 1, 'Gruppe Spiele offen (S2G %d)' % w('S2G'))
 render(cpu, 'tsol_m1.png', 3)
 key(0x0A); key(0x0D)                     # Solitaer
 check(w('WIN') == 25, 'Solitaer offen (WIN %d)' % w('WIN'))

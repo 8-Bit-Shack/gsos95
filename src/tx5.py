@@ -1,11 +1,16 @@
 # 2.1.48: Systemmonitor, Laufwerke (Torte), ScanDisk, Defragmentieren, Absturz-Dialog
 from twbase import *
 import twbase, t3
-X5 = 0x311000
-def w6(n): return cpu.rd16(X5 + lbl[n])
+X5 = 0x320000
+import re as _re
+_X8N = set(_re.findall(r'^([A-Za-z_][A-Za-z0-9_]*):', open('drv8.inc').read() + open('scan8.inc').read(), _re.M))
+def w6(n): return cpu.rd16((0x350000 if n in _X8N else X5) + lbl[n])   # 2.1.83: Laufwerke/ScanDisk in X8
 cpu = boot(); settle()
 def tools(n):
-    key(9); key(0x15); key(0x15)
+    g, n = {0:(0,0),1:(0,1),2:(1,0),3:(1,1),4:(0,2),5:(0,3),6:(1,2),7:(1,3),8:(1,4),9:(1,5),10:(0,4),11:(0,5),12:(1,6),13:(1,7),14:(1,8),15:(1,9)}[n]   # 2.1.85: Werkzeuge/Systemprogramme
+    key(9); key(0x15)
+    for i in range(g): key(0x0A)
+    key(0x15)
     for i in range(n): key(0x0A)
     key(0x0D)
 tools(6)
@@ -30,7 +35,7 @@ render(cpu, 'tx5_sd1.png', 3)
 key(0x1B)
 click((320 - 244) // 2 + 86 + 10, (186 - 172) // 2 + 172 - 20 + 5)
 check(w('WIN') == 32 and w6('SKM') == 2, 'Defrag-Fenster')
-key(0x0D)
+key(0x0D); key(ord('n'))                # 2.1.84: Sicherungsfrage
 check(w6('SKST') == 2, 'Defrag fertig (%d)' % w6('SKST'))
 render(cpu, 'tx5_df.png', 3)
 key(0x1B); key(0x1B)
@@ -54,7 +59,7 @@ render(cpu, 'tx5_sd2.png', 3)
 key(0x1B)
 # Absturz-Dialog: Schalter im Systemmonitor, Taste C fuehrt vor
 tools(6)
-click(2 + 6 + 3, 4 + 146 + 4)
+click(2 + 6 + 3, 4 + 162 + 4)
 check(cpu.mem[ADDR + lbl['NPREF'] + 2040] == 1, 'Schalter: Abstuerze simulieren an')
 key(ord('c'))
 check(w('WIN') == 33, 'Dialog "Programm reagiert nicht" (WIN %d)' % w('WIN'))

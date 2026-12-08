@@ -19,13 +19,17 @@ check(w('PRGLN') == 12, '12 Programme geladen (%d)' % w('PRGLN'))
 # ---- Startmenue: Programme blaettern
 key(9)                                  # Tab: Startmenue
 key(0x15)                               # rechts: Untermenue Programme
-check(w('SUBVIS') == 14 and w('SUBTOP') == 0, 'Untermenue 14 von 16 Zeilen sichtbar (Gruppen, Arbeitsplatz, 12 Programme)')
+check(w('SUBVIS') == 14 and w('SUBTOP') == 0, 'Untermenue 14 von 18 Zeilen sichtbar (Gruppen, Arbeitsplatz, 12 Programme)')
 render(cpu, 'twu_m0.png', 3)
 for i in range(14): key(0x0A)           # runter bis Zeile 14
 check(w('SUBH') == 14 and w('SUBTOP') == 1, 'Tastatur blaettert (SUBH %d TOP %d)' % (w('SUBH'), w('SUBTOP')))
 render(cpu, 'twu_m1.png', 3)
 key(0x0A)                               # letztes Programm (15)
-check(w('SUBH') == 15 and w('SUBTOP') == 2, 'letzte Zeile (SUBH %d TOP %d)' % (w('SUBH'), w('SUBTOP')))
+check(w('SUBH') == 15 and w('SUBTOP') == 2, 'Zeile 15 (SUBH %d TOP %d)' % (w('SUBH'), w('SUBTOP')))
+key(0x0A)                               # 2.1.84: Gruppe Extras = eine Zeile mehr
+check(w('SUBH') == 16 and w('SUBTOP') == 3, 'letzte Zeile mit Extras (SUBH %d TOP %d)' % (w('SUBH'), w('SUBTOP')))
+key(0x0A)                               # 2.1.85: Systemprogramme = noch eine Zeile
+check(w('SUBH') == 17 and w('SUBTOP') == 4, 'letzte Zeile (SUBH %d TOP %d)' % (w('SUBH'), w('SUBTOP')))
 key(0x0A)                               # wieder oben
 check(w('SUBH') == 0 and w('SUBTOP') == 0, 'Umlauf nach oben')
 key(0x1B); key(0x1B)

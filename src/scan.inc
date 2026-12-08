@@ -1,10 +1,11 @@
 ; ================================================================
 ; GS/OS95: ScanDisk und Defragmentieren (Fensterart 32), Bank X5
 ; Liest bei ProDOS-Datentraegern die echte Belegungstabelle (Volume
-; Bitmap, nur lesen) und zeigt sie als Raster. ScanDisk prueft Zelle fuer
-; Zelle und vergleicht die freien Bloecke der Tabelle mit GS/OS.
-; Defragmentieren zeigt das Zusammenschieben nur als Animation:
-; auf dem Datentraeger wird nichts veraendert.
+; Bitmap) und zeigt sie als Raster. ScanDisk prueft Zelle fuer Zelle und
+; vergleicht die freien Bloecke der Tabelle mit GS/OS. 2.1.82: R behebt
+; gefundene Fehler (sdiag.inc, xf_sk_fix).
+; Defragmentieren legt seit 2.1.82 zerstueckelte Dateien wirklich
+; zusammen (df.inc).
 ; Andere Dateisysteme: Raster aus belegt/frei geschaetzt.
 ; ================================================================
 SKKIND = 32
@@ -34,6 +35,8 @@ sk_open:
 @n:     jsr lw_load
         jsr sk_read
         lda #0
+        STAL SKREP
+        STAL SKDR
         STAL SKST
         STAL SKP
         lda #SKKIND
@@ -66,6 +69,8 @@ sk_title:
 
 ; ---------- Belegung lesen ----------
 sk_read:
+        lda #0
+        STAL SKDONE
         ldx #0                  ; Zellen leeren
         lda #0
 @c:     STALX SKU
@@ -106,6 +111,7 @@ sk_read:
         ldy #$27
         lda [LP2],y
         STAL SKBM               ; erster Block der Tabelle
+        STAL SKBM0
         ldy #$29
         lda [LP2],y
         STAL SKTOT
@@ -365,7 +371,11 @@ sk_draw:
         jsr sk_cell
         INCL SKI
         bra @l
-@le:    ; Legende
+@le:    LDAL SKDONE
+        beq @lg
+        jsr sk_res
+        bra @ne
+@lg:    ; Legende
         lda #NAVY
         ldx #SK_GX
         ldy #0
@@ -510,9 +520,14 @@ sk_stat:
         bne @s
         txa
         clc
-        adc #8
+        adc #10
         tax
-@s:     lda LANG
+@s:     phx
+        jsr kf_stat             ; 2.1.82: Defragmentieren mit Ergebnis
+        plx
+        bcc @s0
+        jmp @y
+@s0:    lda LANG
         beq @de
         LDALX sk_stte
         bra @t
@@ -532,7 +547,44 @@ sk_stat:
         jsr t5_num
 @x:     LDAL SKST               ; fertig (ScanDisk): Vergleich mit GS/OS
         cmp #2
-        bne @y
+        beq *+5
+        jmp @y
+        LDAL SKDONE
+        beq @v
+        LDAL SKREP              ; 2.1.82: nach dem Reparieren
+        beq @nrp
+        jsr t5_clr
+        LDAL SKWE
+        beq @rok
+        lda #sk_s9
+        ldx #sk_s9_en
+        jsr t5_sl
+        jmp @y
+@rok:   lda #sk_s7
+        ldx #sk_s7_en
+        jsr t5_sl
+        LDAL SKFN
+        ldx #0
+        jsr t5_num
+        lda #sk_s8
+        ldx #sk_s8_en
+        jsr t5_sl
+        bra @y
+@nrp:   jsr sk_nerr
+        beq @y
+        pha
+        jsr t5_clr
+        lda #sk_s5
+        ldx #sk_s5_en
+        jsr t5_sl
+        pla
+        ldx #0
+        jsr t5_num
+        lda #sk_s6
+        ldx #sk_s6_en
+        jsr t5_sl
+        bra @y
+@v:
         LDAL SKM
         cmp #1
         bne @y
@@ -556,8 +608,8 @@ sk_stat:
 @y:     lda #BLACK
         CALL setcolor
         jmp t5_draw
-sk_stt:  .addr sk_s0, sk_s1, sk_s2, sk_s3, sk_d0, sk_d1, sk_d2, sk_s3
-sk_stte: .addr sk_s0_en, sk_s1_en, sk_s2_en, sk_s3_en, sk_d0_en, sk_d1_en, sk_d2_en, sk_s3_en
+sk_stt:  .addr sk_s0, sk_s1, sk_s2, sk_s3, sk_s4, sk_d0, sk_d1, sk_d2, sk_s3, sk_s4
+sk_stte: .addr sk_s0_en, sk_s1_en, sk_s2_en, sk_s3_en, sk_s4_en, sk_d0_en, sk_d1_en, sk_d2_en, sk_s3_en, sk_s4_en
 
 ; Fortschrittsbalken (SKP 0..SK_W-16)
 sk_bar: lda #WX+8
@@ -628,12 +680,48 @@ sk_key: lda KEYC
         beq @c
         cmp #$0D
         beq sk_run
+        ora #$20
+        cmp #'r'
+        beq sk_fix
         rts
 @c:     CALL close_win
         rts
 
+; 2.1.82: R nach der Pruefung: gefundene Fehler beheben
+sk_fix: LDAL SKM
+        cmp #1
+        bne @r
+        LDAL SKST
+        cmp #2
+        bne @r
+        LDAL SKDONE
+        beq @r
+        LDAL SKREP
+        bne @r
+        jsr sk_nerr
+        beq @r
+        lda #4
+        STAL SKST
+        jsr sk_stat
+        JSLF xf_sk_fix
+        lda #1
+        STAL SKREP
+        lda #2
+        STAL SKST
+        LDAL SKAB
+        beq @e
+        lda #0
+        STAL SKAB
+        STAL SKDONE
+        lda #3
+        STAL SKST
+@e:     CALL redraw_win
+@r:     rts
+
 ; ---------- Ablauf (Start) ----------
-sk_run: lda #1
+sk_run: lda #0
+        STAL SKREP
+        lda #1
         STAL SKST
         LDAL SKM
         cmp #2
@@ -658,120 +746,197 @@ sk_run: lda #1
         jsr sk_cell
         INCL SKI
         bra @l
-@done:  lda #SK_W-16
+@done:  LDAL SKEST              ; echte Pruefung der Ordner und Dateien
+        bne @fin
+        lda #4
+        STAL SKST
+        jsr sk_stat
+        jsr sk_chk
+        LDAL SKAB
+        bne @ab
+@fin:   lda #SK_W-16
         STAL SKP
         lda #2
         STAL SKST
         bra @e
 @ab:    lda #0
+        STAL SKAB
+        STAL SKDONE
         jsr sk_cell
         lda #3
         STAL SKST
 @e:     CALL redraw_win
         rts
 
-; Defragmentieren: von hinten nach vorn umschichten (nur Anzeige)
-kf_run: lda #0
-        STAL SKI
-@l:     jsr kf_first            ; erste nicht volle Zelle -> SKA
-        jsr kf_last             ; letzte nicht freie Zelle -> SKB
-        LDAL SKA
-        CMPL SKB
-        bcc *+5
-        jmp @done
-        LDAL SKB                ; lesen (gruen)
-        STAL SKI
-        lda #1
-        jsr sk_cell
-        LDAL SKA                ; schreiben (rot)
-        STAL SKI
-        lda #2
-        jsr sk_cell
-        CALL waitvbl
-        CALL waitvbl
-        ; Einheiten verschieben: min(2 - C[a], C[b])
-        LDAL SKA
-        tax
-        LDALX SKC
-        and #$00FF
-        eor #$FFFF
-        sec
-        adc #2
-        sta RM8
-        LDAL SKB
-        tax
-        LDALX SKC
-        and #$00FF
-        cmp RM8
-        bcc @m
-        lda RM8
-@m:     sta RM8
-        LDALX SKC               ; X = SKB
-        sec
-        sbc RM8
-        sep #$20
-        STALX SKC
-        rep #$20
-        LDAL SKA
-        tax
-        LDALX SKC
-        clc
-        adc RM8
-        sep #$20
-        STALX SKC
-        rep #$20
-        lda #0                  ; beide neu
-        jsr sk_cell
-        LDAL SKB
-        STAL SKI
-        lda #0
-        jsr sk_cell
-        LDAL SKA                ; Fortschritt: vorderer Zeiger
-        STAL SKI
-        jsr sk_prog
-        jsr sk_stat
-        jsr x5_esc
-        bcs *+5
-        jmp @l
-        lda #3
+; 2.1.82: Defragmentieren mit Funktion (df.inc, X8): erst pruefen, nur
+; bei fehlerfreiem ProDOS-Datentraeger Dateien zusammenlegen
+kf_run: LDAL SKEST              ; nicht ProDOS
+        beq @p
+        lda #4
+        bra @st
+@p:     lda #4
         STAL SKST
-        bra @e
-@done:  lda #SK_W-16
+        lda #0
+        STAL SKDR
+        jsr sk_stat
+        jsr sk_chk
+        LDAL SKAB
+        bne @ab
+        jsr sk_nerr
+        ORAL SKUNK
+        beq @go
+        lda #3                  ; erst ScanDisk
+        bra @st
+@go:    lda #1
+        STAL SKDR
+        jsr sk_stat
+        JSLF xf_df_run
+        jsr lw_load             ; neue Belegung zeigen
+        jsr sk_read
+        LDAL DFERR
+        bne @fe
+        lda #2
+        bra @st
+@fe:    lda #5
+@st:    STAL SKDR
+        lda #SK_W-16
         STAL SKP
         lda #2
         STAL SKST
+        bra @e
+@ab:    lda #0
+        STAL SKAB
+        lda #3
+        STAL SKST
 @e:     CALL redraw_win
         rts
-kf_first:
-        ldx #0
-@l:     txa
-        CMPL SKNC
-        bcs @e
-        LDALX SKC
-        and #$00FF
+; Statuszeile beim Defragmentieren (SKDR 1-5) -> C=1 gezeichnet
+kf_stat:
+        LDAL SKM
         cmp #2
-        bcc @e
-        inx
-        bra @l
-@e:     txa
-        STAL SKA
-        rts
-kf_last:
-        LDAL SKNC
+        bne @n
+        LDAL SKDR
+        beq @n
+        dec a
+        asl
         tax
-@l:     dex
-        bmi @e
-        LDALX SKC
-        and #$00FF
-        beq @l
-        txa
-        STAL SKB
+        lda LANG
+        beq @de
+        LDALX kf_tte
+        bra @t
+@de:    LDALX kf_tt
+@t:     jsr t5_s
+        LDAL SKDR
+        cmp #2
+        bne @y
+        LDAL DFMOV
+        ldx #0
+        jsr t5_num
+        lda #sk_d4b
+        ldx #sk_d4b_en
+        jsr t5_sl
+        LDAL DFSKP
+        ldx #0
+        jsr t5_num
+        lda #sk_d4c
+        ldx #sk_d4c_en
+        jsr t5_sl
+@y:     sec
         rts
-@e:     lda #0
-        STAL SKB
+@n:     clc
+        rts
+kf_tt:  .addr sk_d3, sk_d4, sk_d5, sk_d6, sk_d7
+kf_tte: .addr sk_d3_en, sk_d4_en, sk_d5_en, sk_d6_en, sk_d7_en
+
+sk_chk: JSLF xf_sk_chk
         rts
 
-; Esc oder Mausklick? C=1 abbrechen
+; ---------- Ergebnis zeichnen (ueber dem Raster) ----------
+sk_res: lda #SK_GX-2
+        sta RX
+        lda #SK_GY-2
+        sta RY
+        lda #SK_NC*7+3
+        sta RW
+        lda #SK_NR*7+3
+        sta RH
+        lda #WHITE
+        jsr x5_fill
+        lda #0
+        STAL SKK
+@l:     LDAL SKK
+        cmp #6
+        bcc *+5
+        jmp @r
+        asl
+        tax
+        lda LANG
+        beq @de
+        LDALX sk_rte
+        bra @t
+@de:    LDALX sk_rt
+@t:     pha
+        jsr t5_clr
+        pla
+        jsr t5_s
+        LDAL SKK
+        asl
+        tax
+        LDALX sk_rv
+        tax
+        LDALX SKEL
+        ldx #0
+        jsr t5_num
+        LDAL SKK                ; Zeile 1: dazu die Dateien
+        bne @d
+        lda #sk_r1b
+        ldx #sk_r1b_en
+        jsr t5_sl
+        LDAL SKNF
+        ldx #0
+        jsr t5_num
+        lda #sk_r1c
+        ldx #sk_r1c_en
+        jsr t5_sl
+@d:     lda #SK_GX+2
+        sta SX
+        LDAL SKK
+        ldx #12
+        CALL gmul
+        clc
+        adc #SK_GY+3
+        sta SY
+        LDAL SKK                ; Fehlerzeilen mit Wert > 0 rot
+        beq @k
+        asl
+        tax
+        LDALX sk_rv
+        tax
+        LDALX SKEL
+        beq @k
+        lda #7
+        bra @cs
+@k:     lda #BLACK
+@cs:    CALL setcolor
+        jsr t5_draw
+        INCL SKK
+        jmp @l
+@r:     rts
+; Zeilentexte und Wert (Abstand zu SKEL)
+sk_rt:  .addr sk_r1, sk_r2, sk_r3, sk_r4, sk_r5, sk_r6
+sk_rte: .addr sk_r1_en, sk_r2_en, sk_r3_en, sk_r4_en, sk_r5_en, sk_r6_en
+sk_rv:  .word SKND-SKEL, SKEL-SKEL, SKED-SKEL, SKEF-SKEL, SKEB-SKEL, SKEP-SKEL
+
+; Fehler gesamt -> A
+sk_nerr:
+        clc
+        LDAL SKEL
+        ADCL SKED
+        ADCL SKEF
+        ADCL SKEB
+        ADCL SKEP
+        rts
+
 x5_esc: pha
         pea $FFFF
         pea $0000
@@ -795,6 +960,8 @@ x5_esc: pha
         rts
 
 SKM:    .res 2                  ; 1 ScanDisk, 2 Defragmentieren
+SKREP:  .res 2                  ; 2.1.82: repariert
+SKDR:   .res 2                  ; 2.1.82: Defragmentieren 1 laeuft, 2 fertig, 3 erst pruefen, 4 nicht ProDOS, 5 Fehler
 SKST:   .res 2                  ; 0 bereit, 1 laeuft, 2 fertig, 3 abgebrochen
 SKEST:  .res 2                  ; 1 = geschaetzt
 SKI:    .res 2
@@ -809,7 +976,18 @@ SKBM:   .res 2
 SKTOT:  .res 2
 SKFR:   .res 2
 SKT:    .res 2
-SKPB:   .res 20                 ; DRead
+SKPB:   .res 24                 ; DRead (pCount 6: transferCount bis +21)
 SKC:    .res SK_N
 SKU:    .res 2*SK_N
 SKBUF:  .res 512
+SKBM0:  .res 2                  ; erster Block der Belegungstabelle
+SKAB:   .res 2
+SKDONE: .res 2
+SKEL:   .res 2                  ; Zaehler (zusammenhaengend)
+SKED:   .res 2
+SKEF:   .res 2
+SKEB:   .res 2
+SKEP:   .res 2
+SKND:   .res 2
+SKNF:   .res 2
+SKEND:

@@ -1,11 +1,11 @@
 # 2.1.57: Abfahrt (Fensterart 37)
 from twbase import *
 import twbase
-X5 = 0x311000
+X5 = 0x320000
 def w6(n, i=0): return cpu.rd16(X5 + lbl[n] + i)
 def s6(n, v, i=0): cpu.wr16(X5 + lbl[n] + i, v & 0xFFFF)
 cpu = boot(); settle()
-key(9); key(0x15); key(0x0A); key(0x0A); key(0x15)
+key(9); key(0x15); key(0x0A); key(0x0A); key(0x0A); key(0x15)
 for i in range(6): key(0x0A)
 key(0x0D)
 check(w('WIN') == 37, 'Start > Programme > Spiele > Abfahrt (WIN %d)' % w('WIN'))
@@ -32,5 +32,15 @@ print(w6('ZFYON'), w6('ZFYX'), w6('ZFYY'), w6('ZFX'), w6('ZFST'))
 check(w6('ZFYON') == 1 and w6('ZFST') == 3, 'Yeti erwischt den Langsamen')
 render(cpu, 'tsf_4.png', 3)
 key(ord('n')); check(w6('ZFST') == 0 and w6('ZFM') == 0, 'N: neues Spiel')
+# Pfeiltasten im Spiel kommen ueber die Ereignisschlange (Event Manager)
+for i in range(18): s6('ZFOX', 170, 2 * i)
+s6('ZFDIR', 0); s6('ZFTIN', 0x6000); s6('ZFTN', 40)
+cpu.events += [(3, 300, 20, ord(' '), 0), (3, 300, 20, 0x15, 0), (3, 300, 20, 0x15, 0), (3, 300, 20, 0x08, 0)]; settle(); settle()
+d = w6('ZFDIR'); d = d - 0x10000 if d > 0x7FFF else d
+print('Richtung', d)
+check(d == 1, 'Pfeiltasten lenken (rechts, rechts, links: %d)' % d)
+s6('ZFTN', 400)
+cpu.events += [(3, 300, 20, ord(' '), 0), (3, 300, 20, 0x1B, 0)]; settle(); settle()
+check(w6('ZFST') == 2 and w('NWIN') == 1, 'Esc im Spiel: Pause (ZFST %d)' % w6('ZFST'))
 key(0x1B); check(w('NWIN') == 0, 'Esc schliesst')
 print('ALLES OK' if twbase.ok else 'FEHLER')
