@@ -194,6 +194,8 @@ tp_win_min1: jsr win_min1         ; 2.1.92
         rtl
 tp_win_load: jsr win_load
         rtl
+tp_toggle_max: jsr toggle_max  ; (CoGS Web, cwwin.inc)
+        rtl
 tp_redraw_cont: jsr redraw_cont
         rtl
 tp_prog_begin: JSLF xf_prog_begin

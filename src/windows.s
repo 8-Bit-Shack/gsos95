@@ -683,6 +683,8 @@ draw_tasks:
 
 tb_x:   tax
         lda #TBX0
+        clc
+        adc QLX                 ; (the CoGS Web gear in front of the row)
 @l:     cpx #0
         beq @r
         clc
@@ -711,6 +713,8 @@ tb_count:
         lda #3
 @c:     tax
         lda #255-TBX0           ; bis zum Infobereich (Musik, Netzwerksymbol, Uhr)
+        sec
+        sbc QLX                 ; (the CoGS Web gear in front of the row)
         jsr gdiv
         sta TBWV
         rts
@@ -814,6 +818,8 @@ task_click:
         cmp #188
         bcc @no
         lda MX
+        sec
+        sbc QLX
         cmp #TBX0
         bcc @no
         sec

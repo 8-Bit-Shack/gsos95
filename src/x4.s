@@ -84,6 +84,7 @@ xf_x4_key:
         .include "x4tab.inc"
         .include "deskpat.s"
         .include "run.inc"
+        .include "cwrun.inc"
 
 FARMODE .set 0
         .segment "CODE"

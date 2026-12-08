@@ -638,6 +638,7 @@ asr_nomsg:
         JSLF xf_rd_load             ; RAM-Laufwerk wiederherstellen (rdsave.inc)
         JSLF xf_qs_boot             ; Schnellstart: Kopie auf dem RAM-Laufwerk (qs.inc)
         JSLF xf_im_auto         ; 2.1.83: woechentliche Sicherung (drvimg.inc)
+        JSLF xf_cw_undesk           ; the black desktop of xf_cw_desk goes
         ; CoGS: the card's ROM puts "CoGS Config" in the Control-Apple-Esc menu
         ; once the Window Manager is started (its sign that the desktop is up).
         ; GS/OS95 starts it with the first desk accessory; with a CoGS card in
@@ -2716,6 +2717,7 @@ draw_taskbar0:
 @up:    BUTTON 2,188,42,11
 @lg:    ICON 6,190,i_startlogo
         TEXT 18,190,t_start,BLACK
+        JSLF xf_cw_qdraw        ; CoGS card and CoGS Web on the disk: its gear first, the row moves right by QLX
         ICON 49,189,i_qcomp     ; Schnellstart: Arbeitsplatz, Einstellungen, Ausfuehren
         ICON 61,189,i_qset
         ICON 73,189,i_qrun
@@ -2725,6 +2727,7 @@ draw_taskbar0:
         ICON 121,189,i_qdesk
         FILL 132,188,1,11,DKGRAY
         FILL 133,188,1,11,WHITE
+        stz DXO
         BEVEL 256,188,62,11,DKGRAY,WHITE ; Infobereich: Musik, Netzwerk, Uhr
         FILL 257,189,60,9,GRAY  ; 2.1.92: ohne schwarze Innenlinie
         jsr draw_tray
@@ -3939,6 +3942,7 @@ go_up:
 
 ; ---------- Programm starten (GS/OS Quit mit Ruecksprung) ----------
 launch:
+        JSLF xf_cw_desk         ; CoGS Web comes and goes over a black desktop
         JSLF xf_tp_launch       ; 2.1.81: Tempo pro Programm (tp.inc)
         lda #6                  ; Protokoll: Programm starten, dann ENDE
         ldx #$FFFF
@@ -4232,7 +4236,9 @@ on_click:
         lda MY                  ; Schnellstart-Symbole neben dem Start-Knopf
         cmp #188
         bcc @noq
-        lda MX
+        JSLF xf_cw_qclick       ; the gear: CoGS Web starts (C=1). Else A = MX less QLX
+        bcc *+3
+        rts
         cmp #47
         bcc @noq
         cmp #131
@@ -5217,6 +5223,7 @@ ACTW:     .res 2
 slotuse:  .res NSLOT*2
 ORGDEP:   .res 2
 SDXO:     .res 2
+QLX:      .res 2                ; room in front of the quick-launch row (0, or 12 for the CoGS Web gear)
 SDYO:     .res 2
 CLIPR:    .res 2
 WAITOFF:  .res 2

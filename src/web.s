@@ -71,6 +71,12 @@ xf_web_title:  jsr web_title
         rtl
 xf_web_prog:   jsr web_prog
         rtl
+; CoGS Web (cwwin.inc): load the page again; the page that is up into the history
+xf_web_reload: jsr web_reload
+        rtl
+xf_cw_hp:      jsr net_ptr0
+        jsr his_push
+        rtl
 
 HISMAX  = 3
 MAXLN   = (WB_LINE-WB_LIN)/6
@@ -555,6 +561,7 @@ web_draw:
         jsr st_draw
         jsr txt_draw
         jsr gif_draw
+        JSLF xf_cw_draw         ; (CoGS: the card's page)
         CALL draw_sbar
         rts
 
@@ -1622,7 +1629,10 @@ web_click:
         stz ADRFOC
         stz ADRSEL
         CALL redraw_win
-@lk:    jsr link_hit
+@lk:    JSLF xf_cw_click        ; (CoGS: a click on the card's page)
+        bcc @lk2
+        rts
+@lk2:   jsr link_hit
         bcs @go
         lda FFOC                ; daneben: Feld verliert die Schreibmarke
         bmi @r0
@@ -1946,6 +1956,10 @@ web_key:
 @k2a:   lda KEYC
 @k2b:   ldx ADRFOC
         bne @adr
+        JSLF xf_cw_key          ; (CoGS: the card's page moves)
+        bcc @k2c
+        rts
+@k2c:   lda KEYC
         ; Seite blaettern
         cmp #$0A
         bne @k3
@@ -1995,6 +2009,10 @@ web_key:
 @adr:   ; Adresszeile bearbeiten
         cmp #$0D
         bne @a1
+        JSLF xf_cw_ret          ; (CoGS: the line was for a field of the card's page)
+        bcc @a00
+        rts
+@a00:
         ldx TNON                ; Telnet/IRC: Zeile senden (ausser einer Adresse)
         beq @a0
         jsr tn_isurl
@@ -2382,7 +2400,8 @@ web_go: jsr net_ptr0
         lda WBACK
         bne @nb
         jsr his_push
-@nb:    lda WCRES               ; Zurueck aus dem Speicher: nicht laden
+@nb:    JSLF xf_cw_back         ; (a page the CoGS card drew is not in the memory: WCRES goes, it loads again)
+        lda WCRES               ; Zurueck aus dem Speicher: nicht laden
         bne @cr
         jsr web_load
         bra @cl
@@ -2423,6 +2442,7 @@ web_go: jsr net_ptr0
 
 ; ================= Laden =================
 web_load:
+        JSLF xf_cw_off          ; (CoGS Web: the card's page is not up any more)
         stz CGSMALL
         stz JSON
         stz JSUSE
@@ -2448,6 +2468,8 @@ web_again:                      ; (auch vom Telefonbuch: WB_TURL laden)
         lda USCH
         cmp #2
         bne @n2
+        JSLF xf_cw_home         ; (CoGS: about:engine is the card's home page)
+        bcc @n2
         jmp about_page
 @n2:    WS ws_start
         ldx #0
@@ -2471,6 +2493,14 @@ web_again:                      ; (auch vom Telefonbuch: WB_TURL laden)
         bcc @n3d
         jmp ftp_pg
 @n3d:
+        JSLF xf_cw_load         ; CoGS: a CoGS card lays out and draws http and https pages
+        bcs @cwn
+        rts
+@cwn:   lda USCH                ; (about:engine and the card did not take it)
+        cmp #2
+        bne @cwm
+        jmp about_page
+@cwm:
         lda USCH                ; https: Karte mit TLS (CoGS, FujiNet)
         cmp #10                 ; pops://: nur mit TLS-Karte
         bne @n3e
@@ -3044,23 +3074,34 @@ about_page:
 @ne:    jmp @e
 @st:    jsr net_ptr0
         stz HO
-        lda #w_start
+        stz HPLAIN
+        JSLF xf_cw_stpg         ; (CoGS: with a CoGS card its part of the
+        bcs @m                  ; page comes first, then the start page from its lists on)
+        jsr @feed
+        lda #w_start_s
+        ldx LANG
+        beq @de
+        lda #w_start_en_s
+        bra @de
+@m:     lda #w_start
         ldx LANG
         beq @de
         lda #w_start_en
 @de:    sta PDST
         CBANK
         sta PDST+2
-        stz HPLAIN
-        ldy #0
+        jsr @feed
+        bra @e
+@feed:  ldy #0
 @l:     lda [PDST],y
         and #$00FF
-        beq @e
+        beq @fr
         phy
         jsr raw_c
         ply
         iny
         bra @l
+@fr:    rts
 @e:     lda HO
         sta HE
         stz HR
