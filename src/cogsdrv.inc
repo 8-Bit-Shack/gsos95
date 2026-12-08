@@ -1013,7 +1013,8 @@ gc_poll:
 
 ; ---------- the IIgs clock from the card's (ntp_once) ----------
 ; LOCALTIME (chapter 4): valid, automatic, seconds since 1904 in the
-; card's own time zone. A card with no time yet changes nothing. NERR
+; card's own time zone. A card with no time yet changes nothing, and
+; neither does one whose owner switched its automatic clock off. NERR
 ; stays as it was
 xf_gc_clock:
         lda NERR
@@ -1034,7 +1035,10 @@ xf_gc_clock:
         bcc @r
         LDAL CXBUF
         and #$00FF
-        beq @r
+        beq @r                  ; the card has no time yet
+        LDAL CXBUF
+        and #$FF00
+        beq @r                  ; the owner switched the card's clock setting off
         LDAL CXBUF+2
         sta NT_S
         LDAL CXBUF+4

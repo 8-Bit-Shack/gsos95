@@ -2,12 +2,12 @@
 # for a socket nobody is reading at the moment are kept, a CONNECT that was
 # given up frees its socket, and a reader with a small buffer gets what fits.
 #   python3 tcgdrv.py            all six runs, each in its own emulator
-#   python3 tcgdrv.py <mode>     one of: mail, esc, msn, msnd, ftp550, clock
+#   python3 tcgdrv.py <mode>     one of: mail, esc, msn, msnd, ftp550, clock, clockoff
 # Uses the start of tw5.py (emulator, card simulator, browser helpers). Where
 # the simulator is changed to act like the card, the line is marked REAL.
 import sys, os, subprocess
 sys.path.insert(0, '.')
-MODES = ['mail', 'esc', 'msn', 'msnd', 'ftp550', 'clock']
+MODES = ['mail', 'esc', 'msn', 'msnd', 'ftp550', 'clock', 'clockoff']
 if len(sys.argv) < 2:
     bad = []
     for m in MODES:
@@ -73,6 +73,15 @@ if MODE == 'clock':
     n = sum(1 for x in net.log if x == ('cogs', 0x0F))
     click(250, 150); click(150, 28); typ('frogfind.com'); key(0x0D); idle()
     check(sum(1 for x in net.log if x == ('cogs', 0x0F)) == n, 'once in a session')
+
+if MODE == 'clockoff':
+    # the card's own "set the clock automatically" is off: the IIgs clock is left alone
+    card.ltime = (1, 0, 3876666000)
+    click(101, 193)
+    typ('frogfind.com'); key(0x0D); idle()
+    check(bstr(0xFC00) == b'FrogFind!', 'the page is up')
+    check(('cogs', 0x0F) in net.log, 'the card was asked for its time (LOCALTIME)')
+    check(w('NT_Y') != 2026, 'the IIgs clock is not written (NT_Y %d)' % w('NT_Y'))
 
 # ---------------------------------------------------------------- esc
 if MODE == 'esc':
