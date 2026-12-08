@@ -1,21 +1,23 @@
 # GS/OS95 – Quelltexte (Stand v2.18.0, Build 2.2.2)
 
-> Aktueller Aufbau (Build 2.2.2): SYSTEM:GSOS95 ist eine OMF-Datei von 1.094.829 Bytes mit zwölf Segmenten:
-> Hauptbank, Grafik + XCODE, XCODE2 bis XCODE10 (je bis 64 KB; u. a. `net.s` in XCODE3, `x4.s` … `x10.s`) und Stapel.
+> Aktueller Aufbau (Build 2.2.2): SYSTEM:GSOS95 ist eine OMF-Datei von 1.094.829 Bytes mit dreizehn Segmenten:
+> Hauptbank, Grafik + XCODE, XCODE2 bis XCODE11 (je bis 64 KB; u. a. `net.s` in XCODE3, `x4.s` … `x11.s`) und Stapel.
 > Bauen: `CC65_BIN=… sh buildapp.sh` (farcheck, Assets, ca65, `mkomf2.py`, Prüfung der Sprungweiten).
 > Neue Programme ab 2.1.76 liegen in XCODE5 (Selbsttest, Protokoll-Betrachter, Vergleichen, Zeichentabelle, Lupe, Designs),
 > XCODE6 (Systemsteuerung > Beschleuniger `acw.inc`, seit 2.2.2), XCODE7 (Geräte-Manager, RAM-Disk-Sicherung, Protokoll, Suchen),
 > XCODE8 (Laufwerk sichern, HDMI, Defragmentierung mit Verdichtung, ScanDisk-Reparatur, Schach-Engine),
 > XCODE9 (Hilfe, FreeCell, Hearts, Spider, Startprüfung, Musik) und XCODE10 (GS Messenger `msn.inc` mit
 > Smileys `msemo.inc` aus `tools/mkemo.py` und Dateiübertragung `mft.inc`, Eröffnungsbuch, S3M/XM-Umsetzer,
-> Task-Manager, Startmenü-Symbole, AppleSqueezer-Treiberschalter `asrv.inc`). Einzelheiten je Build: `docs/Entwicklernotizen.md`.
+> Task-Manager, Startmenü-Symbole, AppleSqueezer-Treiberschalter `asrv.inc`). XCODE11 (`x11.s`) gehört der CoGS-Karte:
+> Treiber `cogsdrv.inc`, Systemsteuerung > CoGS `cogspanel.inc`, Netzwerkbefehle der Eingabeaufforderung `doscogs.inc`,
+> CoGS Web im Internet-Fenster `cwwin.inc`. Einzelheiten je Build: `docs/Entwicklernotizen.md`.
 > Die Abschnitte unten beschreiben den Stand bis v2.18 und gelten weiter für die genannten Dateien.
 
 Autor: Marc Golombeck. 65816-Assembler fuer ca65/ld65 (cc65), Hilfsskripte in Python 3.
 
 ## Aufbau
 - `app.s` (+ alle eingebundenen `*.s`): die Oberflaeche GS/OS95 (SYSTEM:GSOS95, Typ $B3)
-  - Code-Segmente: Hauptbank, Grafik, XCODE2 bis XCODE10 (Fernaufrufe ueber `JSLF xf_*` / `tramp.s`)
+  - Code-Segmente: Hauptbank, Grafik, XCODE2 bis XCODE11 (Fernaufrufe ueber `JSLF xf_*` / `tramp.s`)
   - `farcheck.py` prueft: im XCODE nur jsr/jmp zu Labels derselben Datei
 - `init95/`: das Systemmodul GSOS95.INIT (Typ $B6, *:System:System.Setup)
   - `init95.s` (Fensterrahmen, Dispatcher-Haken), `sf95.s` (Oeffnen/Speichern), `ctl95.s` (Knoepfe, Ankreuzfelder)
@@ -23,7 +25,8 @@ Autor: Marc Golombeck. 65816-Assembler fuer ca65/ld65 (cc65), Hilfsskripte in Py
 - `net.s` (+ `netdlg.inc`, `cogs.inc`, `ntp.inc` Uhrzeit per SNTP/Zeitzone in NPREF+3): liegt in der vierten Codebank (XCODE3, FARMODE 3,
   Fernaufrufe FXD). Treiber nach NCARD (Sprungtabellen in tcp_open/write/readall/poll/close), Faehigkeiten in NCAPS
   (CAP_NAME, CAP_TLS, CAP_UDP, CAP_DNS), Kartenwahl NCSEL (NPREF+1536, Modem: +1537 Anschluss, +1538 Baudrate):
-  - Uthernet II / W5100 (DHCP, DNS mit Zwischenspeicher, TCP) und CoGS
+  - Uthernet II / W5100 (DHCP, DNS mit Zwischenspeicher, TCP) und CoGS (`cogs.inc`: Slotsuche und Einsprünge;
+    der Treiber selbst liegt in `cogsdrv.inc`, XCODE11, mit einem Speicher für Rahmen anderer Sockets)
   - `mari.inc` Marinetti (Toolset $36), `fujinet.inc` FujiNet (SmartPort ueber FWEntry, N:TCP / N:HTTPS),
     `modem.inc` WLAN-Modem (SCC 8530 abgefragt, Hayes ATDT)
   - Texte (webstr.inc) liegen in XCODE2; net.s findet ihre Bank in STRBK (xf_strbk beim Start)
@@ -106,6 +109,8 @@ Pfade in den Skripten zeigen auf `/home/claude/gs95` bzw. `/home/claude/ext/cc65
     python3 tw1.py; python3 tw2.py; python3 tw3.py   # Internet-Tests mit nachgebildeter Uthernet II (w5100sim.py)
     python3 tw4.py              # kein DHCP, DNS nur ueber TCP (wie GSSquared)
     python3 tw5.py              # CoGS (cogssim.py): HTTP, HTTPS, Zertifikatfehler
+    python3 tcgdrv.py           # CoGS-Treiber: Rahmen anderer Sockets, Esc beim Verbinden, lange Mail, FTP 550, Uhr
+    python3 tcwin.py; python3 tpanel.py; python3 tdoscogs.py; python3 tnetcg.py; python3 tdmcogs.py   # CoGS Web, Systemsteuerung > CoGS, Eingabeaufforderung, Netzwerk-Dialog, Geräte-Manager
     python3 tw6.py; python3 tw7.py; python3 tw8.py; python3 tw9.py   # Formulare; Favoriten/Download/DNS; Gopher; GIF
     python3 tw10.py; python3 tw11.py   # Telnet/IRC; HTTPS ueber Proxy
     python3 tw12.py; python3 tw13.py   # lange Seiten, Tabellen, Auswahllisten; Bilder in der Seite
