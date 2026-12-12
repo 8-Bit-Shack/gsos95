@@ -5385,6 +5385,7 @@ ENTBK:    .res 2
 slotbase: .res NSLOT*2
 epnm:     .res 34
 KL:       .res 2
+RRCH:     .res 2                ; 2.2.3: 1 = redraw_rect darf Zeiger ausserhalb stehen lassen
 KT:       .res 2
 KR:       .res 2
 KB:       .res 2

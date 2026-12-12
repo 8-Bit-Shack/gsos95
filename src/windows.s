@@ -1259,7 +1259,10 @@ redraw_rect:
         jsr off_alloc
         lda CURVIS
         beq @hv                 ; Zeiger ohnehin unsichtbar
-        jsr rr_curhit           ; Zeiger ausserhalb: stehen lassen, kein Flackern
+        lda RRCH                ; 2.2.3: nur die Messenger-Marke darf den Zeiger stehen lassen,
+        beq @hh                 ; sonst immer verstecken (Geister auf echter HW/GSSquared)
+        stz RRCH
+        jsr rr_curhit
         bcs @hh
         lda #0
 @hv:    pha
@@ -1376,10 +1379,17 @@ rr_curhit:
 ; Startmenue geschlossen: nur dessen Flaeche + Taskleiste
 redraw_menu:
         stz SUBM
+        JSLF xf_s2_off          ; 2.2.3: offene Gruppe (z.B. Zubehoer) mit wegraeumen
+        pha
         lda #MNX
         sta KL
         lda #SUBX+SUBW+2
         sta KR
+        pla
+        beq @k2
+        lda #320
+        sta KR
+@k2:
         lda #MNY-2
         sta KT
         lda #200

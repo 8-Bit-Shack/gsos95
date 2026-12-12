@@ -515,7 +515,10 @@ ms_bfld:
         sta KB
         pla
         sta PB
+        lda #1
+        sta RRCH                ; 2.2.3: Zeiger nur verstecken, wenn er ueber dem Feld steht
         CALL redraw_rect
+        stz RRCH
         rts
 ; ---------- je Durchlauf der Hauptschleife ----------
 xf_msn_frame:

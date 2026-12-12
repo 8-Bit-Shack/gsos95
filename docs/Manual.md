@@ -1,6 +1,6 @@
 # GS/OS95 – User Manual
 
-*Version 2.18 · Build 2.2.2 · Created by Marc Golombeck · License: GPLv3*
+*Version 2.18 · Build 2.2.3 · Created by Marc Golombeck · License: GPLv3*
 *Deutsche Fassung: [Handbuch.md](Handbuch.md) · Printable manual with pictures: [GSOS95_User_Manual_Build_v2.2.2.pdf](GSOS95_User_Manual_Build_v2.2.2.pdf)*
 
 GS/OS95 is a Windows 95 style desktop for the Apple IIgs. It replaces the GS/OS Finder and brings a
@@ -11,6 +11,7 @@ Start menu, taskbar, Explorer, Recycle Bin, a web browser, a terminal and a hand
 > The screenshots show the English user interface. Switch the language in Settings (the "Deutsch"/"English" icon).
 
 > **New in this release**
+> - **2.2.3:** the mouse pointer no longer leaves debris behind when windows redraw (2.2.1 bug on GSSquared/real hardware: screen fragments, start menu drawn wrongly); an open program group in the Start menu now disappears when you click beside the menu
 > - **2.2.2:** GS Messenger sends and receives files; Defragment packs the disk without gaps and its progress bar follows the real work; Control Panel > Accelerator with all settings of AppleSqueezer, ZipGS and (new) TransWarp GS
 > - **2.2.1:** GS Messenger: 100-line history you can scroll back (arrow keys, scroll bar), word wrap at word boundaries, 30 smileys with a picker button, emoji from PCs/phones shown as pictures; smileys failed under GSSquared (the CPU arrived in decimal mode – GS/OS95 now clears it itself); the blinking caret no longer makes the pointer flicker
 > - **2.2.0:** Messenger falls back to Uthernet II socket 0 when socket 2 does not connect (GSSquared); the browser then shares that connection

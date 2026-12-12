@@ -25,6 +25,11 @@ xf_sub_key:
 xf_sub_open:
         jsr sub_open
         rtl
+xf_s2_off:                      ; 2.2.3: Gruppe als geschlossen markieren, A = war offen
+        lda S2G
+        stz S2G
+        stz S2F
+        rtl
 ; ================================================================
 ; GS/OS95: Untermenues im Startmenue (Programme, Dokumente)
 ; ================================================================

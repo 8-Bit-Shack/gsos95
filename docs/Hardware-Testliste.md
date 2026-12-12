@@ -1,6 +1,6 @@
 # GS/OS95 – Testliste für echte Hardware
 
-Stand: Version 2.2.2
+Stand: Version 2.2.3
 
 Diese Liste sammelt, was der Emulator der automatischen Tests **nicht** abbildet: Klang, echtes Timing, echte Laufwerke und Karten, Lader und Speicherverteilung von GS/OS. Die automatischen Tests (über 140 Stück) prüfen Logik, Bildschirminhalt und Dateisystem. Ob etwas auf einem echten IIgs richtig *klingt*, *aussieht* oder *schnell genug* ist, zeigt nur die Hardware.
 
@@ -13,7 +13,7 @@ Rückmeldung am besten so: Nummer, Ergebnis (OK / Fehler), was du gesehen oder g
 | Nr | Was tun | Erwartet | Hinweis |
 |---|---|---|---|
 | H1.1 | GS/OS95 starten mit 1,125 MB, 4 MB und 8 MB RAM (soweit vorhanden) | startet, Schreibtisch erscheint | Seit 2.1.95 gibt es eine zusätzliche Code-Bank (Segment 11). GS/OS95 braucht dafür 64 KB mehr Speicher. Wenn es mit wenig RAM nicht mehr startet, bitte melden. |
-| H1.2 | Hilfe > Info | Version 2.2.2 | |
+| H1.2 | Hilfe > Info | Version 2.2.3 | |
 | H1.3 | Schach öffnen, Musik öffnen, ScanDisk öffnen | alle drei Fenster gehen auf | Prüft, dass alle Code-Bänke (auch die neue) geladen und richtig verschoben werden. |
 | H1.4 | Neu starten aus GS/OS95 heraus | sauberer Neustart | |
 
@@ -84,3 +84,12 @@ Rückmeldung am besten so: Nummer, Ergebnis (OK / Fehler), was du gesehen oder g
 | H7.5 | Systemsteuerung > Beschleuniger mit AppleSqueezer | Karte, Kern, Tempo, SD-Karte richtig; -/+ ändert das Tempo; *Gespeichertes Tempo* stellt zurück |
 | H7.6 | … mit ZipGS: Kästchen umschalten, neu starten | Einstellungen bleiben, Karte verhält sich danach (z. B. Paddle-Verzögerung) |
 | H7.7 | … mit TransWarp GS (falls vorhanden) | Karte erkannt mit Version und Cache, -/+ ändert das Tempo, Daten-Cache/IRQ-Logik schalten |
+
+## 8. Neu in 2.2.3
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H8.1 | Mauszeiger über Fenster, Startmenü und Knöpfen bewegen, dabei Fenster öffnen/schließen | keine Zeigerreste oder Bildschnipsel, Startmenü sauber | |
+| H8.2 | Start > Programme > Werkzeuge öffnen, dann neben das Menü klicken | alle drei Spalten verschwinden | |
+| H8.3 | GS Messenger: Eingabemarke blinkt, Zeiger steht woanders | Zeiger flackert nicht | |
+| H8.4 | Knöpfe und Schließkreuze in ScanDisk, Explorer, Systemsteuerung anklicken | reagieren beim ersten Klick | |

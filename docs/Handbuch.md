@@ -1,6 +1,6 @@
 # GS/OS95 – Benutzerhandbuch
 
-*Version 2.18 · Build 2.2.2 · Erstellt von Marc Golombeck · Lizenz: GPLv3*
+*Version 2.18 · Build 2.2.3 · Erstellt von Marc Golombeck · Lizenz: GPLv3*
 *English version: [Manual.md](Manual.md) · Druckfassung mit Bildern (englisch): [GSOS95_User_Manual_Build_v2.2.2.pdf](GSOS95_User_Manual_Build_v2.2.2.pdf)*
 
 GS/OS95 ist eine Oberfläche im Stil von Windows 95 für den Apple IIgs. Sie ersetzt den Finder von GS/OS
@@ -10,6 +10,7 @@ kleiner Programme mit.
 ![Startbild](screenshots/boot.png)
 
 > **Neu in dieser Version**
+> - **2.2.3:** Mauszeiger hinterlässt beim Neuzeichnen keine Reste mehr (Fehler aus 2.2.1 auf GSSquared/echter Hardware: Bildschnipsel, falsch gezeichnetes Startmenü); geöffnete Programmgruppe im Startmenü verschwindet beim Klick daneben
 > - **2.2.2:** GS Messenger sendet und empfängt Dateien; Defragmentieren schiebt die Platte lückenlos zusammen, Balken folgt der Arbeit; Systemsteuerung > Beschleuniger mit allen Einstellungen von AppleSqueezer, ZipGS und (neu) TransWarp GS
 > - **2.2.1:** GS Messenger: Verlauf mit 100 Zeilen zum Zurückblättern (Pfeiltasten, Bildlaufleiste), Umbruch an Wortgrenzen, 30 Smileys mit Auswahlknopf, Emojis von PC/Handy werden Bildchen; Smileys gingen unter GSSquared nicht (dort kam der Prozessor im Dezimalmodus an – GS/OS95 schaltet ihn jetzt selbst aus); die blinkende Eingabemarke lässt den Mauszeiger nicht mehr flackern
 > - **2.2.0:** Messenger: verbindet sich der eigene Socket 2 der Uthernet II nicht (so in GSSquared), nimmt er Socket 0 – solange teilt er sich die Verbindung mit dem Browser
