@@ -125,6 +125,7 @@ HISP:   .res 6
 WRPAGE: .res 2
 HISN:    .res 2
 WREDIR:  .res 2
+WRDCK:   .res 2                 ; 1 = Adresse kommt aus einer Weiterleitung
 WBACK:   .res 2                 ; 1 = Laden aus dem Verlauf (nicht merken)
 WCRES:   .res 2                 ; 1 = Seite kam aus dem Speicher (x4web.inc)
 WSAVE:   .res 2                 ; 1 = Antwort nur speichern (Strg-S)
@@ -2449,6 +2450,7 @@ web_load:
         stz UPDCHK
         stz NABORT
         stz WREDIR
+        stz WRDCK
         stz GIFON
         lda TNON                ; Telnet/IRC beenden
         beq @nt
@@ -2462,7 +2464,15 @@ web_again:                      ; (auch vom Telefonbuch: WB_TURL laden)
         bcc @p
         WS ws_e_url
         jmp err_page
-@p:     ldx #WB_TURL            ; Adresszeile zeigt das Ziel
+@p:     lda WRDCK               ; Weiterleitung nur auf http/https
+        stz WRDCK               ; (sonst fuehrte about:... einen Befehl aus,
+        beq @p0                 ;  ftp://...?put= laedt eine Datei hoch)
+        lda USCH
+        cmp #2
+        bcc @p0
+        WS ws_e_redsch
+        jmp err_page
+@p0:    ldx #WB_TURL            ; Adresszeile zeigt das Ziel
         ldy #WB_URL
         jsr bs_copy
         lda USCH
@@ -2654,7 +2664,9 @@ web_again:                      ; (auch vom Telefonbuch: WB_TURL laden)
         bcc @rj2
         WS ws_e_url
         jmp err_page
-@rj2:   jmp @again
+@rj2:   lda #1
+        sta WRDCK
+        jmp @again
 @nr:    lda HCODE
         cmp #400
         bcc @ok

@@ -9,7 +9,7 @@
 ![Platform](https://img.shields.io/badge/platform-Apple%20IIgs-6e5494)
 ![CPU](https://img.shields.io/badge/CPU-WDC%2065C816-blue)
 ![OS](https://img.shields.io/badge/runs%20on-GS%2FOS-informational)
-![Build](https://img.shields.io/badge/build-2.2.3-brightgreen)
+![Build](https://img.shields.io/badge/build-2.2.4-brightgreen)
 ![Assembler](https://img.shields.io/badge/assembler-ca65-orange)
 ![UI](https://img.shields.io/badge/UI-English%20%7C%20Deutsch-lightgrey)
 ![Network](https://img.shields.io/badge/network-Uthernet%20II%20%7C%20CoGS%20%7C%20FujiNet%20%7C%20Marinetti%20%7C%20Wi--Fi%20modem-9cf)
@@ -1115,6 +1115,7 @@ Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all O
 | **2.14** | Text cursor editing, sound playback, help page, update check, new boot screen by Daniel |
 | **2.15–2.16** | CD Player with CDDB track names |
 | **2.17** | Apple's GS/OS bug fixes integrated, instant boot picture |
+| **2.2.4** | CoGS card support by Rob Perissi merged (pull request #2): code bank X11, driver `cogsdrv.inc` keeps frames of other sockets, Settings > CoGS, CoGS page in Settings > Network, MS-DOS network tools, CoGS Web in the Internet window, clock from the card, Device Manager names the card; browser tab fix (Ctrl-N to tab 2/3 showed tab 1); HTTP redirects only to http/https (a redirect to about: ran the command, to ftp://...?put= uploaded a file), test tredir.py. Image: no GSOS95.LAUF/log from the build machine, CoGS.Web and the CoGS control panel included. |
 | **2.2.3** | redraw_rect hides the pointer again on every redraw (the 2.2.1 rr_curhit shortcut left pointer debris on GSSquared/real hardware); only the Messenger caret blink (RRCH=1 from ms_bfld) may leave a pointer outside the field; redraw_menu also clears an open program group (xf_s2_off, KR=320), test tmenu2.py. |
 | **2.2.2** | Messenger file transfer (mft.inc, CTCP GSFILE O/A/D/C/B/E, base64 192 bytes per line, one line per second, checksum, *:EMPFANGEN, test tmft.py); Defragment compaction pass (df_comp: file list in the handle, fill each hole with the largest fitting file from behind, else move the file after the hole back; progress 50-75-100 %, test tdf.py); Control Panel > Accelerator (acw.inc in X6, kind 67): TransWarp GS via firmware jump table $BC:FF00, ZipGS switches $C059/$C05C, AppleSqueezer SD/image/J2 info; asrv.inc moved X8 → X10; test tacw.py. |
 | **2.2.1** | GS Messenger: history MC_HN=100 lines per conversation with scroll offset MCSC/count MCHC, scroll bar + arrow keys; word wrap (ms_wrap); 30 smileys from tools/mkemo.py → msemo.inc (shortcuts + UTF-8 emoji, ms_emo), picker button; `cld` after every GS/OS/toolbox call and at the main loop (GSSquared delivered decimal mode, which broke ADC-based parsing); caret blink redraws only the input field (ms_bfld), redraw_rect hides the pointer only if it intersects (rr_curhit); emulator Open never reuses a refnum. Tests tblink.py, tmsn.py. |

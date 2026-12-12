@@ -96,6 +96,7 @@ S = [  # Name, Deutsch, Englisch
  ('e_http', 'Fehler vom Server: ', 'Server error: '),
  ('e_type', 'Diese Art von Datei kann ich nicht anzeigen: ', 'Cannot show this kind of file: '),
  ('e_redir','Zu viele Weiterleitungen.', 'Too many redirects.'),
+ ('e_redsch','Weiterleitung auf diese Art von Adresse gesperrt.', 'Redirect to this kind of address blocked.'),
  ('e_empty','Der Server hat nichts geschickt.', 'The server sent nothing.'),
  ('cut',    '[Seite gekürzt]', '[Page cut]'),
  ('img',    '[Bild]', '[Image]'),

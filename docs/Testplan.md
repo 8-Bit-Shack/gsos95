@@ -1,6 +1,6 @@
 # GS/OS95 – Testplan für echte Hardware und GSSquared
 
-Stand: Version 2.2.3. Im Emulator der Entwicklung (t3.py) laufen alle Tests durch. Manches lässt sich dort aber nicht prüfen: das echte Laden der sechs Code-Segmente durch den GS/OS-Loader, echtes Timing, echte Uthernet-II-Karten und echte Laufwerke. Diese Liste ist für einen Durchgang unter **GSSquared** und, wenn möglich, auf einem **echten Apple IIgs** (ROM 01 und ROM 3) gedacht.
+Stand: Version 2.2.4. Im Emulator der Entwicklung (t3.py) laufen alle Tests durch. Manches lässt sich dort aber nicht prüfen: das echte Laden der sechs Code-Segmente durch den GS/OS-Loader, echtes Timing, echte Uthernet-II-Karten und echte Laufwerke. Diese Liste ist für einen Durchgang unter **GSSquared** und, wenn möglich, auf einem **echten Apple IIgs** (ROM 01 und ROM 3) gedacht.
 
 Pro Punkt: ✅ geht, ❌ geht nicht (bitte Bildschirmfoto und kurz notieren, was passiert ist), ➖ nicht geprüft.
 
@@ -8,10 +8,10 @@ Pro Punkt: ✅ geht, ❌ geht nicht (bitte Bildschirmfoto und kurz notieren, was
 
 | # | Prüfung | Erwartung | GSSquared | Echter GS |
 |---|---|---|---|---|
-| 1.1 | Kaltstart vom Image | Startbild mit Balken und „Build v2.2.3“, keine bunten Streifen (ROM 01 und ROM 3) (frühes Bild und Startbild), danach Desktop ohne Hänger | | |
+| 1.1 | Kaltstart vom Image | Startbild mit Balken und „Build v2.2.4“, keine bunten Streifen (ROM 01 und ROM 3) (frühes Bild und Startbild), danach Desktop ohne Hänger | | |
 | 1.2 | Start mit nur 1,125 MB RAM | Meldung „zu wenig Speicher“ oder Start ohne Abbruch, kein Absturz | | |
 | 1.3 | Start mit 4 MB / 8 MB | Desktop, Systemmonitor zeigt den Speicher richtig | | |
-| 1.4 | Hilfe > Info | Version 2.2.3 | | |
+| 1.4 | Hilfe > Info | Version 2.2.4 | | |
 
 ## 2. Sechstes Code-Segment (X5)
 
