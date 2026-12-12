@@ -1,7 +1,7 @@
 # GS/OS95 – Benutzerhandbuch
 
-*Version 2.18 · Build 2.2.4 · Erstellt von Marc Golombeck · Lizenz: GPLv3*
-*English version: [Manual.md](Manual.md) · Druckfassung mit Bildern (englisch): [GSOS95_User_Manual_Build_v2.2.2.pdf](GSOS95_User_Manual_Build_v2.2.2.pdf)*
+*Version 2.18 · Build 2.2.5 · Erstellt von Marc Golombeck · Lizenz: GPLv3*
+*English version: [Manual.md](Manual.md) · Druckfassung mit Bildern (englisch): [GSOS95_User_Manual_Build_v2.2.5.pdf](GSOS95_User_Manual_Build_v2.2.5.pdf)*
 
 GS/OS95 ist eine Oberfläche im Stil von Windows 95 für den Apple IIgs. Sie ersetzt den Finder von GS/OS
 und bringt Startmenü, Taskleiste, Explorer, Papierkorb, einen Webbrowser, ein Terminal und eine Reihe
@@ -10,6 +10,7 @@ kleiner Programme mit.
 ![Startbild](screenshots/boot.png)
 
 > **Neu in dieser Version**
+> - **2.2.5:** ScanDisk-Reparatur sicherer: Ist beim Reparieren ein Block nicht lesbar, gibt R keine Blöcke mehr frei und trägt bei der betroffenen Datei keine falsche Blockzahl ein; ein Ordner, der auf sich selbst verweist, lässt die Reparatur nicht mehr endlos laufen
 > - **2.2.4:** Unterstützung der Netzwerkkarte CoGS (Beitrag von Rob Perissi): Systemsteuerung > CoGS, CoGS-Seite im Netzwerk-Dialog, Netzwerkbefehle in der MS-DOS-Eingabeaufforderung, Webseiten über die Karte (CoGS Web), Uhrzeit von der Karte; Strg-N zeigt jetzt den richtigen Browser-Reiter; eine Webseite kann den Browser nicht mehr auf einen about:-Befehl oder ein FTP-Hochladen umleiten
 > - **2.2.3:** Mauszeiger hinterlässt beim Neuzeichnen keine Reste mehr (Fehler aus 2.2.1 auf GSSquared/echter Hardware: Bildschnipsel, falsch gezeichnetes Startmenü); geöffnete Programmgruppe im Startmenü verschwindet beim Klick daneben
 > - **2.2.2:** GS Messenger sendet und empfängt Dateien; Defragmentieren schiebt die Platte lückenlos zusammen, Balken folgt der Arbeit; Systemsteuerung > Beschleuniger mit allen Einstellungen von AppleSqueezer, ZipGS und (neu) TransWarp GS
@@ -103,7 +104,7 @@ kleiner Programme mit.
 **Was man braucht**
 
 - einen Apple IIgs (getestet im Emulator GSSquared mit ROM 3) oder einen Emulator wie GSSquared, KEGS, GSplus oder MAME;
-- das Festplatten-Image `GSOS95_v2202_System.hdv` (32 MB, ProDOS) aus dem Ordner `image/`.
+- das Festplatten-Image `GSOS95_v2205_System.hdv` (32 MB, ProDOS) aus dem Ordner `image/`.
   Wer eine CoGS-Karte hat, kann Rob Perissis CoGS-Port von GS/OS95 auch direkt aus dem Katalog der Karte starten.
 
 **Einrichten**
@@ -300,6 +301,7 @@ Start > Einstellungen oder das Symbol in der Schnellstartleiste.
 | Netzwerk | Netzwerkkarte, Adressen, Proxy (siehe Abschnitt 5) |
 | Weitere… | Apples Kontrollfelder (für Kontrollfelder anderer Hersteller) |
 | Beschleuniger | erkannte Karte und alle Einstellungen, die sie im laufenden Betrieb erlaubt (seit 2.2.2, siehe unten) |
+| CoGS | Status, WLAN, Laufwerke, Uhr und Netzwerk-Werkzeuge einer CoGS-Karte (seit 2.2.4, siehe unten) |
 
 Bedienung auch mit Pfeiltasten, Return und Esc. Die Werte stehen im Battery-RAM bzw. in
 `*:System:GSOS95.PREFS`.
@@ -321,6 +323,20 @@ Knopf *Umschalten* oder Taste T). Je nach Karte:
 - **TransWarp GS:** Firmware-Version, Cache, höchstes Tempo; Tempo in den Stufen der Karte, Daten-Cache,
   „Bremsen bei gesperrten Interrupts“ (IRQ-Logik), Knopf *Werte der Karte laden* (Einstellungen ihres
   Kontrollfelds). Die TransWarp GS wird über ihre Firmware erkannt; ungetestet auf echter Hardware.
+
+**CoGS (seit 2.2.4, Beitrag von Rob Perissi):** fünf Seiten wie ein Eigenschaften-Dialog von Windows 95.
+Die Karte wird beim Öffnen einer Seite und mit *Neu laden* gefragt.
+
+| Seite | Zeigt / macht |
+|---|---|
+| Status | Karte, Steckplatz und Firmware, Netz, WLAN-Name und Signal, IP-Adresse, Maske, Gateway, DNS, MAC, freier Kartenspeicher |
+| WLAN | die Netze, die die Karte sieht; eines wählen, Passwort eingeben, *Verbinden* – die Karte merkt es sich; *Suchen* sucht neu |
+| Laufwerke | die Laufwerksliste der Karte (nur Anzeige) |
+| Uhr | Uhr der Karte neben der IIgs-Uhr; *Uhr stellen* übernimmt die Zeit der Karte |
+| Tools | Feld *Host:* und Ping, Trace, DNS, Port, IP, Test (DNS, TCP und TLS); *Start* führt das Werkzeug aus |
+
+Mit einer CoGS-Karte zeigt der Netzwerk-Dialog die Adressen der Karte, die Uhr kommt von der Karte, und
+http/https-Seiten setzt und zeichnet die Karte selbst (CoGS Web: Stylesheets, JPEG/PNG/GIF, HTTPS auf der Karte).
 
 ---
 
@@ -744,9 +760,11 @@ Start > Programme > Werkzeuge > MS-DOS. Vollbild wie unter DOS; Laufwerk C: ist 
 | `TYPE datei` | Text seitenweise zeigen (Esc stoppt) |
 | `CLS`, `COLOR 1E` | Bildschirm löschen, Farben |
 | `DATE`, `TIME`, `MEM`, `VER`, `ECHO` | wie unter DOS |
-| `PING rechner` | misst den Verbindungsaufbau (TCP Port 80) |
+| `PING [-t] [-n anzahl] rechner` | ICMP-Echo mit CoGS-Karte, sonst Verbindungsaufbau (TCP Port 80) |
+| `TRACERT [-h hops] rechner`, `PORTCHK rechner [port]` | Weg zum Rechner, Port-Test mit Zeit (CoGS-Karte) |
+| `MYIP`, `NETTEST`, `HELP NET` | eigene und öffentliche Adresse; DNS/TCP/TLS-Test; Liste der Netzwerkbefehle |
 | `NSLOOKUP rechner` | Namen auflösen |
-| `IPCONFIG`, `WINIPCFG` | Netzwerkkarte, Adressen, DHCP, MAC |
+| `IPCONFIG [/ALL]`, `WINIPCFG` | Netzwerkkarte, Adressen, DHCP, MAC (CoGS: auch WLAN, Firmware, Kartenspeicher) |
 | `FINGER benutzer@rechner` | Finger-Abfrage |
 | `WHOIS domain` | Inhaber einer Domain (fragt erst whois.iana.org, dann den zuständigen Server) |
 | `DICT wort` | Worterklärung von dict.org (englisch) |
@@ -890,6 +908,10 @@ lässt, und prüft gleich noch einmal. Benutzte, aber als frei markierte Blöcke
 belegt eingetragen. Verlorene Blöcke werden freigegeben und falsche Blockzahlen eingetragen, aber
 nur, wenn der Datenträger sonst heil ist (keine doppelt benutzten Blöcke, keine ungültigen Zeiger,
 nichts Unbekanntes wie ein Pascal-Bereich) – sonst könnten Blöcke ungelesener Teile verloren gehen.
+Seit 2.2.5 gilt das auch für den Reparaturdurchgang selbst: Ist dabei ein Block nicht lesbar,
+wird nichts freigegeben, und eine Datei, deren Blöcke nicht alle lesbar waren, behält ihre
+Blockzahl. Ein Ordner, der auf sich selbst verweist, erscheint als doppelt benutzter Block und
+lässt die Reparatur nicht mehr endlos laufen.
 Teilen sich zwei Dateien einen Block, bekommt eine davon eine eigene Kopie (der Inhalt ist dann
 bei beiden gleich; welche Datei vorher recht hatte, kann ScanDisk nicht wissen). Ungültige Zeiger
 bleiben. Danach neu starten. Schreibgeschützte Datenträger meldet ScanDisk.

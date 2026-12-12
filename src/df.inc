@@ -141,6 +141,8 @@ df_walk:
         beq @nc
         LDAL DFDB
         jsr xl_claim
+        bcc @nc                 ; 2.2.5: Ordnerblock schon gesehen (Ordner zeigt
+        jmp @dir                ; auf sich selbst/Kette im Kreis): nicht noch einmal
 @nc:    LDAL DFDF
         beq @e0
         jsr df_p

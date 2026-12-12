@@ -1,7 +1,7 @@
 # GS/OS95 – User Manual
 
-*Version 2.18 · Build 2.2.4 · Created by Marc Golombeck · License: GPLv3*
-*Deutsche Fassung: [Handbuch.md](Handbuch.md) · Printable manual with pictures: [GSOS95_User_Manual_Build_v2.2.2.pdf](GSOS95_User_Manual_Build_v2.2.2.pdf)*
+*Version 2.18 · Build 2.2.5 · Created by Marc Golombeck · License: GPLv3*
+*Deutsche Fassung: [Handbuch.md](Handbuch.md) · Printable manual with pictures: [GSOS95_User_Manual_Build_v2.2.5.pdf](GSOS95_User_Manual_Build_v2.2.5.pdf)*
 
 GS/OS95 is a Windows 95 style desktop for the Apple IIgs. It replaces the GS/OS Finder and brings a
 Start menu, taskbar, Explorer, Recycle Bin, a web browser, a terminal and a handful of small programs.
@@ -11,6 +11,7 @@ Start menu, taskbar, Explorer, Recycle Bin, a web browser, a terminal and a hand
 > The screenshots show the English user interface. Switch the language in Settings (the "Deutsch"/"English" icon).
 
 > **New in this release**
+> - **2.2.5:** safer ScanDisk repair: if a block cannot be read during the repair, R frees no blocks and writes no wrong block count for the file concerned; a folder that points to itself no longer makes the repair run forever
 > - **2.2.4:** support for the CoGS network card (contributed by Rob Perissi): Settings > CoGS, a CoGS page in Settings > Network, network tools in the MS-DOS prompt, web pages through the card (CoGS Web), the clock is set from the card; Ctrl-N now shows the right browser tab; a web page can no longer redirect the browser to an about: command or an FTP upload
 > - **2.2.3:** the mouse pointer no longer leaves debris behind when windows redraw (2.2.1 bug on GSSquared/real hardware: screen fragments, start menu drawn wrongly); an open program group in the Start menu now disappears when you click beside the menu
 > - **2.2.2:** GS Messenger sends and receives files; Defragment packs the disk without gaps and its progress bar follows the real work; Control Panel > Accelerator with all settings of AppleSqueezer, ZipGS and (new) TransWarp GS
@@ -105,7 +106,7 @@ Start menu, taskbar, Explorer, Recycle Bin, a web browser, a terminal and a hand
 
 - An Apple IIgs, or an emulator such as GSSquared, KEGS, GSplus or MAME. Development and testing used
   GSSquared with ROM 3.
-- The hard disk image `GSOS95_v2202_System.hdv` (32 MB, ProDOS) from the `image/` folder.
+- The hard disk image `GSOS95_v2205_System.hdv` (32 MB, ProDOS) from the `image/` folder.
   With a CoGS card you can also boot Rob Perissi's CoGS port of GS/OS95 straight from the card's catalog.
 
 **Setting up**
@@ -300,6 +301,7 @@ Open Start > Settings or use the quick-launch icon.
 | Network | network card, addresses, proxy (see section 5) |
 | More… | Apple's control panels (for third-party control panels) |
 | Accelerator | the accelerator card found and every setting it allows while running (since 2.2.2, see below) |
+| CoGS | status, Wi-Fi, drives, clock and network tools of a CoGS card (since 2.2.4, see below) |
 
 The arrow keys, Return and Esc work in the control panel too. Values are kept in Battery RAM and in
 `*:System:GSOS95.PREFS`.
@@ -324,6 +326,25 @@ the IIgs clock (fast / 1 MHz, button *Toggle* or key T). Depending on the card:
 - **TransWarp GS:** firmware version, cache, top speed; speed in the card's steps, Data cache,
   "Slow down while interrupts are off" (IRQ logic), button *Load card defaults* (the settings of its
   control panel). The TransWarp GS is found through its firmware; untested on real hardware.
+
+**CoGS (since 2.2.4, contributed by Rob Perissi):** five pages in the style of a Windows 95 property sheet.
+The card is asked when a page opens and on *Refresh*.
+
+![Settings > CoGS](screenshots/en/cogs_status.png)
+
+| Page | Shows / does |
+|---|---|
+| Status | card, slot and firmware, network, Wi-Fi name and signal, IP address, mask, gateway, DNS, MAC, free card memory |
+| Wi-Fi | the networks the card sees (lock, signal bars); pick one, type the password (*Show* displays it), *Connect* – the card keeps it; *Scan* looks again |
+| Drives | the card's mount table, one row per drive (read only) |
+| Clock | card clock next to the IIgs clock; *Set clock* copies the card's time |
+| Tools | host field and *Ping*, *Trace*, *DNS*, *Port*, *My IP*, *Test* (DNS, TCP and TLS); *Run* starts the tool |
+
+With a CoGS card the Network dialog shows the card's own addresses and network, the IIgs clock is set from
+the card, and http/https pages in the browser are laid out and drawn by the card's engine (CoGS Web: style
+sheets, JPEG/PNG/GIF, HTTPS on the card; about:, Gopher, IRC and FTP stay GS/OS95's own).
+
+![CoGS Web in the Internet window](screenshots/en/cogs_web.png)
 
 ---
 
@@ -744,9 +765,11 @@ Start > Programs > System Tools > MS-DOS opens a full-screen prompt like DOS. Dr
 | `TYPE file` | show a text file page by page (Esc stops) |
 | `CLS`, `COLOR 1E` | clear the screen, set colours |
 | `DATE`, `TIME`, `MEM`, `VER`, `ECHO` | as in DOS |
-| `PING host` | times a connection (TCP port 80) |
+| `PING [-t] [-n count] host` | ICMP echo with a CoGS card, otherwise times a connection (TCP port 80) |
+| `TRACERT [-h hops] host`, `PORTCHK host [port]` | route to a host, timed port check (CoGS card) |
+| `MYIP`, `NETTEST`, `HELP NET` | local and public address; DNS/TCP/TLS test; list of network commands |
 | `NSLOOKUP host` | resolves a name |
-| `IPCONFIG`, `WINIPCFG` | network card, addresses, DHCP, MAC |
+| `IPCONFIG [/ALL]`, `WINIPCFG` | network card, addresses, DHCP, MAC (CoGS: also Wi-Fi, firmware, card memory) |
 | `FINGER user@host` | finger query |
 | `WHOIS domain` | domain owner (asks whois.iana.org first, then the responsible server) |
 | `DICT word` | definition from dict.org |
@@ -886,7 +909,7 @@ Lines with errors are red. Esc or a click cancels.
 **Repair (R):** after a check that found errors, the R key fixes what can be fixed safely and checks
 again. Blocks in use but marked free are always marked used. Lost blocks are freed and wrong block
 counts corrected only when the volume is otherwise intact (no cross-linked blocks, no invalid
-pointers, nothing unknown such as a Pascal area) - otherwise blocks of unread parts could be lost.
+pointers, nothing unknown such as a Pascal area) - otherwise blocks of unread parts could be lost. Since 2.2.5 this also holds for the repair pass itself: if a block cannot be read while repairing, nothing is freed, and a file whose blocks could not all be read keeps its block count. A folder that points to itself is reported as a shared block and no longer makes the repair run forever.
 When two files share a block, one of them gets its own copy (both then hold the same content; ScanDisk cannot know which file was right). Invalid pointers are left alone. Restart
 afterwards. ScanDisk reports write-protected volumes.
 

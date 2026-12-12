@@ -93,3 +93,10 @@ Rückmeldung am besten so: Nummer, Ergebnis (OK / Fehler), was du gesehen oder g
 | H8.2 | Start > Programme > Werkzeuge öffnen, dann neben das Menü klicken | alle drei Spalten verschwinden | |
 | H8.3 | GS Messenger: Eingabemarke blinkt, Zeiger steht woanders | Zeiger flackert nicht | |
 | H8.4 | Knöpfe und Schließkreuze in ScanDisk, Explorer, Systemsteuerung anklicken | reagieren beim ersten Klick | |
+
+## 9. Neu in 2.2.5
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H9.1 | ScanDisk auf einer Kopie einer beschädigten Platte, R | Reparatur endet; meldet sie Lesefehler, sind danach keine Dateien kaputt | |
+| H9.2 | Unsauber beenden (Reset), neu starten | Frage „nicht richtig beendet“ erscheint | |

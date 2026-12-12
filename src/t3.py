@@ -75,6 +75,7 @@ class AppCPU(CPU):
             d = s.rd16(pb + 2); buf = s.ptr(pb + 4); n = s.rd16(pb + 8); b = s.rd16(pb + 12)
             ch, blk, did = DEVINFO.get(d, (0x0004, 1600, 4))
             disk = DISKS.setdefault(d, bytearray(blk * 512))
+            if num == 0x202F and BADREAD and BADREAD(d, b): return 0x27   # 2.2.5: Lesefehler nachbilden
             if num == 0x202F: s.mem[buf:buf + n] = disk[b * 512:b * 512 + n]
             else:
                 disk[b * 512:b * 512 + n] = s.mem[buf:buf + n]
@@ -491,6 +492,7 @@ def pack_bytes(d):
     return bytes(out)
 
 BADWRITE = None
+BADREAD = None
 def load_omf(cpu, data, addrs):
     """laedt alle Segmente; addrs = Ladeadresse je Segmentnummer"""
     segs = []

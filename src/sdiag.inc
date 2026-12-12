@@ -290,6 +290,10 @@ sd_chk: LDAL SKPB+2             ; Geraet
         jmp @enx
 @known:
         INCL SKNF
+        LDAL SKEP               ; 2.2.5: Fehlerstand vor der Datei merken
+        clc
+        ADCL SKUNK
+        STAL SKEP0
         lda #0
         STAL SKCNT
         LDAL SKEO
@@ -344,6 +348,11 @@ sd_chk: LDAL SKPB+2             ; Geraet
         LDAL SKFIX              ; reparieren: richtige Zahl eintragen
         and #2
         beq @enx
+        LDAL SKEP               ; 2.2.5: nicht, wenn ein Block der Datei
+        clc                     ; unlesbar war (Zahl waere zu klein)
+        ADCL SKUNK
+        CMPL SKEP0
+        bne @enx
         LDAL SKCNT
         sta [PSRC],y
         LDAL SKDB
@@ -599,7 +608,14 @@ sk_hptr:
         rts
 
 ; ---------- Vergleich mit der Belegungstabelle ----------
-sk_cmp: LDAL SKBM0
+sk_cmp: LDAL SKEP               ; 2.2.5: Lesefehler, Doppeltes oder Ungelesenes
+        ORAL SKED               ; in DIESEM Durchgang: nichts freigeben, sonst
+        ORAL SKUNK              ; gingen Bloecke guter Dateien verloren
+        beq @fr
+        LDAL SKFIX
+        and #$FFFD
+        STAL SKFIX
+@fr:    LDAL SKBM0
         STAL SKT3               ; Tabellenblock
         lda #0
         STAL SKJ                ; erster Block dieses Tabellenblocks
@@ -759,3 +775,4 @@ SKUNK:  .res 2                  ; Teile nicht gelesen (Pascal, unbekannt, zu vie
 SKDTY:  .res 2
 SKBY:   .res 2
 SKXL:   .res 2
+SKEP0:  .res 2                  ; 2.2.5: SKEP+SKUNK vor der Datei

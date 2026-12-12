@@ -1,6 +1,6 @@
-# GS/OS95 – Quelltexte (Stand v2.18.0, Build 2.2.4)
+# GS/OS95 – Quelltexte (Stand v2.18.0, Build 2.2.5)
 
-> Aktueller Aufbau (Build 2.2.4): SYSTEM:GSOS95 ist eine OMF-Datei von 1.171.357 Bytes mit dreizehn Segmenten:
+> Aktueller Aufbau (Build 2.2.5): SYSTEM:GSOS95 ist eine OMF-Datei von 1.171.630 Bytes mit dreizehn Segmenten:
 > Hauptbank, Grafik + XCODE, XCODE2 bis XCODE11 (je bis 64 KB; u. a. `net.s` in XCODE3, `x4.s` … `x11.s`) und Stapel.
 > Bauen: `CC65_BIN=… sh buildapp.sh` (farcheck, Assets, ca65, `mkomf2.py`, Prüfung der Sprungweiten).
 > Neue Programme ab 2.1.76 liegen in XCODE5 (Selbsttest, Protokoll-Betrachter, Vergleichen, Zeichentabelle, Lupe, Designs),

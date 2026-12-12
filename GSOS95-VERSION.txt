@@ -1,3 +1,0 @@
-2.2.4
-GS/OS95 v2.18.0
-https://github.com/8-Bit-Shack/gsos95

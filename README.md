@@ -4,12 +4,12 @@
 
 ### A Windows 95 style desktop for the Apple IIgs
 
-*Start menu · Taskbar · Explorer · Recycle Bin · Web browser with JavaScript · GS Messenger · Web server · Chat · Network Neighborhood · FTP · Telnet & SSH · IRC · E-mail · MS-DOS prompt · Notepad · Paint · Music · Chess · Solitaire · Pinball · CD Player · ScanDisk & Defrag*
+*Start menu · Taskbar · Explorer · Recycle Bin · Web browser with JavaScript · GS Messenger · Web server · Chat · Network Neighborhood · FTP · Telnet & SSH · IRC · E-mail · MS-DOS prompt · Notepad · Paint · Music · Chess · CoGS card · Solitaire · Pinball · CD Player · ScanDisk & Defrag*
 
 ![Platform](https://img.shields.io/badge/platform-Apple%20IIgs-6e5494)
 ![CPU](https://img.shields.io/badge/CPU-WDC%2065C816-blue)
 ![OS](https://img.shields.io/badge/runs%20on-GS%2FOS-informational)
-![Build](https://img.shields.io/badge/build-2.2.4-brightgreen)
+![Build](https://img.shields.io/badge/build-2.2.5-brightgreen)
 ![Assembler](https://img.shields.io/badge/assembler-ca65-orange)
 ![UI](https://img.shields.io/badge/UI-English%20%7C%20Deutsch-lightgrey)
 ![Network](https://img.shields.io/badge/network-Uthernet%20II%20%7C%20CoGS%20%7C%20FujiNet%20%7C%20Marinetti%20%7C%20Wi--Fi%20modem-9cf)
@@ -19,7 +19,7 @@
 
 *What if Redmond had shipped Windows 95 for the Apple IIgs in 1995?*
 
-**[📖 User Manual](docs/Manual.md)** · **[📕 User Manual (PDF)](docs/GSOS95_User_Manual_Build_v2.2.2.pdf)** · **[📖 Benutzerhandbuch](docs/Handbuch.md)** · **[📜 Version history](docs/README_EN.txt)** · **[💾 Disk image](image/)** · **[⚖️ GPLv3](LICENSE)**
+**[📖 User Manual](docs/Manual.md)** · **[📕 User Manual (PDF)](docs/GSOS95_User_Manual_Build_v2.2.5.pdf)** · **[📖 Benutzerhandbuch](docs/Handbuch.md)** · **[📜 Version history](docs/README_EN.txt)** · **[💾 Disk image](image/)** · **[⚖️ GPLv3](LICENSE)**
 
 </div>
 
@@ -127,6 +127,7 @@ GS/OS95 is free software under the [GNU General Public License v3](LICENSE).
 | ✉️ **E-mail** | POP3 inbox and messages (quoted-printable, Base64, multipart), sending via SMTP with AUTH LOGIN, TLS with CoGS |
 | 📰 **Newsgroups** | NNTP reader for comp.sys.apple2 and friends: overview, articles, login |
 | 🧰 **System tools** | System Monitor, drive properties with a 3D pie chart, **ScanDisk** (walks every folder and file, finds and repairs lost, cross-linked and wrongly marked blocks), a real **Disk Defragmenter** (joins fragmented files and, new in 2.2.2, packs the disk so all free space lies at the end), Device Manager, Task Manager, Find, drive backups as disk images, start-up check after a crash |
+| 📶 **CoGS card** | Full support for the CoGS Wi-Fi card (contributed by Rob Perissi, new in 2.2.4): Control Panel > CoGS with status, Wi-Fi networks, drives, clock and network tools; web pages laid out and drawn by the card's own engine (style sheets, JPEG/PNG, HTTPS); `TRACERT`, `PORTCHK`, `MYIP`, `NETTEST` in the MS-DOS prompt; the clock comes from the card |
 | 🚀 **Accelerators** | Control Panel > Accelerator (new in 2.2.2) shows and sets AppleSqueezer (v1, GS, GS Turbo), ZipGS and TransWarp GS: speed, startup speed, ZipGS switches and slot delays, TransWarp cache; HDMI output on the AppleSqueezer GS Turbo |
 | 🎵 **Music** | A tracker player for Amiga MODs and, since 2.1.96, Scream Tracker 3 (`.S3M`) and FastTracker 2 (`.XM`) modules, with pattern view, spectrum and a mini player |
 | 🧩 **Extras** | Self test, log viewer, magnifier, character map and colour themes |
@@ -146,6 +147,7 @@ GS/OS95 is free software under the [GNU General Public License v3](LICENSE).
 
 | | | |
 |:---:|:---:|:---:|
+| <img src="docs/screenshots/en/cogs_status.png" width="280"><br>**Control Panel > CoGS (2.2.4)** | <img src="docs/screenshots/en/cogs_wifi.png" width="280"><br>**Joining a Wi-Fi network** | <img src="docs/screenshots/en/cogs_web.png" width="280"><br>**A page drawn by the CoGS card** |
 | <img src="docs/screenshots/en/messenger.png" width="280"><br>**GS Messenger: smileys and word wrap** | <img src="docs/screenshots/en/messenger_smileys.png" width="280"><br>**The smiley picker (30 smileys)** | <img src="docs/screenshots/en/messenger_file.png" width="280"><br>**Accepting a file (2.2.2)** |
 | <img src="docs/screenshots/en/messenger_contacts.png" width="280"><br>**Contact list with status** | <img src="docs/screenshots/en/accelerator.png" width="280"><br>**Control Panel > Accelerator (2.2.2)** | <img src="docs/screenshots/en/accelerator_zip.png" width="280"><br>**Every ZipGS switch** |
 | <img src="docs/screenshots/en/defrag.png" width="280"><br>**Disk Defragmenter packing the disk** | <img src="docs/screenshots/en/chess.png" width="280"><br>**Chess** | <img src="docs/screenshots/en/start_internet.png" width="280"><br>**Start menu: Internet** |
@@ -206,7 +208,7 @@ GS/OS95 desktop, the system extension and the boot screen.
 
 ### Running it in an emulator
 
-1. Download [`image/GSOS95_v2202_System.hdv`](image/).
+1. Download [`image/GSOS95_v2205_System.hdv`](image/).
 2. Mount it as a hard disk in **slot 7, drive 1** and boot.
 
 **GSSquared** (recommended). For networking, add an Uthernet II card to your configuration:
@@ -305,6 +307,7 @@ sources. Reports from real hardware are very welcome.
 | Network | card, slot, DHCP or fixed addresses, DNS, HTTPS proxy, Test button |
 | More… | Apple's control panels for third-party CDevs |
 | Accelerator | the accelerator card and every setting it allows while running (new in 2.2.2, see below) |
+| CoGS | status, Wi-Fi, drives, clock and network tools of a CoGS card (new in 2.2.4, see below) |
 
 Settings live in Battery RAM and in `*:System:GSOS95.PREFS` / `GSOS95.NET`.
 
@@ -325,6 +328,15 @@ startup" and whether DMA is possible (important for CDs on a SCSI card); at the 
   real hardware.
 
 <img src="docs/screenshots/en/accelerator.png" width="480" alt="Control Panel > Accelerator">
+
+**CoGS** (new in 2.2.4, by Rob Perissi) has five pages in the style of a Windows 95 property sheet:
+*Status* (card, firmware, Wi-Fi name and signal, addresses, MAC, free memory), *Wi-Fi* (networks with
+signal bars; pick one, type the password, *Connect*, the card keeps it), *Drives* (the card's mount table),
+*Clock* (card and IIgs clock side by side, *Set clock*) and *Tools* (ping, trace, DNS, port check, public
+address and a DNS/TCP/TLS connection test). With a CoGS card the Network dialog shows the card's own
+addresses and network, and the clock is taken from the card.
+
+<img src="docs/screenshots/en/cogs_tools.png" width="480" alt="Control Panel > CoGS, Tools page">
 
 ### Win95 look for other applications: GSOS95.INIT
 
@@ -475,7 +487,7 @@ another IIgs or an ordinary IRC program.
 - **30 smileys**: type `:-)` `;-)` `:-(` `:-D` `:-P` `:-O` `8-)` `:-S` `:'(` `:-@` `:-*` `XD` `:-|` `:-$`
   `O:-)` `>:-)` `<3` `</3` `(y)` `(n)` `(#)` `(c)` `(f)` `(g)` `(b)` `(t)` `(*)` `(8)` `|-)` `(^)`, or pick one
   with the face button. They are sent as text; real emoji from PCs and phones arrive as the matching
-  picture. The full table with pictures is in the [User Manual](docs/GSOS95_User_Manual_Build_v2.2.2.pdf).
+  picture. The full table with pictures is in the [User Manual](docs/GSOS95_User_Manual_Build_v2.2.5.pdf).
 - **File transfer** (new in 2.2.2): *File…* lists the startup disk; the other side sees "wants to send
   you" with *Accept*/*Decline*. The file travels as CTCP `GSFILE` lines (Base64, 192 bytes per line, one
   line per second, about 11 KB per minute) with a checksum and arrives in `*:EMPFANGEN` with its file type
@@ -542,9 +554,11 @@ anything on disk.
 | `TYPE file` | page through a text file |
 | `CLS`, `COLOR 1E`, `ECHO` | screen |
 | `DATE`, `TIME`, `MEM`, `VER` | system info, DOS style |
-| `PING host` | four TCP connects to port 80 with timings (the cards have no ICMP) |
+| `PING [-t] [-n count] host` | ICMP echo with a CoGS card; otherwise four TCP connects to port 80 with timings |
+| `TRACERT [-h hops] host`, `PORTCHK host [port]` | route to a host, timed port check (CoGS card) |
+| `MYIP`, `NETTEST` | local and public address; DNS, TCP and TLS test |
 | `NSLOOKUP host` | DNS lookup |
-| `IPCONFIG`, `WINIPCFG` | card, IP, mask, gateway, DNS, DHCP, MAC |
+| `IPCONFIG [/ALL]`, `WINIPCFG` | card, IP, mask, gateway, DNS, DHCP, MAC (with a CoGS card also Wi-Fi, firmware and free card memory) |
 | `FINGER user@host` | the classic finger protocol |
 | `WHOIS domain` | who owns a domain (IANA referral, then the registry) |
 | `DICT word` | dictionary lookup on dict.org |
@@ -969,7 +983,7 @@ python3 tshk.py     # ShrinkIt packing, checked with nufx.py (NufxLib algorithms
 python3 tdimg.py    # writing .po (800 KB) and .dsk (140 KB, DOS order) images to a disk
 python3 tsnd.py     # media player: WAV 8/16 bit, mono/stereo
 python3 twx.py      # ZMODEM/XMODEM/YMODEM both ways with a fake BBS
-GSOS95_IMG=../image/GSOS95_v2202_System.hdv python3 tearly.py   # boot path inside the image
+GSOS95_IMG=../image/GSOS95_v2205_System.hdv python3 tearly.py   # boot path inside the image
 ```
 
 Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all OK") or `FEHLER` ("error").
@@ -1115,6 +1129,7 @@ Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all O
 | **2.14** | Text cursor editing, sound playback, help page, update check, new boot screen by Daniel |
 | **2.15–2.16** | CD Player with CDDB track names |
 | **2.17** | Apple's GS/OS bug fixes integrated, instant boot picture |
+| **2.2.5** | ScanDisk repair: sk_cmp frees lost blocks only if this pass read the whole tree (SKEP/SKED/SKUNK = 0), and a block count is only corrected if no block of that file failed to read (SKEP0); xl_run (df_walk mode 1) skips a directory block it has already claimed, so a folder pointing to itself or a looping block chain ends; t3.BADREAD simulates read errors; test tsdrep.py (2.2.4 hangs on it). |
 | **2.2.4** | CoGS card support by Rob Perissi merged (pull request #2): code bank X11, driver `cogsdrv.inc` keeps frames of other sockets, Settings > CoGS, CoGS page in Settings > Network, MS-DOS network tools, CoGS Web in the Internet window, clock from the card, Device Manager names the card; browser tab fix (Ctrl-N to tab 2/3 showed tab 1); HTTP redirects only to http/https (a redirect to about: ran the command, to ftp://...?put= uploaded a file), test tredir.py. Image: no GSOS95.LAUF/log from the build machine, CoGS.Web and the CoGS control panel included. |
 | **2.2.3** | redraw_rect hides the pointer again on every redraw (the 2.2.1 rr_curhit shortcut left pointer debris on GSSquared/real hardware); only the Messenger caret blink (RRCH=1 from ms_bfld) may leave a pointer outside the field; redraw_menu also clears an open program group (xf_s2_off, KR=320), test tmenu2.py. |
 | **2.2.2** | Messenger file transfer (mft.inc, CTCP GSFILE O/A/D/C/B/E, base64 192 bytes per line, one line per second, checksum, *:EMPFANGEN, test tmft.py); Defragment compaction pass (df_comp: file list in the handle, fill each hole with the largest fitting file from behind, else move the file after the hole back; progress 50-75-100 %, test tdf.py); Control Panel > Accelerator (acw.inc in X6, kind 67): TransWarp GS via firmware jump table $BC:FF00, ZipGS switches $C059/$C05C, AppleSqueezer SD/image/J2 info; asrv.inc moved X8 → X10; test tacw.py. |
@@ -1249,7 +1264,7 @@ Bug reports, test results from real hardware and pull requests are welcome. Plea
 
 - **Marc Golombeck**: creator of GS/OS95
 - **Daniel**: boot screen design
-- **Rob Perissi**: CoGS card, the [CoGS port of GS/OS95](https://github.com/rperissi/gsos95-cogs) and fixes found on real
+- **Rob Perissi**: CoGS card support in GS/OS95 (driver, Control Panel > CoGS, MS-DOS network tools, CoGS Web in the Internet window, Build 2.2.4), the [CoGS port of GS/OS95](https://github.com/rperissi/gsos95-cogs) and fixes found on real
   hardware (boot picture, fast mouse, GSOS95.INIT control IDs, Start > Run, CoGS slot search, title bar close)
 - **Brutal Deluxe**: SCSI CD driver with SCSI-2 audio support (patched for GS/OS95)
 - **luma.core**: 8×8 PC font (MIT license)
