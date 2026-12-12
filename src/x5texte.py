@@ -131,6 +131,7 @@ T = [
  ('ac_n4', 'ZipGS', None),
  ('ac_n5', 'TransWarp GS', None),
  ('aw_ttl5', 'Beschleuniger', 'Accelerator'),
+ ('pn_ttl5', 'CoGS-Karte', 'CoGS Card'),
  ('ac_core', ' (Kern ', ' (core '),
  ('ac_noacc', 'Beschleunigung aus', 'acceleration off'),
  ('ac_ram', ', RAM', None),

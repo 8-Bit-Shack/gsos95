@@ -348,7 +348,7 @@ GS/OS95 brings its **own drivers** and does not need Marinetti, though it can us
 | Card | Connection | http | https | SSH | FTP | Notes |
 |---|---|:---:|:---:|:---:|:---:|---|
 | **Uthernet II** (WIZnet W5100) | slot card, Ethernet | ✅ | via proxy | – | ✅ | driven directly; DHCP, DNS, SNTP; FTP uses a second hardware socket |
-| **CoGS** | slot card, Wi-Fi/Ethernet | ✅ | ✅ | – | – | the card does TLS itself |
+| **CoGS** | slot card, Wi-Fi | ✅ | ✅ | – | ✅ | the card does TLS itself; pages can be laid out by the card (CoGS Web); the clock comes from the card |
 | **FujiNet** | SmartPort | ✅ | ✅ | ✅ | ✅ | `N:TCP`, `N:HTTPS`, `N:SSH`, `N:FTP` devices |
 | **Marinetti 3.0** | any link layer | ✅ | via proxy | – | – | Uthernet I, LANceGS, SLIP/PPP, MacIP, emulators |
 | **Wi-Fi modem** | serial port | ✅ | via proxy | – | – | WiModem232, Zimodem, WiFi232, GSplus/KEGS modem; 2400–57600 baud |
@@ -358,7 +358,7 @@ GS/OS95 brings its **own drivers** and does not need Marinetti, though it can us
   [WebOne](https://github.com/atauenis/webone) or [Macproxy](https://github.com/rdmark/macproxy). Set
   it in *Settings > Network* or with `about:proxy=host:port`.
 - **Clock sync**: the IIgs clock is set from the Internet on the first page load, using SNTP or the
-  Time protocol, with time zones and DST rules (`about:tz=+1eu`, `about:tz=-5us`, `about:tz=off`).
+  Time protocol (a CoGS card is asked for its own clock instead), with time zones and DST rules (`about:tz=+1eu`, `about:tz=-5us`, `about:tz=off`).
 - **Status**: `about:net` shows card, IP, DNS and a connection test with its round-trip time. The tray
   icon shows the link state.
 
@@ -821,7 +821,7 @@ bar's frame and continues from the exact position.
 
 ### Program layout
 
-GS/OS95 is a single GS/OS application (`S16`) made of twelve OMF segments:
+GS/OS95 is a single GS/OS application (`S16`) made of thirteen OMF segments:
 
 | Segment | Size | Contents |
 |---|---|---|
@@ -836,7 +836,8 @@ GS/OS95 is a single GS/OS application (`S16`) made of twelve OMF segments:
 | 9 XCODE8 | 63 KB | Back up drive, HDMI output, Disk Defragmenter, ScanDisk and its repair, drives, Properties with Details, chess engine and window |
 | 10 XCODE9 | 64 KB | help, FreeCell, Hearts, Spider Solitaire, start-up check, music player, mini player |
 | 11 XCODE10 | 59 KB | GS Messenger and file transfer, S3M/XM converter, chess opening book, Task Manager, Start menu icons, AppleSqueezer driver switch |
-| 12 Stack | 16 KB | direct page and stack |
+| 12 XCODE11 | 48 KB | CoGS card: driver, Settings > CoGS, network tools of the MS-DOS prompt, CoGS Web in the Internet window |
+| 13 Stack | 16 KB | direct page and stack |
 
 Code in a code bank runs with the data bank pointing at the main bank; its own variables are reached
 with 24-bit addresses (`LDAL`, `STAL` … macros in `app.s`). The linker lists those operands like far
@@ -851,7 +852,9 @@ The network layer exposes one small API (`net_start`, `resolve`, `tcp_open`, `tc
 
 - **W5100**: talks to the WIZnet chip's registers directly, does DHCP and DNS over UDP, and uses
   socket 0 for TCP. Socket 1 serves UDP and the FTP data connection.
-- **CoGS**: a command interface to the card's Raspberry Pi Pico 2 W, with TLS on the card.
+- **CoGS**: a command interface to the card's Raspberry Pi Pico 2 W, with TLS on the card. The card
+  sends the frames of all sockets through one queue, so the driver (`cogsdrv.inc`) keeps what comes
+  for a socket nobody is reading (up to 12 KB) and hands it over when that socket is read.
 - **FujiNet**: SmartPort `NETWORK` device calls (`N:TCP://`, `N:HTTPS://`, `N:SSH://`, `N:FTP://`).
 - **Marinetti**: TCP/IP Toolset (tool `$36`) calls.
 - **Modem**: Hayes `ATDT host:port`, with `NO CARRIER` as the end of data.
@@ -1040,7 +1043,7 @@ Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all O
 | `term.inc`, `vt.inc`, `xfer.inc`, `bbs.inc` | Telnet/IRC, ANSI terminal, file transfer, phone book |
 | `ssh.inc` | SSH |
 | `net.s` | network API and Uthernet II driver |
-| `cogs.inc`, `fujinet.inc`, `mari.inc`, `modem.inc` | other card drivers |
+| `cogs.inc`, `fujinet.inc`, `mari.inc`, `modem.inc` | other card drivers (CoGS: slot search and entries here, the driver itself in `cogsdrv.inc`, XCODE11) |
 | `netdlg.inc`, `ntp.inc` | network dialog, clock sync |
 
 </details>
@@ -1074,6 +1077,8 @@ Every test prints `ok …` lines and finishes with `ALLES OK` (German for "all O
 | `rb.inc`, `mu.inc`, `mm.inc`, `sp.inc` | start-up check, music player, mini player, Spider Solitaire (XCODE9) |
 | `msn.inc`, `msemo.inc`, `mft.inc` | GS Messenger, its 30 smileys (from `tools/mkemo.py`), file transfer (XCODE10) |
 | `cv.inc`, `mufd.inc`, `qm.inc`, `qk.inc`, `asrv.inc` | S3M/XM converter, playback helpers, Task Manager, Start menu icons, AppleSqueezer driver switch (XCODE10) |
+| `cogsdrv.inc`, `doscogs.inc`, `cogspanel.inc`, `cwwin.inc` | CoGS card: driver, MS-DOS prompt tools, Settings > CoGS, pages from the card's engine (XCODE11) |
+| `mkcogsimg.py`, `cogsicon.py` | make an image for owners of a CoGS card from the release image |
 
 </details>
 
@@ -1179,9 +1184,9 @@ The full history is in [docs/README_EN.txt](docs/README_EN.txt) (English) and
   four timers; numbers have three decimals). There is no CSS beyond colours, bold, hiding and centring;
   JPEG/PNG need the wsrv.nl service. Sites made for vintage computers work best: FrogFind, 68k.news,
   wiby.me, textfiles.com.
-- HTTPS needs a CoGS or FujiNet card, or else a proxy. SSH needs a FujiNet. FTP uploads need the
-  Uthernet II, CoGS or Marinetti; the web server, receiving chat messages and the GS Messenger need the
-  Uthernet II, CoGS or Marinetti.
+- HTTPS needs a CoGS or FujiNet card, or else a proxy. SSH needs a FujiNet. FTP uploads and the GS Messenger need the
+  Uthernet II, CoGS or Marinetti; the web server and receiving chat messages need the Uthernet II or
+  Marinetti (a CoGS card does not accept incoming connections).
 - The GS Messenger talks unencrypted over port 6667 and sends files only to other GS Messenger users, one
   at a time, at about 11 KB per minute.
 - E-mail and news passwords are stored in plain text in `*:System:GSOS95.MAIL`, and without a CoGS

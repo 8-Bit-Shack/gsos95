@@ -51,6 +51,7 @@ T = [
  ('dm_tuth', 'Uthernet II (Netzwerk)', 'Uthernet II (network)'),
  ('dm_tscsi', 'SCSI-Karte', 'SCSI card'),
  ('dm_tsp', 'SmartPort-Karte', 'SmartPort card'),
+ ('dm_tcogs', 'CoGS-Karte (Netzwerk, Laufwerke)', 'CoGS card (network, drives)'),
  ('dm_tblk', 'Laufwerkskarte', 'Disk controller card'),
  ('dm_tpas', 'Karte (Pascal-Firmware)', 'Card (Pascal firmware)'),
  ('dm_tnone', 'leer', 'empty'),

@@ -163,7 +163,9 @@ WDEF_ON = 1
         .addr target
         .byte 0
         .pushseg
-  .if FARMODE = 10
+  .if FARMODE = 11
+        .segment "FXL"
+  .elseif FARMODE = 10
         .segment "FXK"
   .elseif FARMODE = 9
         .segment "FXJ"
@@ -190,7 +192,9 @@ WDEF_ON = 1
         .popseg
 .endmacro
 .macro FXSEG
-  .if FARMODE = 10
+  .if FARMODE = 11
+        .segment "FXL"
+  .elseif FARMODE = 10
         .segment "FXK"
   .elseif FARMODE = 9
         .segment "FXJ"
@@ -634,6 +638,15 @@ asr_nomsg:
         JSLF xf_rd_load             ; RAM-Laufwerk wiederherstellen (rdsave.inc)
         JSLF xf_qs_boot             ; Schnellstart: Kopie auf dem RAM-Laufwerk (qs.inc)
         JSLF xf_im_auto         ; 2.1.83: woechentliche Sicherung (drvimg.inc)
+        JSLF xf_cw_undesk           ; the black desktop of xf_cw_desk goes
+        ; CoGS: the card's ROM puts "CoGS Config" in the Control-Apple-Esc menu
+        ; once the Window Manager is started (its sign that the desktop is up).
+        ; GS/OS95 starts it with the first desk accessory; with a CoGS card in
+        ; the machine it is started here, so the CDA is there from startup
+        JSLF xf_cg_boot
+        bcs @nocg
+        jsr desk_init
+@nocg:
         JSLF xf_boot_chime          ; Startklang nur kurz nach dem Einschalten
         JSLF xf_idle_reset
 
@@ -2704,6 +2717,7 @@ draw_taskbar0:
 @up:    BUTTON 2,188,42,11
 @lg:    ICON 6,190,i_startlogo
         TEXT 18,190,t_start,BLACK
+        JSLF xf_cw_qdraw        ; CoGS card and CoGS Web on the disk: its gear first, the row moves right by QLX
         ICON 49,189,i_qcomp     ; Schnellstart: Arbeitsplatz, Einstellungen, Ausfuehren
         ICON 61,189,i_qset
         ICON 73,189,i_qrun
@@ -2713,6 +2727,7 @@ draw_taskbar0:
         ICON 121,189,i_qdesk
         FILL 132,188,1,11,DKGRAY
         FILL 133,188,1,11,WHITE
+        stz DXO
         BEVEL 256,188,62,11,DKGRAY,WHITE ; Infobereich: Musik, Netzwerk, Uhr
         FILL 257,189,60,9,GRAY  ; 2.1.92: ohne schwarze Innenlinie
         jsr draw_tray
@@ -2903,7 +2918,7 @@ titles: .word 0,ti_1,ti_2,ti_3,ti_4,ti_5,ti_6,ti_7,ti_8,ti_9,ti_10,ti_11,ti_12,t
 titles_en: .word 0,ti_1_en,ti_2_en,ti_3_en,ti_4_en,ti_5_en,ti_6_en,ti_7_en,ti_8_en,ti_9_en,ti_10_en,ti_11_en,ti_12_en,ti_13_en,ti_14_en,ti_15_en,ti_16_en,ti_17_en,ti_18_en,ti_19_en,ti_20_en,ti_21_en,ti_22_en,ti_23_en,ti_24_en,ti_25_en,ti_26_en,ti_27_en,ti_28_en,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28
 
 ; ================= Fenster =================
-wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg   ; 2.2.2: 67 Beschleuniger; 2.1.98: 65, 66 Messenger; 2.1.84: 55-60 (g9.inc, X5), 2.1.85: 61, 2.1.89: 62, 2.1.90: 63, 64
+wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg   ; 2.2.2: 67 Beschleuniger; 2.1.98: 65, 66 Messenger; 2.1.84: 55-60 (g9.inc, X5), 2.1.85: 61, 2.1.89: 62, 2.1.90: 63, 64
 wc_mine: JSLF xf_mine_draw
         rts
 wc_web: JSLF xf_web_draw
@@ -3927,6 +3942,7 @@ go_up:
 
 ; ---------- Programm starten (GS/OS Quit mit Ruecksprung) ----------
 launch:
+        JSLF xf_cw_desk         ; CoGS Web comes and goes over a black desktop
         JSLF xf_tp_launch       ; 2.1.81: Tempo pro Programm (tp.inc)
         lda #6                  ; Protokoll: Programm starten, dann ENDE
         ldx #$FFFF
@@ -4220,7 +4236,9 @@ on_click:
         lda MY                  ; Schnellstart-Symbole neben dem Start-Knopf
         cmp #188
         bcc @noq
-        lda MX
+        JSLF xf_cw_qclick       ; the gear: CoGS Web starts (C=1). Else A = MX less QLX
+        bcc *+3
+        rts
         cmp #47
         bcc @noq
         cmp #131
@@ -4754,6 +4772,7 @@ shutdown:
         .include "x8.s"
         .include "x9.s"
         .include "x10.s"
+        .include "x11.s"
         .include "tramp.s"
 
 code_end:
@@ -5204,6 +5223,7 @@ ACTW:     .res 2
 slotuse:  .res NSLOT*2
 ORGDEP:   .res 2
 SDXO:     .res 2
+QLX:      .res 2                ; room in front of the quick-launch row (0, or 12 for the CoGS Web gear)
 SDYO:     .res 2
 CLIPR:    .res 2
 WAITOFF:  .res 2

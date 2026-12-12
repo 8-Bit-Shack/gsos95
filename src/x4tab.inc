@@ -209,7 +209,9 @@ tb_save:
         rts
 ; Reiter A zurueckholen: Seite, Verlauf; danach wie beim Zurueck (Bilder neu)
 tb_load:
-        JSLF xf_bro_rst         ; Skripte, Lauftext usw. gehoeren zur alten Seite
+        pha                     ; (xf_bro_rst kommt mit A = 0 zurueck: ohne das hier
+        JSLF xf_bro_rst         ; kam immer Reiter 1) Skripte, Lauftext usw. gehoeren zur alten Seite
+        pla
         asl
         asl
         STAL TBSLOT

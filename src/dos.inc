@@ -504,12 +504,14 @@ dos_cmds:
         .byte 2,"CD",5,"CHDIR",3,"CLS",5,"COLOR",4,"DATE",5,"DATUM",3,"DIR",4,"ECHO"
         .byte 4,"EXIT",4,"HELP",5,"HILFE",1,"?",3,"MEM",4,"TIME",4,"ZEIT",4,"TYPE",3,"VER"
         .byte 3,"WIN",6,"FORMAT",3,"DEL",5,"ERASE",4,"COPY",2,"MD",5,"MKDIR",2,"RD",5,"RMDIR"
-        .byte 3,"REN",4,"MOVE",4,"PING",8,"NSLOOKUP",8,"IPCONFIG",8,"WINIPCFG",6,"FINGER",5,"WHOIS",4,"DICT",4,"CURL",6,"WETTER",7,"WEATHER",4,"WIKI",4,"NEWS",6,"TELNET",3,"FTP",0
+        .byte 3,"REN",4,"MOVE",4,"PING",8,"NSLOOKUP",8,"IPCONFIG",8,"WINIPCFG",6,"FINGER",5,"WHOIS",4,"DICT",4,"CURL",6,"WETTER",7,"WEATHER",4,"WIKI",4,"NEWS",6,"TELNET",3,"FTP"
+        .byte 7,"TRACERT",10,"TRACEROUTE",7,"PORTCHK",6,"TCPING",4,"MYIP",7,"NETTEST",0
 dos_jt: .addr d_cd, d_cd, d_cls, d_color, d_date, d_date, d_dir, d_echo
         .addr d_exit, d_help, d_help, d_help, d_mem, d_time, d_time, d_type, d_ver
         .addr d_win, d_fmt, d_deny, d_deny, d_deny, d_deny, d_deny, d_deny, d_deny
-        .addr d_deny, d_deny, d_ping, d_nslook, d_ipcfg, d_ipcfg, d_finger, d_whois, d_dict
+        .addr d_deny, d_deny, c4_ping, c4_nslook, c4_ipcfg, c4_ipcfg, d_finger, d_whois, d_dict
         .addr d_curl, d_wetter, d_wetter, d_wiki, d_news, d_telnet, d_ftp
+        .addr c4_tracert, c4_tracert, c4_port, c4_port, c4_myip, c4_nettest
 
 ; ---------- einfache Befehle ----------
 d_ver:  lda #DS_VER
@@ -520,7 +522,10 @@ d_fmt:  lda #DS_FMT
         jmp d_msg
 d_deny: lda #DS_DENY
         jmp d_msg
-d_help: lda #DS_HELP1
+d_help: JSLF xf_c_helpq         ; CoGS: HELP NET (doscogs.inc, X11)
+        bcc *+3
+        rts
+        lda #DS_HELP1
         jsr d_msg
         lda #DS_HELP2
         jsr d_msg
@@ -1186,4 +1191,5 @@ DSBUF_:   .res 256
         .include "dosnet.inc"
         .include "dosweb.inc"
         .include "pro.inc"
+        .include "doscogs4.inc"       ; CoGS: Sprungstellen zu den Netzwerkbefehlen der Karte (doscogs.inc, X11)
         .include "dosstr.inc"

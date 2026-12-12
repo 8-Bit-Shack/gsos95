@@ -612,11 +612,15 @@ S2I:    .res 2
 sg_icon:   .addr i_tfold, i_tfold, i_tfold, i_tfold, i_tfold, i_qcomp
 sg_text:   .addr ws_gtools, ws_gsys, ws_ginet, ws_ggames, ws_gext
 sg_text_en: .addr ws_gtools_en, ws_gsys_en, ws_ginet_en, ws_ggames_en, ws_gext_en
-sg_n:      .byte 6, 10, 11, 9, 6
-sg_first:  .byte 0, 6, 16, 27, 36
-si_icon:   .addr i_mcalc, i_mcd, i_mpaint, i_medit, 10, 11, i_mdos, 15, 1, i_mdisk, 2, 3, 4, 5, 6, 7, i_qweb, i_qterm, i_mmail, i_mnews, i_marc, 17, i_mwx, 16, i_mchat, i_mnet, 20, i_qmine, i_msol, i_mfcell, i_mheart, i_mpin, i_mspid, i_mski, i_mship, 9, 19, 12, 8, 18, 13, 14   ; 2.1.97: jedes Programm sein eigenes Symbol
-si_text:   .addr ws_calc, ws_cdp, ws_paint, ws_edit, ws_note, ws_appt, ws_dos, ws_prodos, ws_mon, ws_drv, ws_scan, ws_defrag, ws_dm, ws_find, ws_imgb, ws_task, ws_inet, ws_term, ws_mail, ws_ngrp, ws_arc, ws_news, ws_wx, ws_wsrv, ws_chat, ws_netz, ws_msn, ws_mine, ws_sol, ws_fcell, ws_hearts, ws_pinball, ws_spider, ws_ski, ws_ship, ws_chess, ws_selft, ws_logv, ws_music, ws_lupe, ws_ztab, ws_dsgn
-si_text_en: .addr ws_calc_en, ws_cdp_en, ws_paint_en, ws_edit_en, ws_note_en, ws_appt_en, ws_dos_en, ws_prodos_en, ws_mon_en, ws_drv_en, ws_scan_en, ws_defrag_en, ws_dm_en, ws_find_en, ws_imgb_en, ws_task_en, ws_inet_en, ws_term_en, ws_mail_en, ws_ngrp_en, ws_arc_en, ws_news_en, ws_wx_en, ws_wsrv_en, ws_chat_en, ws_netz_en, ws_msn_en, ws_mine_en, ws_sol_en, ws_fcell_en, ws_hearts_en, ws_pinball_en, ws_spider_en, ws_ski_en, ws_ship_en, ws_chess_en, ws_selft_en, ws_logv_en, ws_music_en, ws_lupe_en, ws_ztab_en, ws_dsgn_en
+; CoGS Web (*:CoGS.Web, cwrun.inc) is the last entry of Internet. It is
+; only shown with a CoGS card in the machine and the program on the disk
+; (QLX, the same test as the gear in the taskbar)
+SG_INET = 2
+sg_n:      .byte 6, 10, 12, 9, 6
+sg_first:  .byte 0, 6, 16, 28, 37
+si_icon:   .addr i_mcalc, i_mcd, i_mpaint, i_medit, 10, 11, i_mdos, 15, 1, i_mdisk, 2, 3, 4, 5, 6, 7, i_qweb, i_qterm, i_mmail, i_mnews, i_marc, 17, i_mwx, 16, i_mchat, i_mnet, 20, 30, i_qmine, i_msol, i_mfcell, i_mheart, i_mpin, i_mspid, i_mski, i_mship, 9, 19, 12, 8, 18, 13, 14   ; 2.1.97: jedes Programm sein eigenes Symbol
+si_text:   .addr ws_calc, ws_cdp, ws_paint, ws_edit, ws_note, ws_appt, ws_dos, ws_prodos, ws_mon, ws_drv, ws_scan, ws_defrag, ws_dm, ws_find, ws_imgb, ws_task, ws_inet, ws_term, ws_mail, ws_ngrp, ws_arc, ws_news, ws_wx, ws_wsrv, ws_chat, ws_netz, ws_msn, ws_cweb, ws_mine, ws_sol, ws_fcell, ws_hearts, ws_pinball, ws_spider, ws_ski, ws_ship, ws_chess, ws_selft, ws_logv, ws_music, ws_lupe, ws_ztab, ws_dsgn
+si_text_en: .addr ws_calc_en, ws_cdp_en, ws_paint_en, ws_edit_en, ws_note_en, ws_appt_en, ws_dos_en, ws_prodos_en, ws_mon_en, ws_drv_en, ws_scan_en, ws_defrag_en, ws_dm_en, ws_find_en, ws_imgb_en, ws_task_en, ws_inet_en, ws_term_en, ws_mail_en, ws_ngrp_en, ws_arc_en, ws_news_en, ws_wx_en, ws_wsrv_en, ws_chat_en, ws_netz_en, ws_msn_en, ws_cweb_en, ws_mine_en, ws_sol_en, ws_fcell_en, ws_hearts_en, ws_pinball_en, ws_spider_en, ws_ski_en, ws_ship_en, ws_chess_en, ws_selft_en, ws_logv_en, ws_music_en, ws_lupe_en, ws_ztab_en, ws_dsgn_en
         .popseg
 
 ; Symbol A links in der Zeile (RY), Text danach (SX/SY)
@@ -636,7 +640,11 @@ ss_icon:
         bcs @k10
         JSLF xf_ss_kicon
         bra @bx
-@k10:   JSLF xf_ss_kicon10
+@k10:   cmp #30                 ; 30: the gear of CoGS Web (bank X11)
+        bne @k1x
+        JSLF xf_cw_icon
+        bra @bx
+@k1x:   JSLF xf_ss_kicon10
         bra @bx
 @bl:    CALL blit4
 @bx:    lda RX
@@ -690,7 +698,12 @@ s2_open:
         tax
         lda sg_n,x
         and #$00FF
-        sta S2N
+        cpx #SG_INET
+        bne @nq
+        ldy QLX                 ; no CoGS Web to start: the group ends before it
+        bne @nq
+        dec a
+@nq:    sta S2N
         lda sg_first,x
         and #$00FF
         sta S2A
@@ -925,7 +938,9 @@ s2_action:
         asl
         tax
         jmp (@t,x)
-@t:     .addr @calc, @cd, @paint, @edit, @note, @appt, @dos, @pdos, @mon, @drv, @scan, @dfr, @dm, @find, @imgb, @task, @web, @term, @mail, @ngrp, @arc, @news, @wx, @wsrv, @chat, @netz, @msn, @mine, @sol, @fc, @hc, @pb, @sp, @sf, @ship, @chess, @selft, @logv, @music, @lupe, @ztab, @dsgn
+@t:     .addr @calc, @cd, @paint, @edit, @note, @appt, @dos, @pdos, @mon, @drv, @scan, @dfr, @dm, @find, @imgb, @task, @web, @term, @mail, @ngrp, @arc, @news, @wx, @wsrv, @chat, @netz, @msn, @cweb, @mine, @sol, @fc, @hc, @pb, @sp, @sf, @ship, @chess, @selft, @logv, @music, @lupe, @ztab, @dsgn
+@cweb:  JSLF xf_cw_start
+        rts
 @calc:  JSLF xf_calc_open
         rts
 @cd:    JSLF xf_cd_open

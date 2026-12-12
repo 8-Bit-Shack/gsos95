@@ -211,6 +211,10 @@ about_cmd:
 @nz:    lda FVK
         cmp #'e'                ; about:email (Bank X5)
         bne @ne
+        lda UN                  ; (about:engine is the CoGS card's home page, cwwin.inc.
+        cmp #'n'                ; With no card it is the start page)
+        bne *+5
+        jmp @std
         JSLF xf_mail_cmd
         rts
 @ne:    cmp #'l'                ; about:lz... Lesezeichen (XCODE4)

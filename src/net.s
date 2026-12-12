@@ -254,6 +254,81 @@ xf_wd_chars:    jsr wd_chars
         rtl
 xf_net_esc:     jsr net_esc
         rtl
+; C=0: there is a CoGS card in the machine (register reads only)
+xf_cg_there:
+        jsr cg_find
+        rtl
+; Device Manager: is the card in slot A a CoGS card? C=0 yes. Three register
+; reads; the slot and card the network uses stay as they are. Slot 6 is
+; not read (the IWM answers there)
+xf_cg_at:
+        cmp #6
+        beq @no6
+        tax
+        lda NCSLOT
+        pha
+        lda NSLOTX
+        pha
+        stx NCSLOT
+        jsr cg_probe
+        pla
+        sta NSLOTX
+        pla
+        sta NCSLOT
+        rtl
+@no6:   sec
+        rtl
+; the same at startup (app.s). With another card chosen in Settings > Network
+; no slot is read: C=1
+xf_cg_boot:
+        lda NCSEL
+        beq @f
+        cmp #NC_COGS
+        bne @no
+@f:     jsr cg_find
+        rtl
+@no:    sec
+        rtl
+; ---------- the CoGS panel (cogspanel.inc) ----------
+; C=0: there is a CoGS card and the panel may talk to it. C=1: A=1 no card
+; (or no memory for the buffer bank), A=2 the network runs on another card
+xf_pn_card:
+        jsr net_mem
+        bcs @no
+        lda NSTATE
+        beq @f
+        lda NCARD
+        cmp #NC_COGS
+        beq @ok
+        lda #2
+        sec
+        rtl
+@f:     jsr net_load
+        jsr cg_find
+        bcs @no
+@ok:    clc
+        rtl
+@no:    lda #1
+        sec
+        rtl
+; after a Wi-Fi join: if the network was started on the CoGS card, start it
+; again so the addresses, the tray symbol and the browser follow the new network
+xf_pn_netup:
+        lda NCARD
+        cmp #NC_COGS
+        bne @r
+        stz NSTATE
+        jsr net_start
+@r:     rtl
+; NT_S (seconds since 1904, local time) -> NT_Y, NT_M (0..11), NT_D, NT_H, NT_MI
+xf_nt_split:
+        jsr nt_date
+        rtl
+; NT_S -> the IIgs clock
+xf_nt_write:
+        jsr nt_date
+        jsr nt_wr
+        rtl
 xf_net_tick:    jsr t_now
         rtl
 xf_net_ld:      jsr net_load        ; beim Start: NPREF aus GSOS95.NET
@@ -702,8 +777,10 @@ net_esc:
         lda EVREC+2
         and #$007F
         cmp #$1B
+        beq @esc
+        cmp #$03                ; Ctrl-C stops too (PING -t in the MS-DOS prompt)
         bne @n
-        lda #1
+@esc:   lda #1
         sta NABORT
 @y:     lda #NE_ABRT
         sta NERR
