@@ -6,6 +6,12 @@ xf_act_eject:
 xf_dblclick:
         jsr dblclick
         rtl
+xf_eject_dev:                   ; 2.4.4: Geraet A auswerfen, C=1 Fehler
+        sta dctl_pb+2
+        GSOS $202E,dctl_pb
+        bcs *+4
+        stz VOLOK
+        rtl
 xf_open_doc:
         jsr open_doc
         rtl

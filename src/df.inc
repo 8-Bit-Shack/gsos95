@@ -31,6 +31,9 @@ xf_xl_run:
 df_go:  lda #$FFFF
         STAL DFLC
         lda #0
+        STAL DFEW               ; 2.3.0
+        STAL DFEB
+        STAL DFEC
         STAL DFVBAD
         STAL DFMOV
         STAL DFSKP
@@ -88,6 +91,9 @@ df_go:  lda #$FFFF
 @cp:    jsr df_comp             ; 2.2.2: Luecken von vorn auffuellen
         lda #0
         STAL DFMODE
+        JSLF xf_ui_dfagain      ; 2.4.8: nach dem Zusammenschieben passt oft mehr am Stueck -
+        bcc @fin                ; noch eine Runde, solange sich etwas bewegt (ui12.inc)
+        jmp @q
 @fin:   LDAL DFHN+2
         pha
         LDAL DFHN
@@ -296,6 +302,8 @@ df_comp:
 @h0:    jsr df_hole
         bcs @x
         JSLF xf_df_pg2
+        JSLF xf_ui_dfpre        ; 2.4.9: "ausfuehrlich" rueckt immer zuerst nach (ui12.inc)
+        bcc @hl
         lda #0                  ; groesste passende Datei dahinter
         STAL DFBN
         STAL DFCI
@@ -335,8 +343,10 @@ df_comp:
         STAL DFCI
         LDAL DFHB
         bra @mv
-@nx:    LDAL DFHB                ; Datei direkt hinter der Luecke
-        clc
+@nx:    JSLF xf_ui_dfslide      ; 2.4.8: zuerst Block fuer Block nach vorn ruecken (ui12.inc)
+        bcc @hl2
+        LDAL DFHB                ; ging nicht (grosser Datentraeger, Baumdatei): Datei dahinter
+        clc                      ; woandershin, damit die Luecke waechst
         ADCL DFHL
         STAL DFCK
         LDAL DFTN
@@ -359,12 +369,12 @@ df_comp:
 @mv:    STAL DFTGB
         jsr df_tmov
         bcs @sk
+        JSLF xf_ui_dfmapf       ; 2.4.9: Besitzerkarte nachfuehren (ui12.inc)
         jmp @hl
 @sk:    LDAL DFHB                ; Luecke nicht fuellbar: dahinter weiter
         clc
         ADCL DFHL
         STAL DFHS
-        bra @hl2
 @hl2:   jmp @hl
 ; Eintrag DFCJ: Y = Lage im Griff, A = Schluesselblock
 df_tent:
@@ -514,6 +524,14 @@ df_p:   phx
         rts
 
 ; Block A nach Griff+X lesen / schreiben. C=1 Fehler
+xf_df_rd: jsr df_rd             ; 2.4.8: fuer das blockweise Ruecken in ui12.inc
+        rtl
+xf_df_wr: jsr df_wr
+        rtl
+xf_df_wbm: jsr df_wbm
+        rtl
+xf_df_esc: jsr df_esc
+        rtl
 df_rd:  pha
         lda #$202F
         jmp df_io
@@ -562,11 +580,7 @@ df_live:
         cmp #SK_N
         bcs @h
         STAL SKI
-        tax
-        lda #2
-        sep #$20
-        STALX SKC
-        rep #$20
+        JSLF xf_ui_dfst         ; 2.4.8: Zustand aus der Tabelle (frei / teilweise / belegt)
         lda #0
         jsr sk_cell
 @h:     LDAL DFLN
@@ -608,6 +622,12 @@ df_vcmp:
         clc
         rts
 @bad:   INCL DFVBAD
+        lda #'V'                ; 2.3.0: geschrieben, aber zurueckgelesen steht etwas anderes da
+        STAL DFEW
+        LDAL DFPB+12
+        STAL DFEB
+        lda #0
+        STAL DFEC
         sec
         rts
 df_wr0: pha
@@ -635,7 +655,21 @@ df_io:  STAL DFCALL
         LDAL DFCALL
         ldx #DFPB
         jsr x8_gsos
-        rts
+        bcc @ok
+        pha                     ; 2.3.0: Ursache merken - die Meldung zeigt Art, Block und Fehlernummer
+        STAL DFEC
+        LDAL DFPB+12
+        STAL DFEB
+        LDAL DFCALL
+        cmp #$2030
+        beq @w
+        lda #'L'
+        bra @s
+@w:     lda #'S'
+@s:     STAL DFEW
+        pla
+        sec
+@ok:    rts
 
 ; Belegungstabelle lesen (DFNB Bloecke ab DFBM0 nach $0000) bzw. schreiben
 df_rbm: lda #$202F
@@ -717,6 +751,7 @@ df_setused:
         rep #$20
         rts
 df_setfree:
+        JSLF xf_ui_dffr         ; 2.4.8: Karte folgt auch dem Freigeben
         jsr df_bit
         STAL DFT
         jsr df_p
@@ -792,6 +827,7 @@ df_zero:
 ; dann je Gabel Index (bzw. Hauptindex, Teilindex, Daten). Erst zaehlen und
 ; pruefen, ob sie schon zusammenhaengt.
 df_file:
+        JSLF xf_ui_dffile       ; 2.4.9: Restzeit (ui12.inc)
         LDAL DFSTY
         STAL DFFST
         LDAL DFKEY
@@ -1602,6 +1638,9 @@ DFLN:   .res 2
 DFSKP:  .res 2
 DFERR:  .res 2
 DFAB:   .res 2
+DFEW:   .res 2                  ; 2.3.0: Ursache des Abbruchs: 'S' schreiben, 'L' lesen, 'V' Vergleich, 0 = Eintrag passt nicht
+DFEB:   .res 2                  ;         Block
+DFEC:   .res 2                  ;         GS/OS-Fehlernummer
 DFMODE: .res 2
 DFFRG:  .res 2
 DFPASS: .res 2

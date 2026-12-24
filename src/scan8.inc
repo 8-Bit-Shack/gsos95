@@ -90,6 +90,8 @@ sk_read:
         bcc @c2
         lda #1
         STAL SKEST
+        lda #0
+        STAL SKRE
         LDAL LWSEL
         jsr lw_rec
         LDAL LWQ
@@ -309,7 +311,22 @@ sk_est: lda #1
 @gx:    rts
 
 ; Block A lesen nach SKBUF. C=1 Fehler
-sk_blk: STAL SKPB+12
+sk_blk: STAL SKPB+12            ; 2.4.6: bis zu drei Versuche (Diskette: "gewechselt" beim ersten Zugriff)
+        lda #3
+        STAL SKTRY
+@t:     jsr sk_blk1
+        bcs *+3
+        rts
+        STAL SKRE               ; Fehlernummer fuer die Meldung
+        LDAL SKTRY
+        dec a
+        STAL SKTRY
+        bne @t
+        sec
+        rts
+SKTRY:  .res 2
+SKRE:   .word 0
+sk_blk1:
         lda #0
         STAL SKPB+14
         STAL SKPB+10
@@ -328,6 +345,29 @@ sk_blk: STAL SKPB+12
         lda #$202F              ; DRead
         ldx #SKPB
         jmp y8_gsos
+sk_rderr:                       ; "nicht lesbar: $" + Fehlernummer A
+        pha
+        lda #sk_d6b
+        ldx #sk_d6b_en
+        jsr u8_sl
+        lda 1,s
+        xba
+        jsr sk_hx2
+        pla
+sk_hx2: pha                     ; A (Low-Byte) als zwei Hex-Ziffern
+        lsr
+        lsr
+        lsr
+        lsr
+        jsr @n
+        pla
+@n:     and #$000F
+        cmp #10
+        bcc *+5
+        adc #6
+        clc
+        adc #'0'
+        jmp u8_ch
 sk_bp:  lda #SKBUF
         jmp y8_kb
 
@@ -392,8 +432,10 @@ sk_draw:
         ldy #2
         jsr sk_leg
         LDAL SKEST
-        beq @ne
-        lda #WX+180
+        bne @es
+        JSLF xf_ui_sklg         ; 2.4.8: grau = hinter dem Ende des Datentraegers (ui12.inc)
+        bra @ne
+@es:    lda #WX+180
         sta SX
         lda #SK_GY+SK_NR*7+3
         sta SY
@@ -506,6 +548,8 @@ sk_cell:
         LDALX sk_ccol
         and #$00FF
 @f:     jmp y8_fill
+xf_sk_cell: jsr sk_cell          ; 2.4.8
+        rtl
 sk_ccol: .byte WHITE, TEAL, NAVY
 sk_hcol: .byte 10, 7, YELLOW
 
@@ -538,6 +582,9 @@ sk_stat:
         tax
 @s:     LDAL SKASK              ; 2.1.84: Rueckfrage
         beq @s1
+        JSLF xf_ui_skask
+        bcc *+5
+        jmp @y
         lda #sk_ask
         ldx #sk_ask_en
         jsr u8_sl
@@ -570,7 +617,8 @@ sk_stat:
         beq *+5
         jmp @y
         LDAL SKDONE
-        beq @v
+        bne *+5
+        jmp @v
         LDAL SKREP              ; 2.1.82: nach dem Reparieren
         beq @nrp
         jsr u8_clr
@@ -580,7 +628,13 @@ sk_stat:
         ldx #sk_s9_en
         jsr u8_sl
         jmp @y
-@rok:   lda #sk_s7
+@rok:   LDAL SKFN               ; 2.4.7: nichts geaendert (beim erneuten Lesen war alles in Ordnung)
+        bne @rk2
+        lda #sk_s11
+        ldx #sk_s11_en
+        jsr u8_sl
+        jmp @y
+@rk2:   lda #sk_s7
         ldx #sk_s7_en
         jsr u8_sl
         LDAL SKFN
@@ -589,7 +643,7 @@ sk_stat:
         lda #sk_s8
         ldx #sk_s8_en
         jsr u8_sl
-        bra @y
+        brl @y
 @nrp:   jsr sk_nerr
         bne @nr2
         LDAL SKUNK              ; 2.1.94: keine Fehler, aber nicht alles gelesen
@@ -602,7 +656,14 @@ sk_stat:
         jmp @y
 @nr2:
         pha
+        LDAL SDRE               ; 2.4.7: die Zahlen stammen von einem Lesefehler
+        beq @nr3
+        pla
         jsr u8_clr
+        LDAL SDRE
+        jsr sk_rderr
+        jmp @y
+@nr3:   jsr u8_clr
         lda #sk_s5
         ldx #sk_s5_en
         jsr u8_sl
@@ -758,6 +819,7 @@ sk_pgs2:
         beq @r
         bcc @r
         STAL SKP
+        JSLF xf_ui_dftm
         lda #SKKIND             ; nur wenn das Fenster oben liegt
         jsr x8_istop
         bcc @r
@@ -872,7 +934,10 @@ sk_click:
         jmp sk_run
 @c:     CALL close_win
         rts
-sk_key: LDAL SKASK              ; 2.1.84: Rueckfrage "vorher sichern?"
+sk_key: JSLF xf_ui_skkey        ; 2.4.9: schnell/ausfuehrlich, Restzeit (ui12.inc)
+        bcc *+3
+        rts
+        LDAL SKASK              ; 2.1.84: Rueckfrage "vorher sichern?"
         beq @k
         lda KEYC
         ora #$20
@@ -925,17 +990,9 @@ sk_key: LDAL SKASK              ; 2.1.84: Rueckfrage "vorher sichern?"
         lda #2
         bra @as
 @fx:    lda #1
-@as:    pha
-        lda #0                  ; 2.1.94: jedes Mal fragen
-        bne @nq
-        pla
-        STAL SKASK
+@as:    STAL SKASK              ; 2.1.94: jedes Mal fragen
         CALL redraw_win
         rts
-@nq:    pla
-        cmp #1
-        beq sk_fix
-        jmp sk_run
 
 ; 2.1.82: R nach der Pruefung: gefundene Fehler beheben
 sk_fix: LDAL SKM
@@ -959,6 +1016,8 @@ sk_fix: LDAL SKM
         STAL SKPGW
         jsr sk_stat
         JSLF xf_sk_fix
+        lda #SK_W-16            ; 2.4.7: Balken am Ende voll
+        STAL SKP
         lda #1
         STAL SKREP
         lda #2
@@ -976,6 +1035,8 @@ sk_fix: LDAL SKM
 ; ---------- Ablauf (Start) ----------
 sk_run: lda #0
         STAL SKREP
+        STAL SKDONE             ; 2.4.8: alten Bericht wegnehmen, Raster frisch zeichnen
+        CALL redraw_win
         lda #1
         STAL SKST
         LDAL SKM
@@ -1077,9 +1138,11 @@ kf_run: LDAL SKEST              ; nicht ProDOS
 kf_stat:
         LDAL SKM
         cmp #2
-        bne @n
+        beq *+5
+        jmp @n
         LDAL SKDR
-        beq @n
+        bne *+5
+        jmp @n
         cmp #2                  ; 2.1.97: nichts verschoben -> eigener Text
         bne @k
         LDAL DFMOV
@@ -1088,8 +1151,16 @@ kf_stat:
         lda #sk_d8
         ldx #sk_d8_en
         jsr u8_sl
-        bra @y
-@k:     LDAL SKDR
+        jmp @y
+@k:     LDAL SKDR               ; 2.4.6: ProDOS, aber nicht lesbar: Fehlernummer zeigen
+        cmp #4
+        bne @k2
+        LDAL SKRE
+        beq @k2
+        LDAL SKRE
+        jsr sk_rderr
+        jmp @y
+@k2:    LDAL SKDR
         dec a
         asl
         tax
@@ -1100,6 +1171,29 @@ kf_stat:
 @de:    LDALX kf_tt
 @t:     jsr u8_s
         LDAL SKDR
+        cmp #5                  ; 2.3.0: Abbruch: " (S 1234/39)" = Art, Block, Fehlernummer
+        bne @nab
+        lda #' '
+        jsr u8_ch
+        lda #'('
+        jsr u8_ch
+        LDAL DFEW
+        bne *+5
+        lda #'E'
+        jsr u8_ch
+        lda #' '
+        jsr u8_ch
+        LDAL DFEB
+        ldx #0
+        jsr u8_num
+        lda #'/'
+        jsr u8_ch
+        LDAL DFEC
+        ldx #0
+        jsr u8_num
+        lda #')'
+        jsr u8_ch
+@nab:   LDAL SKDR
         cmp #2
         bne @y
         LDAL DFMOV

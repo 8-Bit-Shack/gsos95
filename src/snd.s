@@ -9,6 +9,15 @@ xf_boot_chime:  jsr boot_chime
 xf_snd_down:    jsr snd_down
                 rtl
 xf_idle_reset:  jsr idle_reset
+                lda TMP                 ; 2.4.4: Hinweisschild weg, bevor die Eingabe etwas zeichnet
+                pha                     ; (die Hauptschleife haelt in TMP/TMP2 die neue Mauslage)
+                lda TMP2
+                pha
+                JSLF xf_tip_off
+                pla
+                sta TMP2
+                pla
+                sta TMP
                 rtl
 xf_idle_check:  jsr idle_check
                 rtl
@@ -214,6 +223,7 @@ saver:
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         bne @end
         lda EVREC+12

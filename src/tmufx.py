@@ -51,7 +51,7 @@ for name, ticks in (('FX4.MOD', 420), ('FX6.MOD', 200), ('FX8.MOD', 200), ('FX15
     F[':SYSTEM.DISK:MUSIK:' + name] = data
     FS.setdefault(':SYSTEM.DISK:MUSIK', []).append((name, 0x06))
     play(':SYSTEM.DISK:MUSIK:' + name)
-    reg.clear()
+    for k in [k for k in reg if k >= 0xE0 or (k & 31) != 30]: del reg[k]      # 2.3.0: der Zeitgeber (Oszillator 30) bleibt
     ref = Ref(data, vol=v9('MUVOL'))
     check(v9('MUON') == 1 and v9('MUERR') == 0, '%s laedt (ON %d ERR %d Kanaele %d, Halbieren %d)' % (name, v9('MUON'), v9('MUERR'), v9('MUNCH'), v9('MUHALF')))
     check(v9('MUNCH') == ref.nch and v9('MUHALF') == ref.half and v9('MUO0') == ref.o0, '%s: Kopf wie Referenz (%d/%d, %d/%d)' % (name, v9('MUNCH'), ref.nch, v9('MUHALF'), ref.half))

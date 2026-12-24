@@ -1034,6 +1034,7 @@ nd_msgs:
         ldy #WY+ND_H-20
         jsr nd_text
         BUTTON WX+WW-136,WY+ND_H-24,60,15
+        DEFBTN
         TEXTC WX+WW-106,WY+ND_H-20,t_ok,BLACK
         BUTTON WX+WW-70,WY+ND_H-24,62,15
         TEXTC WX+WW-39,WY+ND_H-20,t_abbr,BLACK

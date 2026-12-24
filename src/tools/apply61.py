@@ -10,7 +10,7 @@
 #
 # Nicht angefasst: START.GS.OS (GS/OS95-Bootbild, sys/START.GS.OS.95; 6.1 hat darin seit
 # Build 17 nur die Build-Nummer geaendert), PRODOS (sys/PRODOS.95), DOS3.3.FST
-# (Brutal-Deluxe-Version mit Formatieren), HFS*.FST (1.04b; nur Pruefung auf F-16).
+# (Version mit Formatieren), HFS*.FST (1.04b; nur Pruefung auf F-16).
 #
 # Die 6.1-Werkzeuge lesen das Aussehen aus dem Battery RAM ($5E Bits 5-7, $5F Flamme);
 # an jeder dieser neuen Stellen wird fest "Standard" (wie 6.0.1) eingesetzt:

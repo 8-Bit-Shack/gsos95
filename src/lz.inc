@@ -115,6 +115,7 @@ lz_gs:  sta LZT
         phx
         lda LZT
         pha
+        CALL bz_io              ; 2.2.7: Zugriff zaehlen (Sanduhr)
         jsl $E100B0
         cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts

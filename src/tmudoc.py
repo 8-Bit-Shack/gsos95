@@ -130,13 +130,13 @@ for L, ls, ll, per, n in ((2000, 700, 1200, 428, 60000), (2000, 0, 0, 428, 9000)
         elif pos >= L:
             tot += 1; good += (v == 0); continue
         cand = set()
-        for d in range(-3, 4):
+        for d in range(-3 - (2 << hf), 4 + (2 << hf)):       # 2.2.9: gemittelt/Zwischenwerte: zwischen den Nachbarn
             q = int(pos) + d
             if ll >= 3 and q >= ls + ll: q = ls + (q - ls) % ll
             if ll >= 3 and q < ls and pos >= ls and k0 is not None: q += ll
             if 0 <= q < L: cand.add((data[q] + 0x80) & 0xFF or 1)
         tot += 1
-        if v in cand: good += 1
+        if cand and min(cand) <= v <= max(cand): good += 1
         elif first_bad is None: first_bad = (k, pos, v)
     pct = 100.0 * good / tot
     check(pct > 97, '%s: %.1f %% der Ausgabe = richtiges Sample an der Position (A size %d res %d f %d / B size %d f %d, erste Abw. %s)'

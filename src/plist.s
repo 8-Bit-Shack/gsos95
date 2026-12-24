@@ -1,12 +1,24 @@
         .segment "XCODE3"
 FARMODE .set 3
 xf_act_restore:
+        pha                     ; 2.4.5: Papierkorb-Bild neu bestimmen
+        lda #0
+        STAL CBINS
+        pla
         jsr act_restore
         rtl
 xf_bin_clear:
+        pha                     ; 2.4.5: Papierkorb-Bild neu bestimmen
+        lda #0
+        STAL CBINS
+        pla
         jsr bin_clear
         rtl
 xf_bin_note:
+        pha                     ; 2.4.5: Papierkorb-Bild neu bestimmen
+        lda #0
+        STAL CBINS
+        pla
         jsr bin_note
         rtl
 xf_doc_note:

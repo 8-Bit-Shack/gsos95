@@ -254,7 +254,15 @@ cv_nch: cmp #5
         bcs @b
         lda #6
         bra @s
-@b:     lda #8
+@b:     cmp #9                  ; 2.2.8: auch 10 und 12
+        bcs @c
+        lda #8
+        bra @s
+@c:     cmp #11
+        bcs @d
+        lda #10
+        bra @s
+@d:     lda #12
 @s:     STAL CVNCH
         rts
 

@@ -5,6 +5,7 @@
 ; ================================================================
 xf_sk_chk:
         lda #0
+        STAL SDRE
         STAL SKFIX
         jsr sd_chk
         rtl
@@ -16,6 +17,8 @@ xf_sk_chk:
 ; wurde (keine ungueltigen Zeiger, keine Doppelbelegung, nichts
 ; uebersprungen), sonst koennten Bloecke ungelesener Teile verloren gehen.
 xf_sk_fix:
+        lda #0
+        STAL SDRE
         lda #1
         STAL SKFIX
         LDAL SKEP
@@ -84,6 +87,7 @@ x7_gsos:
         pha
         LDAL X7GN
         pha
+        CALL bz_io              ; 2.2.7: Zugriff zaehlen (Sanduhr)
         jsl $E100B0
         cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
@@ -531,10 +535,19 @@ sk_blkh:
         lda #512
         STAL SDPB+8
         STAL SDPB+16
-        lda #$202F              ; DRead
+        lda #3                  ; 2.4.7: bis zu drei Versuche (Disketten melden beim ersten
+        STAL SDTRY              ; Zugriff gern einen Fehler)
+@t:     lda #$202F              ; DRead
         ldx #SDPB
         jsr x7_gsos
-        php
+        bcc @k
+        STAL SDRE               ; Fehlernummer fuer die Meldung
+        LDAL SDTRY
+        dec a
+        STAL SDTRY
+        bne @t
+        sec
+@k:     php
         LDAL SKH                ; PSRC wieder auf den Griff
         jsr sk_hptr
         plp
@@ -766,6 +779,8 @@ SKT2:   .res 2
 SKT3:   .res 2
 SKFB:   .res 2
 SKSB:   .res 2
+SDTRY:  .res 2
+SDRE:   .word 0                 ; 2.4.7: letzter Lesefehler der Pruefung (0 = keiner)
 SDPB:   .res 24                 ; DRead/DWrite pCount 6 (bis +21)
 SKMK:   .res 2                  ; 2.1.92: abgehakte Bloecke
 SKFIX:  .res 2                  ; Bit 0/1: reparieren (xf_sk_fix)

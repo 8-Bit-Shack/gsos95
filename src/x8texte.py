@@ -80,6 +80,8 @@ T = [
  ('sk_d8', 'Schon defragmentiert, nichts zu tun.', 'Already defragmented, nothing to do.'),
  ('sk_d5', 'Erst ScanDisk: Fehler beheben (R).', 'Run ScanDisk first and repair (R).'),
  ('sk_d6', 'Nur für ProDOS-Datenträger.', 'ProDOS volumes only.'),
+ ('sk_s11', 'Kein Fehler mehr, nichts geändert.', 'No errors left, nothing changed.'),
+ ('sk_d6b', 'Datenträger nicht lesbar: $', 'Cannot read the disk: $'),
  ('sk_d7', 'Schreibfehler, abgebrochen. ScanDisk!', 'Write error, stopped. Run ScanDisk!'),
  ('sk_tdif', 'Abweichung! Freie Blöcke Tabelle/GS/OS: ', 'Mismatch! Free blocks bitmap/GS/OS: '),
  ('lw_f0', '?', None),

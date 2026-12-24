@@ -400,9 +400,13 @@ wd_overlay:
         dec a
         dec a
         sta RW
+        lda ACTW                ; 2.4.5: gerasterter Verlauf wie bei den eigenen Fenstern
+        pha
         lda WDBC
-        CALL setcolor
-        CALL fillrect
+        sta ACTW
+        JSLF xf_tgrad
+        pla
+        sta ACTW
         lda WDW                 ; Name links in der GS/OS95-Schrift
         clc
         adc #4

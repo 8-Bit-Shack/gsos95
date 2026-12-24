@@ -59,7 +59,7 @@ click(262, 193); idle(4)
 check(w('WIN') == 62, 'Klick auf die Note oeffnet den Mini-Player (WIN %d)' % w('WIN'))
 wr0 = lbl['wrecs'] + (w('NWIN') - 1) * 298
 wx, wy = cpu.rd16(ADDR + wr0 + 2), cpu.rd16(ADDR + wr0 + 4)
-check(wx == 320 - 180 - 2 and wy == 186 - 62 - 1, 'rechts unten ueber der Uhr (%d,%d)' % (wx, wy))
+check(wx == 320 - 180 - 2 and wy == 186 - 76 - 1, 'rechts unten ueber der Uhr (%d,%d)' % (wx, wy))
 render(cpu, '/tmp/mini.png', 3)
 # 2.1.92: grosser Player (war offen, xf_mu_try) ist ausgeblendet
 big = [i for i in range(w('NWIN')) if cpu.rd16(ADDR + lbl['wrecs'] + i * 298) == 57]
@@ -79,8 +79,21 @@ render(cpu, '/tmp/mini_pos.png', 3)
 o0 = v9('MUO0'); nch = v9('MUNCH')
 def vols(): return [reg.get(0x40 + o0 + k, 0) for k in range(2 * nch)]
 check(max(vols()) > 0, 'vorher laut: %s' % vols()[:4])
-# Knopf Pause: WX+6..50, Zeile WY+62-17
-bx, by = wx + 8, wy + 62 - 17 + 4
+# 2.4.4: Lautstaerkeregler ueber den Knoepfen (ui12.inc): Klick setzt die Stufe
+v0 = v9('MUVOL')
+click(wx + 78 + 30 + 3, wy + 76 - 17 - 13 + 4); idle(2)
+check(v9('MUVOL') == 3, 'Regler: Klick auf die vierte Raste -> Lautstaerke 3 (%d)' % v9('MUVOL'))
+click(wx + 78 + 85, wy + 76 - 17 - 13 + 4); idle(2)
+check(v9('MUVOL') == 8, 'ganz rechts: 8 (%d)' % v9('MUVOL'))
+render(cpu, '/tmp/mini_v.png', 3)
+# 2.4.8: Schieber laesst sich ziehen
+yy = wy + 76 - 17 - 13 + 4
+cpu.events += [(0, wx + 78 + 82, yy, 0), (1, wx + 78 + 82, yy, 0)] + [(0, wx + 78 + 82 - 10 * k, yy, 0) for k in range(1, 6)] + [(2, wx + 78 + 32, yy, 0)]
+settle(); idle(2)
+check(v9('MUVOL') == 3, 'Schieber von ganz rechts auf die vierte Raste gezogen (%d)' % v9('MUVOL'))
+click(wx + 78 + 85, yy); idle(2)
+# Knopf Pause: WX+6..50, Zeile WY+76-17
+bx, by = wx + 8, wy + 76 - 17 + 4
 click(bx, by); idle(2)
 check(v9('MUPAU') == 1 and max(vols()) == 0, 'Pause: alle Oszillatoren stumm %s' % vols()[:4])
 p0 = (v9('MUPOS'), v9('MUROW'))

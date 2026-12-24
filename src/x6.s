@@ -248,6 +248,7 @@ x6_gsos:
         phx
         LDAL X6N
         pha
+        CALL bz_io              ; 2.2.7: Zugriff zaehlen (Sanduhr)
         jsl $E100B0
         cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
@@ -374,6 +375,7 @@ x6_bank6:
         .include "sc6.inc"              ; 2.1.90: Schach (Netz)
         .include "fr.inc"
         .include "acw.inc"              ; 2.2.2: Systemsteuerung > Beschleuniger
+        .include "busy.inc"             ; 2.2.6: Sanduhr
 ; Fenster der Bank X7 (Komprimieren)
 shw_draw:  JSLF xf_shw_draw
         rts

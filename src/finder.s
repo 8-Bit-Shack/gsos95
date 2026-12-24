@@ -222,6 +222,7 @@ draw_menubar:
         sec
         sbc #3
         sta MBXT+8
+        JSLF xf_ui_mbar         ; 2.4.4: Kennbuchstaben und drei Knoepfe (ui12.inc)
         ; Aufwaerts-Knopf rechts
         lda MODE
         bne *+5
@@ -260,6 +261,9 @@ menubar_click:
         inx
         cpx #8
         bcc @l
+        JSLF xf_ui_mclick       ; 2.4.4: Knoepfe Ansicht / Loeschen / Eigenschaften
+        bcc *+3
+        rts
         lda MODE
         beq @no
         jsr anc_r
@@ -925,6 +929,7 @@ wc_edit:
         jsr setcolor
         jsr fillrect
         BUTTON WX+WW-136,WY+WH-26,56,15
+        DEFBTN
         TEXTC WX+WW-108,WY+WH-22,t_ok,BLACK
         BUTTON WX+WW-72,WY+WH-26,62,15
         TEXTC WX+WW-41,WY+WH-22,t_abbr,BLACK
@@ -1178,6 +1183,8 @@ confirm_key:
 @r:     rts
 
 confirm_yes:
+        lda #0                  ; 2.4.5: Papierkorb-Bild neu bestimmen
+        STAL CBINS
         jsr win_pop
         jsr show_busy
         lda CONFACT

@@ -1812,6 +1812,7 @@ so_ev:  pea $0000
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         rts
 

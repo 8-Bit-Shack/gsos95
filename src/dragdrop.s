@@ -7,99 +7,11 @@ DGW = 18
 DGH = 16
 
 ; A = Eintrag, der gerade angeklickt wurde (im obersten Explorer)
-drag_entry:
-        sta DGIDX
-        lda MODE
-        bne @ok
-        rts                     ; Laufwerke werden nicht gezogen
-@ok:    lda EVREC+12
-        sta DSX
-        lda EVREC+10
-        sta DSY
-@w:     jsr dg_event
-        lda EVREC
-        cmp #2
-        bne @w1
-        rts                     ; nur geklickt
-@w1:    lda EVREC+12
-        sec
-        sbc DSX
-        bpl @x
-        eor #$FFFF
-        inc a
-@x:     cmp #4
-        bcs @start
-        lda EVREC+10
-        sec
-        sbc DSY
-        bpl @y
-        eor #$FFFF
-        inc a
-@y:     cmp #4
-        bcc @w
-@start: ; Quelle(n) merken: alle markierten Eintraege
-        JSLF xf_sel_list
-        lda SLN
-        bne @sl
-        lda DGIDX
-        sta sellist
-        lda #1
-        sta SLN
-@sl:    ldy #dgents
-        JSLF xf_sel_copy
-        lda SLN
-        sta DGN
-        ldx #pathbuf
-        ldy #dgdir
-        jsr pcopy
-        lda NWIN
-        dec a
-        jsr recaddr
-        sta PB
-        ldy #R_ID
-        lda (PB),y
-        sta DGSRC
-        jsr cur_hide
-        jsr org0
-        jsr dg_pos
-        jsr xor_box
-@loop:  jsr dg_event
-        lda EVREC
-        cmp #2
-        beq @done
-        lda DNX
-        sta DOX
-        lda DNY
-        sta DOY
-        jsr dg_pos
-        lda DNX
-        cmp DOX
-        bne @mv
-        lda DNY
-        cmp DOY
-        beq @loop
-@mv:    lda DNX
-        pha
-        lda DNY
-        pha
-        lda DOX
-        sta DNX
-        lda DOY
-        sta DNY
-        jsr xor_box             ; alten Rahmen weg
-        pla
-        sta DNY
-        pla
-        sta DNX
-        jsr xor_box
-        bra @loop
-@done:  jsr xor_box
-        lda EVREC+12
-        sta MX
-        lda EVREC+10
-        sta MY
-        jsr orgr
+drag_entry:                     ; 2.4.4: die Schleife liegt in Bank X12 (ui12.inc)
+        JSLF xf_ui_drag
+        bcc @r
         jmp drop_at
+@r:     rts
 
 dg_event:
         pea $0000
@@ -108,79 +20,13 @@ dg_event:
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
-        rts
-
-; Rahmenposition aus Mausposition
-dg_pos: lda EVREC+12
-        sec
-        sbc #DGW/2
-        bpl @x
-        lda #0
-@x:     cmp #320-DGW
-        bcc @x2
-        lda #320-DGW
-@x2:    sta DNX
-        lda EVREC+10
-        sec
-        sbc #DGH/2
-        bpl @y
-        lda #0
-@y:     cmp #200-DGH
-        bcc @y2
-        lda #200-DGH
-@y2:    sta DNY
-        rts
-
-; XOR-Rahmen DGW x DGH bei DNX,DNY
-xor_box:
-        stz TMPK
-@h:     lda DNX
-        clc
-        adc TMPK
-        tax
-        ldy DNY
-        jsr xorpix
-        lda DNX
-        clc
-        adc TMPK
-        tax
-        lda DNY
-        clc
-        adc #DGH-1
-        tay
-        jsr xorpix
-        inc TMPK
-        inc TMPK
-        lda TMPK
-        cmp #DGW
-        bcc @h
-        lda #2
-        sta TMPK
-@v:     ldx DNX
-        lda DNY
-        clc
-        adc TMPK
-        tay
-        jsr xorpix
-        lda DNX
-        clc
-        adc #DGW-1
-        tax
-        lda DNY
-        clc
-        adc TMPK
-        tay
-        jsr xorpix
-        inc TMPK
-        inc TMPK
-        lda TMPK
-        cmp #DGH-1
-        bcc @v
         rts
 
 ; ---------- Ablegen bei MX,MY ----------
 drop_at:
+        JSLF xf_ui_dgmods       ; 2.4.4: Wahltaste beim Loslassen = kopieren
         stz SYSSORT
         ; welches Fenster liegt oben unter der Maus?
         lda NWIN
@@ -198,7 +44,8 @@ drop_at:
         lda (PB),y
         cmp #1
         beq @exp
-        jmp redraw_all          ; anderes Fenster: nichts tun
+        JSLF xf_ui_dropwin      ; 2.4.4: Programmfenster: Datei dort oeffnen
+        rts
 @exp:   lda TMPK
         jsr win_front
         jsr cell_at
@@ -260,12 +107,14 @@ drop_at:
         sta RW
         lda #30
         sta RH
+        JSLF xf_ui_binr         ; 2.4.5: der Papierkorb kann verschoben sein
         jsr inrect
         php
         jsr orgr
         plp
         bcs @bin
-        jmp redraw_all
+        JSLF xf_ui_dklink       ; 2.4.4: freier Schreibtisch: Verknuepfung anlegen
+        rts
 @bin:   ; *:RECYCLED anlegen (Fehler egal)
         lda #$000F
         sta create_pb+8
@@ -331,6 +180,7 @@ drop_xfer:
         jsr samevol
         lda #0
         rol a
+        JSLF xf_ui_dgopt
         bra @st
 @cut:   lda #1
 @st:    sta XCUT

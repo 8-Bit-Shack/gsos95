@@ -272,14 +272,7 @@ xf_sc_draw:
         bra @c
 @dk:    lda #2
 @c:     STAL SCDC
-        LDAL SCDP               ; letzter Zug: gelb
-        CMPL SCLF
-        beq @hl
-        CMPL SCLT
-        bne @hs
-@hl:    lda #9
-        STAL SCDC
-@hs:    LDAL SCDP               ; markiert: hellblau
+        LDAL SCDP               ; markiert: hellblau
         CMPL SCSEL
         bne @fc
         lda #11
@@ -293,6 +286,7 @@ xf_sc_draw:
         sta RH
         LDAL SCDC
         jsr y8_fill
+        JSLF xf_ui_scfr         ; 2.4.8: letzter Zug als gelber Rahmen, der kurz blinkt (ui12.inc)
         LDAL SCDP               ; Figur
         tax
         LDALX SCB
@@ -449,6 +443,17 @@ sc_capl:
 @nb:    inx
         cpx #128
         bcc @b
+        LDAL SCLP               ; 2.4.6: mehrere Bauern als Zahl ("3P"), sonst ragt die Zeile
+        cmp #1                  ; ueber den Fensterrand hinaus
+        bne @k
+        LDAL SCLK
+        cmp #2
+        bcc @k
+        clc
+        adc #'0'
+        jsr u8_ch
+        lda #1
+        STAL SCLK
 @k:     LDAL SCLK
         beq @np
         dec a
@@ -468,7 +473,8 @@ sc_capl:
 @np:    LDAL SCLP
         dec a
         STAL SCLP
-        bne @p
+        beq *+5
+        jmp @p
         lda #BLACK
         CALL setcolor
         jmp u8_draw

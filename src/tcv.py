@@ -56,7 +56,7 @@ for name, data, ticks in names:
     F[':SYSTEM.DISK:MUSIK:' + name] = data
     FS.setdefault(':SYSTEM.DISK:MUSIK', []).append((name, 0x06))
     play(':SYSTEM.DISK:MUSIK:' + name)
-    reg.clear()
+    for k in [k for k in reg if k >= 0xE0 or (k & 31) != 30]: del reg[k]      # 2.3.0: der Zeitgeber (Oszillator 30) bleibt
     exp = cvref.convert(data)
     check(v9('MUON') == 1 and v9('MUERR') == 0, '%s laedt (ON %d ERR %d Kanaele %d)' % (name, v9('MUON'), v9('MUERR'), v9('MUNCH')))
     h = cpu.rd16(X9 + lbl['MUH']) | cpu.rd16(X9 + lbl['MUH'] + 2) << 16

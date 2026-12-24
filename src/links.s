@@ -13,8 +13,33 @@ xf_lnk_open:
         jsr lnk_open
         rtl
 xf_lnk_remove:
+        pha                     ; 2.4.5: Verschiebungen der folgenden Symbole nachruecken
+        JSLF xf_ui_icdel
+        pla
         jsr lnk_remove
         rtl
+; Grundlage des Symbols A (ohne Verschiebung) -> LX, LY
+xf_ic_base:
+        cmp #3
+        bcs @l
+        asl
+        tax
+        LDALX ic_by
+        sta LY
+        lda #ICX
+        sta LX
+        rtl
+@l:     cmp #DVSEL
+        bcs @d
+        sec
+        sbc #3
+        jsr lnk_pos0
+        rtl
+@d:     sec
+        sbc #DVSEL
+        jsr dv_pos0
+        rtl
+ic_by:  .word 8, 44, 80
 xf_path_open:
         jsr path_open
         rtl
@@ -32,7 +57,15 @@ LNKSZ  = 72                     ; +0 Typ, +2 Zusatztyp, +4 Pfad (Laenge + 64 Zei
 ICX2   = 72                     ; zweite Spalte
 
 ; Lage der Verknuepfung A -> LX (Symbol links), LY (oben)
-lnk_pos:
+lnk_pos:                        ; 2.4.5: mit der Verschiebung des Symbols
+        pha
+        jsr lnk_pos0
+        pla
+        clc
+        adc #3
+        JSLF xf_ui_icadj
+        rts
+lnk_pos0:
         cmp #2
         bcs @c2
         ldx #36
@@ -509,6 +542,12 @@ xf_dv_hit:
 xf_dv_open:
         jsr dv_open
         rtl
+xf_dv_dev:                      ; 2.4.4: Geraetenummer des Desktop-Laufwerks A
+        jsr dv_addr
+        sta PB2
+        ldy #2
+        lda (PB2),y
+        rtl
 xf_dv_disk:
         jsr dv_disk
         rtl
@@ -664,7 +703,14 @@ dv_addr:
         rts
 
 ; Lage des Laufwerks A -> LX, LY
-dv_pos: asl
+dv_pos: pha                     ; 2.4.5: mit der Verschiebung des Symbols
+        jsr dv_pos0
+        pla
+        clc
+        adc #DVSEL
+        JSLF xf_ui_icadj
+        rts
+dv_pos0: asl
         asl
         sta TMP                 ; *4
         asl

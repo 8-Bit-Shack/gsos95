@@ -1276,6 +1276,7 @@ pt_ev:  pha
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         lda EVREC+12
         sta QPMX
@@ -1883,6 +1884,7 @@ pt_text:
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         beq @ev
         lda EVREC
@@ -2297,6 +2299,7 @@ pt_gs:  sta PTA
         phx
         lda PTA
         pha
+        CALL bz_io              ; 2.2.7: Zugriff zaehlen (Sanduhr)
         jsl $E100B0
         cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts

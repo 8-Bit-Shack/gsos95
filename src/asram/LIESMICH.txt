@@ -6,7 +6,7 @@ Herkunft
 Original: Diskette as_disk-4.po (AppleSqueezer-Downloads), Datei
 RAM.DRIVER/DRIVER.A/ASRAMDISK (Typ $BB, Hilfstyp $0101, 938 Bytes, OMF 2,
 Segment "ASRamdisk"). Der Treiber stammt von den Entwicklern der
-AppleSqueezer (Niek / Antoine Vignau, Brutal Deluxe). Eine Lizenz ist nicht
+AppleSqueezer (Niek / Antoine Vignau). Eine Lizenz ist nicht
 angegeben.
 
 asram.s ist ein Neuaufbau nach der Disassemblierung: gleiche Aufrufe, gleiche

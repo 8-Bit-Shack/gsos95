@@ -31,6 +31,10 @@ tp_cur_hide: jsr cur_hide
         rtl
 tp_cur_show: jsr cur_show
         rtl
+tp_bz_ok: jsr bz_ok
+        rtl
+tp_bz_io: jsr bz_io
+        rtl
 tp_org0: jsr org0
         rtl
 tp_orgr: jsr orgr
@@ -226,6 +230,24 @@ tp_msel_clear: JSLF xf_msel_clear
 tp_rect_set: jsr rect_set
         rtl
 tp_show_busy: jsr show_busy
+        rtl
+tp_do_action: jsr do_action
+        rtl
+tp_dg_event: jsr dg_event
+        rtl
+tp_draw_taskbar: jsr draw_taskbar
+        rtl
+tp_win_hit: jsr win_hit
+        rtl
+tp_anc_r: jsr anc_r
+        rtl
+tp_task_rec: jsr task_rec
+        rtl
+tp_slot_xy: jsr slot_xy
+        rtl
+tp_grid_slot: jsr grid_slot
+        rtl
+tp_pg_first: jsr pg_first
         rtl
 tp_win_save: jsr win_save
         rtl

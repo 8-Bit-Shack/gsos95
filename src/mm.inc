@@ -7,7 +7,7 @@
 ; ================================================================
 MMKIND = 62
 MM_W   = 180
-MM_H   = 62
+MM_H   = 76                     ; 2.4.4: eine Zeile mehr fuer den Lautstaerkeregler (ui12.inc)
 MM_BY  = WY+MM_H-17
 
 xf_mm_open:
@@ -106,6 +106,7 @@ xm_mmdraw:
         lda #GRAY
         jsr y9_fill
         jsr mm_info
+        JSLF xf_ui_vol          ; 2.4.4: Lautstaerkeregler
         lda #0                  ; Knoepfe
         STAL MUI
 @b:     LDAL MUI
@@ -283,7 +284,12 @@ xm_mmclick:
         bra @l
 @hit:   LDAL MUI
         jsr mm_cmd
-@r:     rtl
+        rtl
+@r:     JSLF xf_ui_volclk       ; 2.4.4: Klick auf den Lautstaerkeregler
+        bcc @r2
+        jsr mu_av
+        CALL redraw_win
+@r2:    rtl
 ; Befehl A: 0 Pause/Weiter, 1 naechstes, 2 Stopp, 3 grosser Player
 mm_cmd: asl
         tax

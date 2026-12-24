@@ -35,7 +35,7 @@ render(cpu, 'tx5_sd1.png', 3)
 key(0x1B)
 click((320 - 244) // 2 + 86 + 10, (186 - 172) // 2 + 172 - 20 + 5)
 check(w('WIN') == 32 and w6('SKM') == 2, 'Defrag-Fenster')
-key(0x0D); key(ord('n'))                # 2.1.84: Sicherungsfrage
+key(0x0D); key(ord('n')); (key(ord('s')) if cpu.rd16(0x390000 + lbl['DXASK2']) else None)                # 2.1.84: Sicherungsfrage
 check(w6('SKST') == 2, 'Defrag fertig (%d)' % w6('SKST'))
 render(cpu, 'tx5_df.png', 3)
 key(0x1B); key(0x1B)

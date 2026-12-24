@@ -82,6 +82,7 @@ mz_ev:  pha
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         bne @y
         lda EVREC+12

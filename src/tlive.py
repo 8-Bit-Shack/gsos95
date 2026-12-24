@@ -70,7 +70,8 @@ far('xf_mu_draw')
 n = live([64, 32, 0, 16])
 g = [green(c) for c in range(4)]
 check(g[0] > g[1] > g[3] > 0 and g[2] == 0, 'Saeulen nach Pegel 64/32/0/16: %s' % g)
-check(n < 60000, 'Aktualisierung mit 4 neuen Saeulen: %d Befehle' % n)
+check(n < 70000,   # 2.3.1: gerasterter Verlauf (Zeile fuer Zeile) kostet rund 13 %
+           'Aktualisierung mit 4 neuen Saeulen: %d Befehle' % n)
 n2 = live([64, 32, 0, 16])
 check(n2 < 25000, 'nichts geaendert: %d Befehle (nur Lage)' % n2)
 n3 = live([64, 8, 0, 16])

@@ -181,6 +181,7 @@ xf_ss_myst:
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         bne @end
         lda EVREC+12

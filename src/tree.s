@@ -510,9 +510,45 @@ tb_vols:
         bra @n
 @self:  lda #1
         sta TBAFT
+        jsr tb_selfk            ; 2.4.10: das geoeffnete Laufwerk behaelt sein Symbol
 @n:     inc TBI
         bra @l
 @r:     rts
+
+tb_selfk:
+        lda TBI                 ; 2.4.10: auch das geoeffnete Laufwerk behaelt sein Symbol
+        ldx #ENTSZ              ; (RAM-Laufwerk, CD, Diskette) - die Pfadzeile kannte die Art nicht
+        CALL gmul
+        tax
+        lda volcache,x
+        pha
+        lda volcache+E_AUX,x
+        tax
+        pla
+        JSLF xf_tb_kfl
+        jsr tb_kind
+        stx TBQ
+        stz TRI
+@a:    lda TRI
+        cmp TRCNT
+        bcs @x
+        jsr tb_off
+        lda treebuf,x
+        and #$00FF
+        cmp #1
+        bne @b
+        lda treebuf+1,x
+        and #TF_PATH
+        beq @b
+        sep #$20
+        lda treebuf+1,x
+        ora TBQ
+        sta treebuf+1,x
+        rep #$20
+        bra @x
+@b:    inc TRI
+        bra @a
+@x:     rts
 
 ; Nachbarordner der Pfadzeile Tiefe TBK: Elternverzeichnis lesen
 tb_level:

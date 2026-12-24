@@ -1,3 +1,4 @@
+import os
 # Gemeinsamer Rahmen fuer die Netzwerk-Tests ohne W5100 (Marinetti, FujiNet, WLAN-Modem)
 import sys; sys.path.insert(0, '.')
 from t3 import *
@@ -38,6 +39,7 @@ def boot():
     global cpu
     cpu = boot_app(ADDR)
     cpu.hnext = 0x0A0000
+    if not os.environ.get('NEUSTART'): cpu.mem[0x390000 + lbl['DXNORB']] = 1   # 2.4.10: kein Neustart nach dem Defragmentieren
     return cpu
 def settle(maxn=60_000_000):
     run(cpu, 30)

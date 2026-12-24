@@ -433,9 +433,7 @@ draw_window:
         sta RW
         lda #13
         sta RH
-        lda ACTW
-        jsr setcolor
-        jsr fillrect
+        JSLF xf_tgrad           ; 2.4.0: gerasterter Verlauf
         ; Titel, abgeschnitten vor den Knoepfen
         lda #WX-34
         clc
@@ -443,7 +441,7 @@ draw_window:
         clc
         adc DXO
         sta CLIPR
-        lda #WX+6
+        JSLF xf_ui_ticon        ; 2.4.4: Programmsymbol, liefert die Lage des Titels
         sta SX
         lda #WY+6
         sta SY
@@ -549,9 +547,8 @@ draw_sbar:
         sec
         sbc #50
         sta RH
-        lda #GRAY
-        jsr setcolor
-        jsr fillrect
+        lda #GRAY*16+WHITE      ; 2.4.2: Spur gerastert wie im neuen Rollbalken
+        JSLF xf_ras
         ; Pfeil nach oben
         lda #WX+WW-18
         sta RX
@@ -661,6 +658,9 @@ sbar_click:
         beq @hd
         sta PAGE
 @scr:   jsr redraw_cont
+        JSLF xf_sb_hold         ; 2.4.1: gedrueckt halten rollt weiter
+        bcc @hd
+        jmp @go
 @hd:    sec
         rts
 @thumb: ; Daumen ziehen
@@ -674,6 +674,7 @@ sbar_click:
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         lda EVREC
         cmp #2                  ; mouseUp
@@ -799,6 +800,7 @@ toggle_max:
         lda #0
 @set:   ldy #R_MAXI
         sta (PB),y
+        JSLF xf_zoom            ; 2.4.4: Rahmen von der alten zur neuen Flaeche
         jmp geom_apply
 
 ; neue Lage/Groesse des obersten Fensters uebernehmen und alte (UL..UB)
@@ -866,6 +868,7 @@ resize_window:
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         lda EVREC
         cmp #2                  ; mouseUp

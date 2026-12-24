@@ -9,13 +9,16 @@
 ; Oszillatoren 32-Kanaele .. 31, Klang-RAM-Seiten 0-31 und $80-$8F
 ; bleiben frei (Systemklaenge).
 ; ================================================================
-MU_MC  = 8                      ; hoechstens Kanaele
+MU_HFMAX = 7                    ; 2.2.9: Samples hoechstens 7-mal halbieren
+MU_MC  = 12                     ; hoechstens Kanaele (2.2.8: 12; Oszillatoren 6..29)
 
 ; ---------- Kopf ----------
 ; C=1: kein MOD
 mu_parse:
         lda #0
         STAL MUHALF
+        STAL MUWIDE
+        STAL MULIN
         LDAL MUSZ+2
         bne @s
         LDAL MUSZ
@@ -157,11 +160,25 @@ mu_parse:
         clc
         adc #24
         jsr mu_b
-        and #$000F
-        pha
+        pha                     ; 2.2.8: obere Bits (vom XM-Umsetzer): Bit 7 = Perioden bis
+        and #$0080              ; 4095, Bits 4-5 = Sample klingt 0..3 Oktaven hoeher
+        ORAL MUWIDE
+        STAL MUWIDE
+        lda 1,s                 ; 2.2.9: Bit 6 = lineare Frequenzen
+        and #$0040
+        ORAL MULIN
+        STAL MULIN
         LDAL MUI2
         tax
+        lda 1,s
+        lsr
+        lsr
+        lsr
+        lsr
+        and #$0003
+        STALX SAOC
         pla
+        and #$000F
         STALX SAFT
         LDAL MUT                ; Lautstaerke
         clc
@@ -248,6 +265,10 @@ mu_sigs: .byte "M.K."
         .word 8
         .byte "CD81"
         .word 8
+        .byte "10CH"            ; 2.2.8
+        .word 10
+        .byte "12CH"
+        .word 12
         .word 0
 
 ; Wort klein-endian an Lage A
@@ -285,7 +306,25 @@ mu_patofs:
 ; Schleifen-Tabelle: Schleife auf 2^k Bytes umgerechnet (SALQ = Laenge/2^k
 ; in Q14, die Periode des Schleifen-Oszillators wird damit verkleinert).
 mu_upload:
+        pea 0                   ; 2.2.9: Systemlautstaerke (Battery-RAM $1E) fuer das GLU-Register;
+        pea $001E               ; aus $C03C zurueckgelesen stimmt sie auf echter Hardware nicht immer
+        TOOL $0C03              ; ReadBParam
+        pla
+        and #$000F
+        STAL MUGV
         jsr mu_s0sv             ; 2.1.94: Seiten 0-7 sichern und mitbenutzen
+        JSLF xf_mu_dup1         ; 2.2.9: nie gespielte und doppelte Samples brauchen kein Klang-RAM
+        LDAL MUDTOK             ; 2.3.0: kommt die Unterbrechung des Klangchips an? (einmal pruefen:
+        bne @pk                 ; Zeitgeber an und kurz warten) - nur dann wird gestreamt
+        lda #125
+        STAL MUTMP
+        jsr mu_dton
+        ldx #20000
+@pq:    LDAL MUDTOK
+        bne @pk
+        dex
+        bne @pq
+@pk:    JSLF xf_st_pre          ; was ueber 32759 Bytes hat, wird gestreamt
         ldx #MU_NS*2-2
 @h0:    lda #0
         STALX SAHF
@@ -303,7 +342,7 @@ mu_upload:
 @pw:    LDAL MUI2
         tax
         LDALX SAHF
-        cmp #2
+        cmp #MU_HFMAX           ; 2.2.9: bis 1/128 (vorher 1/4 - was dann nicht passte, fehlte ganz)
         bcs @px
         LDALX SALEN
         jsr mu_hlen
@@ -334,6 +373,10 @@ mu_upload:
         bra @pv
 @pl:    jsr mu_plan             ; C=0: passt
         bcc @wr
+        JSLF xf_mu_split        ; 2.4.10: erst ein Sample auf zwei Tabellen teilen (must.inc)
+        bcc @pl
+        JSLF xf_st_pick         ; 2.3.0: das groesste Sample streamen statt verkleinern (C=0: neu planen)
+        bcc @pl
         jsr mu_shrink           ; C=1: nichts mehr zu verkleinern
         bcc @pl
 @wr:    lda #0
@@ -360,7 +403,7 @@ mu_upload:
         CMPL MUT0               ; (MUT0 je Sample aus SAAL)
         bcs @wz
         jsr mu_hidx
-        lda [PDST],y
+        JSLF xf_mu_avg          ; 2.2.9: halbierte Samples gemittelt statt jeden zweiten Wert
         jsr mu_cv
         jsr mu_put
         INCL MUJ
@@ -376,7 +419,10 @@ mu_upload:
         jsr mu_put
         INCL MUJ
         bra @wq
-@lp:    LDAL MUI2               ; Schleife umgerechnet schreiben
+@lp:    JSLF xf_mu_wtail        ; 2.4.10: geteiltes Sample: der Rest steht in der zweiten Tabelle
+        bcc *+5
+        jmp @nx
+        LDAL MUI2               ; Schleife umgerechnet schreiben
         tax
         LDALX SALT
         bne *+5
@@ -392,6 +438,19 @@ mu_upload:
         LDALX SALL
         jsr mu_hlen
         STAL MUT3               ; Schleifenlaenge (umgerechnet)
+        LDAL MUT3               ; 2.2.8: Schritt = Laenge, bei kurzen Schleifen in der
+        STAL MULM               ; 256er-Tabelle das groesste Vielfache <= 256
+        LDALX SALTS
+        bne @n1
+        LDAL MUT3
+        jsr mu_lmul
+        STAL MULM
+        LDAL MUI2
+        tax
+@n1:    LDALX SALTS
+        clc                     ; 2.2.9: Bruchteil in Achteln = MUJ2 >> (5 + Groessencode)
+        adc #5
+        STAL MLSH
         LDALX SALTS
         jsr mu_tbl
         STAL MUT2               ; Tabellenlaenge 2^k
@@ -401,18 +460,31 @@ mu_upload:
         STAL MUJ2               ; Bruchteil
 @wl:    LDAL MUJ
         CMPL MUT2
-        bcs @nx
+        bcc *+5
+        jmp @nx
         LDAL MUK
         clc
         ADCL MUT
         jsr mu_hix
-        lda [PDST],y
+        JSLF xf_mu_avg
+        STAL MLA                ; 2.2.9: zwischen diesem und dem naechsten Punkt der Schleife
+        LDAL MUK                ; (am Ende wieder der erste) in Achteln - einzelne Punkte zu
+        inc a                   ; verdoppeln rauscht
+        CMPL MUT3
+        bcc *+5
+        lda #0
+        clc
+        ADCL MUT
+        jsr mu_hix
+        JSLF xf_mu_avg
+        STAL MLB
+        JSLF xf_mu_lerp
         jsr mu_cv
         jsr mu_put
         INCL MUJ
-        LDAL MUJ2               ; Quelle += Laenge / 2^k
+        LDAL MUJ2               ; Quelle += Laenge (bzw. Vielfaches) / 2^k
         clc
-        ADCL MUT3
+        ADCL MULM
         STAL MUJ2
 @st:    LDAL MUJ2
         CMPL MUT2
@@ -429,10 +501,23 @@ mu_upload:
         bra @st
 @nx:    INCL MUI
         jmp @l
-@ok:    LDAL MUFAIL
+@ok:    JSLF xf_mu_dup2
+        LDAL MUFAIL
         cmp #1
         rts
 
+; A = Schleifenlaenge -> bis 128: verdoppeln, bis sie ueber 128 ist. Die kurze Schleife
+; steht dann 2, 4, 8 ... mal in der 256er-Tabelle (2.2.8 nahm das groesste Vielfache -
+; bei 9 x 28 sind die Durchgaenge aber ungleich, das brummt; 2.2.9: Zweierpotenz und
+; Zwischenwerte, dann sind alle Durchgaenge gleich)
+mu_lmul:
+        cmp #2
+        bcc @r
+@a:     cmp #129
+        bcs @r
+        asl
+        bra @a
+@r:     rts
 ; Laengen des Samples MUI2 (Bytes, umgerechnet): Anschlag -> MUT0
 mu_alen:
         LDAL MUI2
@@ -457,7 +542,19 @@ mu_alen:
         bcc *+5
         lda #32759
         STAL MUT0
+        JSLF xf_mu_alen2        ; 2.4.10: geteilt -> nur der Anfang (2^k - 9)
         rts
+xf_mu_getf:
+        jsr mu_hix
+        JSLF xf_mu_avg
+        jsr mu_cv
+        rtl
+xf_mu_putf:
+        jsr mu_put
+        rtl
+xf_mu_srcf:
+        jsr mu_src
+        rtl
 
 ; nur Seiten belegen (SAA/SAAS/SAAU/SALT/SALTS/SALQ). C=1: nicht alles passte
 ; 2.1.92: Tabellen nach Groesse absteigend (7..0) verteilen; ein Anschlag
@@ -485,6 +582,7 @@ mu_plan:
         inx
         cpx #256
         bcc @z
+        JSLF xf_st_pages        ; 2.3.0: Pufferseiten der gestreamten Kanaele
         lda #0
         STAL MUFAIL
         ldx #MU_NS*2-2
@@ -539,7 +637,8 @@ mu_plan:
         LDAL MUPU
         xba
         STALX SAAU
-@lp:    LDAL MUI2               ; Schleife?
+@lp:    JSLF xf_mu_ptail        ; 2.4.10: Rest eines geteilten Samples
+        LDAL MUI2               ; Schleife?
         tax
         LDALX SALL
         cmp #3
@@ -553,6 +652,7 @@ mu_plan:
         cmp #32769
         bcc *+5
         lda #32768
+        JSLF xf_mu_sqz          ; 2.4.10: gestauchte Schleife -> halbe Tabelle
         jsr mu_size             ; 2^k >= Laenge
         LDAL MUSC
         CMPL MUPSC
@@ -576,6 +676,12 @@ mu_plan:
         bcc *+5
         lda #32767
         STAL MUT2
+        LDAL MUSC               ; 2.2.8: kurze Schleife mehrfach in die 256er-Tabelle
+        bne @nm                 ; (sonst wird ihre Periode zu klein und hohe Toene zu tief)
+        LDAL MUT2
+        jsr mu_lmul
+        STAL MUT2
+@nm:
         LDAL MUSC               ; Laenge << (6 - MUSC) bzw. >> (MUSC - 6)
         sec
         sbc #6
@@ -594,9 +700,7 @@ mu_plan:
         bmi @sq
         asl
         bra @sl2
-@sq:    cmp #16385
-        bcc *+5
-        lda #16384
+@sq:    JSLF xf_mu_qcap         ; hoechstens 16384 (gestaucht: 32767)
         pha
         LDAL MUI2
         tax
@@ -620,7 +724,7 @@ mu_shrink:
         STAL MUT2
         ldx #0
 @l:     LDALX SAHF
-        cmp #2
+        cmp #MU_HFMAX
         bcs @n
         LDALX SALEN
         phx
@@ -867,6 +971,8 @@ xf_mu_hb:
         pha
         LDAL MULOCK             ; Player arbeitet gerade: spaeter nachholen
         beq @go
+        LDAL MUDTC              ; 2.3.0: der Zeitgeber des Klangchips fuehrt den Takt
+        bne @x
         LDAL MUPEND
         cmp #30
         bcs @x
@@ -881,11 +987,13 @@ xf_mu_hb:
         STAL MUHBN
         lda #0
         STAL MUPEND
-@g1:    jsr mu_hb60
+        jsr mu_glsv             ; 2.3.0: Zugriff des Vordergrunds auf den Klangchip nicht verstellen
+@g1:    jsr mu_hbu
         LDAL MUHBN
         dec a
         STAL MUHBN
         bne @g1
+        jsr mu_glrs
         DECL MULOCK
 @x:     pla
         sta PSRC+2
@@ -902,6 +1010,273 @@ xf_mu_hb:
         pla
         plp
         rtl
+; ---------- 2.3.0: Takt aus dem Klangchip ----------
+; Oszillator 30 laeuft frei ueber 256 Bytes (Seite 0, mit $80 gefuellt, stumm) und meldet
+; jedes Ende per Unterbrechung: bei 32 Oszillatoren 26320 Hz / (256 * 512 / Frequenz),
+; Frequenz 249 = 50 Hz (Tempo 125) - wie NinjaTrackerPlus. Damit haengt der Takt nicht
+; mehr am Bildwechsel (bei 60 Hz war jeder sechste Takt doppelt so lang).
+; Der Heartbeat bleibt als Rueckfall: kommt 12 Bilder lang keine Unterbrechung
+; (MUDTC = 0, z. B. ein Emulator ohne diese Unterbrechung), zaehlt er wieder selbst.
+; Der Sound-Tool-Einsprung $E1002C wird dabei umgebogen; vor eigenen Klaengen
+; (FFStartSound) schaltet xf_mu_dtoff zurueck, xm_tick schaltet danach wieder ein.
+MU_TOSC = 30
+xf_mu_dt:
+        php
+        rep #$30
+        pha
+        phx
+        phy
+        phb
+        phd
+        jsr mu_glsv
+        sep #$20
+@b:     lda $E0C03C
+        bmi @b
+        LDAL MUGV
+        sta $E0C03C
+        lda #$E0                ; welcher Oszillator? (zweimal lesen: erst der alte Wert)
+        sta $E0C03E
+        lda $E0C03D
+        lda $E0C03D
+        rep #$20
+        and #$003E
+        cmp #MU_TOSC*2
+        beq @mine
+        JSLF xf_st_irq          ; 2.3.0: Puffer eines gestreamten Kanals nachfuellen (C=1: nicht unserer)
+        bcs @old
+        jsr mu_glrs
+        pld
+        plb
+        ply
+        plx
+        pla
+        plp
+        clc
+        rtl
+@old:   jsr mu_glrs
+        pld                     ; weiter an den alten Einsprung
+        plb
+        ply
+        plx
+        pla
+        plp
+        jmp MUDTV
+@mine:  lda #12
+        STAL MUDTC
+        STAL MUDTOK             ; die Unterbrechung kommt an (Voraussetzung fuers Streamen)
+        LDAL MUHBD
+        tcd
+        sep #$20
+        LDAL MUHBB
+        pha
+        plb
+        rep #$20
+        lda PDST
+        pha
+        lda PDST+2
+        pha
+        lda PSRC
+        pha
+        lda PSRC+2
+        pha
+        LDAL MULOCK
+        beq @go
+        LDAL MUPENT             ; Player arbeitet gerade: Takt nachholen (mu_unl)
+        cmp #30
+        bcs @x
+        inc a
+        STAL MUPENT
+        bra @x
+@go:    LDAL MUON
+        beq @x
+        INCL MULOCK
+        jsr mu_dtk
+        LDAL MUSTN              ; 2.3.0: gestreamte Kanaele nachsehen
+        beq @ns
+        JSLF xf_st_all
+@ns:    DECL MULOCK
+@x:     jsr mu_glrs
+        pla
+        sta PSRC+2
+        pla
+        sta PSRC
+        pla
+        sta PDST+2
+        pla
+        sta PDST
+        pld
+        plb
+        ply
+        plx
+        pla
+        plp
+        clc                     ; bedient
+        rtl
+; Steuerregister und Adresse des Klangchip-Zugangs merken / zurueckschreiben: der Takt
+; kommt mitten in fremde Zugriffe (Sound Tool schreibt Klangdaten mit Auto-Inkrement)
+mu_glsv:
+        sep #$20
+@b:     lda $E0C03C
+        bmi @b
+        and #$60
+        STAL MUGS
+        lda $E0C03E
+        STAL MUGS+1
+        lda $E0C03F
+        STAL MUGS+2
+        rep #$20
+        rts
+mu_glrs:
+        sep #$20
+@b:     lda $E0C03C
+        bmi @b
+        LDAL MUGS
+        ORAL MUGV
+        sta $E0C03C
+        LDAL MUGS+1
+        sta $E0C03E
+        LDAL MUGS+2
+        sta $E0C03F
+        rep #$20
+        rts
+MUGS:   .res 4
+; ein Takt vom Zeitgeber
+mu_dtk: LDAL MUON
+        beq @r
+        LDAL MUPAU
+        bne @r
+        jmp mu_dotick
+@r:     rts
+; Einheit des Heartbeat: lebt der Zeitgeber, nur herunterzaehlen
+mu_hbu: LDAL MUDTC
+        bne *+5
+        jmp mu_hb60
+        dec a
+        STAL MUDTC
+        rts
+; Frequenz des Zeitgebers: Tempo * 510 / 256 = 2 * Tempo - (Tempo + 64) / 128
+mu_dtf: LDAL MUDTI
+        beq @r
+        LDAL MUTMP
+        clc
+        adc #64
+        lsr
+        lsr
+        lsr
+        lsr
+        lsr
+        lsr
+        lsr
+        STAL MUDTV+4
+        LDAL MUTMP
+        asl
+        sec
+        SBCL MUDTV+4
+        STAL MUDTV+4
+        ldx #MU_TOSC
+        jsr mu_wr
+        LDAL MUDTV+4
+        xba
+        and #$00FF
+        ldx #$20+MU_TOSC
+        jsr mu_wr
+@r:     rts
+; einschalten (Seiten 0-7 muessen gesichert sein: Seite 0 wird die Tabelle)
+mu_dton:
+        LDAL MUDTI
+        beq *+5
+        jmp mu_dtf              ; laeuft schon: nur das Tempo
+        LDAL MUP0
+        bne *+5
+        jmp @r
+        tdc                     ; Direktseite/Datenbank fuer den Einsprung (wie mu_hbon)
+        STAL MUHBD
+        phb
+        phb
+        pla
+        and #$00FF
+        STAL MUHBB
+        lda #0
+        STAL MURA
+@f:     lda #$80
+        jsr mu_put
+        LDAL MURA
+        cmp #256
+        bcc @f
+        php
+        sei
+        lda $E1002C
+        STAL MUDTV
+        lda $E1002E
+        STAL MUDTV+2
+        sep #$20                ; JML xf_mu_dt
+        lda #$5C
+        sta $E1002C
+        phk
+        pla
+        sta $E1002F
+        rep #$20
+        lda #.loword(xf_mu_dt)
+        sta $E1002D
+        plp
+        lda #1
+        STAL MUDTI
+        lda #0
+        STAL MUPENT
+        jsr mu_dtf
+        ldx #$40+MU_TOSC        ; stumm
+        lda #0
+        jsr mu_wr
+        ldx #$80+MU_TOSC        ; Seite 0
+        lda #0
+        jsr mu_wr
+        ldx #$C0+MU_TOSC        ; 256 Bytes, Aufloesung 0
+        lda #0
+        jsr mu_wr
+        ldx #$A0+MU_TOSC        ; frei laufend, mit Unterbrechung
+        lda #$08
+        jsr mu_wr
+@r:     rts
+; ausschalten
+mu_dtoff:
+        LDAL MUDTI
+        beq @r
+        ldx #$A0+MU_TOSC
+        lda #$01
+        jsr mu_wr
+        php
+        sei
+        LDAL MUDTV
+        sta $E1002C
+        LDAL MUDTV+2
+        sta $E1002E
+        plp
+        lda #0
+        STAL MUDTI
+        STAL MUDTC
+@r:     rts
+; vor einem eigenen Klang (FFStartSound): das Sound Tool braucht seinen Einsprung
+; C=1: jetzt keinen Klang spielen (ein gestreamtes Stueck braucht die Unterbrechung selbst)
+xf_mu_dtoff:
+        LDAL MUDTI
+        beq @r
+        LDAL MUON
+        beq @f
+        LDAL MUSTN
+        beq @f
+        sec
+        rtl
+@f:     jsr mu_dtoff
+        lda #1
+        STAL MUDTW
+@r:     clc
+        rtl
+MUDTV:  .res 6                  ; alter Einsprung (4 Bytes, ein JML), +4 Zwischenwert
+MUDTI:  .res 2                  ; 1 = Zeitgeber eingeschaltet
+MUDTC:  .res 2                  ; > 0: Zeitgeber lebt (zaehlt je Bild herunter)
+MUDTOK: .res 2                  ; 1 = die Unterbrechung des Klangchips ist schon einmal angekommen
+MUDTW:  .res 2                  ; 1 = nach dem Klang wieder einschalten
+MUPENT: .res 2                  ; liegen gebliebene Takte des Zeitgebers
 ; 1/60 s: Tempo * 2 aufaddieren, je 300 ein Takt (125 BPM = 50 Hz)
 mu_hb60:
         LDAL MUON
@@ -914,10 +1289,10 @@ mu_hb60:
         ADCL MUACC
         STAL MUACC
 @t:     LDAL MUACC
-        cmp #300
+        CMPL MUTHR              ; 2.2.9: 300 bei 60 Hz, 250 bei 50 Hz Bildwechsel
         bcc @r
         sec
-        sbc #300
+        SBCL MUTHR
         STAL MUACC
         jsr mu_dotick
         LDAL MUON
@@ -992,7 +1367,20 @@ mu_unl: php
         STAL MUUN
         jsr mu_hb60
         bra @l
-@d:     DECL MULOCK
+@d:     php                     ; 2.3.0: Takte des Zeitgebers
+        sei
+        LDAL MUPENT
+        STAL MUUN
+        lda #0
+        STAL MUPENT
+        plp
+@l2:    LDAL MUUN
+        beq @d2
+        dec a
+        STAL MUUN
+        jsr mu_dtk
+        bra @l2
+@d2:    DECL MULOCK
         ply
         plx
         pla
@@ -1010,7 +1398,16 @@ mu_start:
         ldx #$E1
         lda #$3E
         jsr mu_wr
-@e1:    lda #0
+@e1:    lda #300                ; 2.2.9: Takt je Bildwechsel: Tempo * 2, ein Takt je 300 (60 Hz);
+        STAL MUTHR              ; bei 50 Hz Bildwechsel ($C02B Bit 4) je 250 - dann ist Tempo 125
+        sep #$20                ; genau ein Takt je Bild (vorher lief es dort 17 % zu langsam)
+        lda $E0C02B
+        rep #$20
+        and #$0010
+        beq @h60
+        lda #250
+        STAL MUTHR
+@h60:   lda #0
         STAL MUPOS
         STAL MUROW
         STAL MUTK
@@ -1064,6 +1461,7 @@ mu_start:
         dex
         bmi *+5
         jmp @cz
+        JSLF xf_mu_einit        ; 2.2.9: Huellkurven
         rts
 
 ; ---------- Takt ----------
@@ -1076,7 +1474,18 @@ xf_mu_tick:
         jmp xm_tick
         jmp mu_unl
 xm_tick:
-        LDAL MUHBON             ; 2.1.88: Takt kommt aus dem Interrupt
+        LDAL MUDTW              ; 2.3.0: Zeitgeber nach einem Klang wieder einschalten
+        beq @nw
+        LDAL MUON
+        beq @nw
+        pha
+        TOOL $1008              ; FFSoundStatus: spielt noch einer?
+        pla
+        bne @nw
+        lda #0
+        STAL MUDTW
+        jsr mu_dton
+@nw:    LDAL MUHBON             ; 2.1.88: Takt kommt aus dem Interrupt
         beq @poll
         pha
         pha
@@ -1135,10 +1544,10 @@ xm_tick:
         ADCL MUACC
         STAL MUACC
 @t:     LDAL MUACC
-        cmp #300
+        CMPL MUTHR              ; 2.2.9: 300 bei 60 Hz, 250 bei 50 Hz Bildwechsel
         bcc @a
         sec
-        sbc #300
+        SBCL MUTHR
         STAL MUACC
         jsr mu_dotick
         LDAL MUON
@@ -1149,6 +1558,7 @@ xm_tick:
         lda #0
         STAL MUEND
         LDAL MUMODE
+        ORAL CPLN               ; 2.4.5: mit Wiedergabeliste auch im Modus Einzeln weiter
         beq @lv
         jsr mu_next
         lda WIN
@@ -1592,6 +2002,7 @@ mu_f0f: LDAL MUEP
         STAL MUSPD
         rts
 @t:     STAL MUTMP
+        jmp mu_dtf              ; 2.3.0
 @r:     rts
 mu_f0e: LDAL MUEP
         lsr
@@ -1690,10 +2101,19 @@ mu_pclmp:
         cmp #108
         bcs *+5
         lda #108
+        pha                     ; 2.2.8: Obergrenze 907, bei umgesetzten XM 4095
+        LDAL MUWIDE
+        beq @n
+        pla
+        cmp #4096
+        bcc @s
+        lda #4095
+        bra @s
+@n:     pla
         cmp #908
-        bcc *+5
+        bcc @s
         lda #907
-        STALX MCHP
+@s:     STALX MCHP
         rts
 
 ; Effekte in den Takten 1.. (alle Kanaele)
@@ -1746,29 +2166,55 @@ mu_x0:  LDAL MUEP               ; Arpeggio: Grundton, +x, +y
         jsr mu_mulq
         jmp mu_seff
 @r:     rts
-mu_x1:  jsr mu_cx
+mu_x1:  LDAL MUEP
+        sec
+        jsr mu_lind
+        STAL MUT2
+        jsr mu_cx
         LDALX MCHP
         sec
-        SBCL MUEP
+        SBCL MUT2
         bcs *+5
         lda #0
         jmp mu_pclmp
-mu_x2:  jsr mu_cx
-        LDAL MUEP
+mu_x2:  LDAL MUEP
+        clc
+        jsr mu_lind
+        STAL MUT2
+        jsr mu_cx
+        LDAL MUT2
         clc
         ADCLX MCHP
         jmp mu_pclmp
+; 2.2.9: Schritt A beim Gleiten (C=1: Ton hoeher); XM mit linearen Frequenzen
+; rechnet ihn je Takt aus der laufenden Periode
+mu_lind:
+        pha
+        LDAL MULIN
+        bne @l
+        pla
+        rts
+@l:     pla
+        JSLF xf_mu_lin
+        rts
 mu_x5:  jsr mu_x3
         jmp mu_xa
 mu_x3:  jsr mu_cx               ; zum Ziel gleiten
         LDALX MCHPT
         beq @r
         STAL MUT
-        LDALX MCHPS
-        STAL MUT2
         LDALX MCHP
         CMPL MUT
         beq @r
+        php
+        LDALX MCHPS
+        plp
+        php
+        jsr mu_lind
+        STAL MUT2
+        jsr mu_cx
+        LDALX MCHP
+        plp
         bcc @up
         sec                     ; Periode groesser: verkleinern
         SBCL MUT2
@@ -1808,6 +2254,9 @@ mu_x4:  jsr mu_cx               ; Vibrato
         STAL MUT2
         jsr mu_cx
         LDAL MUT3
+        beq *+5
+        lda #1
+        EORL MUVX               ; 2.2.9: XM andersherum
         beq @p
         LDALX MCHP
         sec
@@ -2021,9 +2470,19 @@ mu_out: lda #0
         lda #0
         STALX MCHTV
         pla
+        sec
         bra @sv
 @nv:    LDALX MCHV
-@sv:    jsr mu_setv
+        clc
+@sv:    tay                     ; 2.2.9: XM-Huellkurve (C=1: Tremolo-Wert)
+        LDAL MUENP
+        ORAL MUENP+2
+        beq @se
+        tya
+        JSLF xf_mu_env
+        tay
+@se:    tya
+        jsr mu_setv
         INCL MUCH
         bra @l
 
@@ -2051,6 +2510,10 @@ mu_csn: jsr mu_cx
 ; Note auf Kanal MUCH (MCHS, MCHP) ab Seite A (9xx) anschlagen
 mu_note:
         STAL MUOFF
+        jsr mu_cx               ; 2.2.9: noch keine Tonhoehe auf dem Kanal (E9x vor der ersten Note)
+        LDALX MCHP
+        bne *+3
+        rts
         jsr mu_oscb             ; beide anhalten
         ora #$A0
         tax
@@ -2061,11 +2524,16 @@ mu_note:
         tax
         lda #$01
         jsr mu_wr
+        JSLF xf_st_note         ; 2.3.0: gestreamtes Sample (Puffer gefuellt) -> gleich zur Frequenz
+        bcs *+5
+        jmp @nl
         jsr mu_csx
         LDALX SAA
         bne @ok
         rts                     ; Sample nicht da: stumm
 @ok:    STAL MUT
+        LDALX SAHF              ; 2.2.9: fuer mu_szr
+        STAL MUSZH
         LDALX SAAS
         STAL MUSC
         lda #0
@@ -2130,8 +2598,9 @@ mu_note:
         LDAL MUSC
         jsr mu_szr
         jsr mu_wr
-        jsr mu_csx              ; B: Schleife (angehalten, Freilauf)
+        jsr mu_csx              ; B: Schleife (angehalten, Freilauf) oder Rest (einmal)
         LDALX SALT
+        JSLF xf_mu_tl0
         beq @nl
         STAL MUT
         LDALX SALTS
@@ -2151,7 +2620,7 @@ mu_note:
         ora #$A0
         tax
         jsr mu_side
-        ora #$01                ; angehalten, Freilauf
+        ORAL TLM                ; angehalten, Freilauf (1) / einmal (3)
         jsr mu_wr
         lda #1
         STAL MUJ
@@ -2159,7 +2628,12 @@ mu_note:
         LDALX MCHP
         STALX MCHPER
         jsr mu_freq
-        jsr mu_osc              ; A starten: Swap (Partner danach) oder einmal
+        jsr mu_cx               ; 2.3.0: gestreamt -> beide mit Unterbrechung starten
+        LDALX MCHST
+        beq @nst
+        JSLF xf_st_go
+        rts
+@nst:   jsr mu_osc              ; A starten: Swap (Partner danach) oder einmal
         ora #$A0
         tax
         jsr mu_side
@@ -2184,6 +2658,8 @@ mu_side:
 mu_szr: pha
         clc
         adc #4
+        clc                     ; 2.2.9: halbierte Samples: Aufloesung entsprechend feiner (bis 7),
+        ADCL MUSZH              ; dann bleibt die Frequenz so genau wie beim ganzen Sample
         cmp #8
         bcc *+5
         lda #7
@@ -2200,6 +2676,8 @@ mu_freq:
         jsr mu_csn
         LDALX SAHF
         STAL MUFH
+        LDALX SAOC              ; 2.2.8
+        STAL MUFO
         jsr mu_cx
         LDALX MCHSC
         jsr mu_fdiv             ; MUQT = Frequenz
@@ -2207,7 +2685,7 @@ mu_freq:
         jsr mu_fwr
         jsr mu_csn              ; Schleifen-Oszillator: Periode * SALQ / 16384
         LDALX SALT
-        beq @r
+        beq @st
         LDALX SALTS
         pha
         LDALX SALQ
@@ -2241,10 +2719,21 @@ mu_freq:
         STAL MUPER
         lda #4
         STAL MUF4
-        pla
+        LDAL MUPER              ; 2.2.8: ab $8000 (weite Perioden) ein Nachkommabit
+        bpl @p15                ; weniger - der Teiler der Division fasst nur 15 Bits
+        lsr
+        STAL MUPER
+        lda #3
+        STAL MUF4
+@p15:   pla
         jsr mu_fdiv
         lda #0
         STAL MUF4
+        jsr mu_oscb
+        jmp mu_fwr
+@st:    jsr mu_cx               ; 2.3.0: gestreamt - B laeuft mit derselben Frequenz
+        LDALX MCHST
+        beq @r
         jsr mu_oscb
         jmp mu_fwr
 @r:     rts
@@ -2265,16 +2754,64 @@ mu_fwr: pha
 ; (1103960 = 68997,5 * 16: Amiga-Takt / Abtastrate des Klangchips * 2^13)
 ; (MUF4 = 4: MUPER hat 4 Nachkommabits, dann Dividend * 16)
 mu_fdiv:
+        pha                     ; 2.2.9: was mu_szr an Aufloesung zugibt, nicht nochmal schieben:
+        clc                     ; MUFPS = MUFH - (min(Gr + 4 + MUFH, 7) - min(Gr + 4, 7))
+        adc #4
+        cmp #8
+        bcc *+5
+        lda #7
+        STAL MUFPS
+        lda 1,s
+        clc
+        adc #4
+        clc
+        ADCL MUFH
+        cmp #8
+        bcc *+5
+        lda #7
+        sec
+        SBCL MUFPS
+        STAL MUFPS
+        LDAL MUFH
+        sec
+        SBCL MUFPS
+        STAL MUFPS
+        pla
         sec
         sbc #3
         bpl *+5
         lda #0
         clc
-        ADCL MUFH
+        ADCL MUFPS
         clc
         adc #4
         sec
         SBCL MUF4
+        sec                     ; 2.2.8: MUFO Oktaven hoeher = weniger schieben; was
+        SBCL MUFO               ; nicht mehr geht, danach am Ergebnis (mal 2, hoechstens $FFFF)
+        bpl @ps0
+        eor #$FFFF
+        inc a
+        STAL MUFPS
+        lda #0
+        bra @ps1
+@ps0:   pha
+        lda #0
+        STAL MUFPS
+        pla
+@ps1:   jsr mu_fdv0
+        LDAL MUFPS
+        beq @psr
+        tax
+@psl:   LDAL MUQT
+        asl
+        bcc *+5
+        lda #$FFFF
+        STAL MUQT
+        dex
+        bne @psl
+@psr:   rts
+mu_fdv0:
         tax
         JSLF xf_mu_fdc          ; 2.1.98: schon gerechnet? (Tabelle in X10)
         bcc *+3
@@ -2372,6 +2909,15 @@ mu_setv:
         lsr
         lsr
         lsr
+        pha                     ; 2.2.9: mit Huellkurven kommen Viertelstufen
+        LDAL MUENP
+        ORAL MUENP+2
+        beq @q
+        pla
+        lsr
+        lsr
+        pha
+@q:     pla
         cmp #256
         bcc *+5
         lda #255
@@ -2394,6 +2940,9 @@ mu_setvol:
 
 ; anhalten (beide Oszillatoren je Kanal) und freigeben
 mu_stop:
+        jsr mu_dtoff            ; 2.3.0: Zeitgeber aus, Einsprung zurueck
+        lda #0
+        STAL MUDTW
         lda #0                  ; 2.1.89: Pause aufheben
         STAL MUPAU
         LDAL MUON
@@ -2417,6 +2966,7 @@ mu_stop:
         INCL MUCH
         bra @l
 mu_free:
+        jsr mu_dtoff            ; 2.3.0 (der Zeitgeber laeuft schon ab dem Laden)
         LDAL MUE1               ; 2.1.92: Oszillatorzahl zurueck
         beq @fe
         ldx #$E1
@@ -2524,7 +3074,7 @@ mu_get: php
         sep #$20
 @b:     lda $E0C03C
         bmi @b
-        and #$0F
+        LDAL MUGV               ; 2.2.9: Lautstaerke nicht aus dem Register zuruecklesen
         ora #$40
         sta $E0C03C
         LDAL MURA
@@ -2559,6 +3109,14 @@ MUMA:   .res 2
 MUMB:   .res 2
 MUMR:   .res 4
 SAFT:   .res MU_NS*2
+SAOC:   .res MU_NS*2            ; 2.2.8: Oktaven hoeher (0..3)
+MUTHR:  .word 300                ; 2.2.9: Schwelle des Taktzaehlers (300 / 250)
+MUGV:   .res 2                  ; 2.2.9: Systemlautstaerke 0..15 fuer $C03C
+MUSZH:  .res 2                  ; 2.2.9: Halbierungen des Samples (fuer mu_szr)
+MUWIDE: .res 2                  ; 2.2.8: <> 0: Perioden bis 4095
+MUFO:   .res 2
+MUFPS:  .res 2
+MULM:   .res 4
 SAHF:   .res MU_NS*2
 MUGA:   .res 2
 MUGC:   .res 2

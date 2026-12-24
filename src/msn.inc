@@ -3126,8 +3126,8 @@ ms_sbdraw:
         sta RW
         lda #MS_SBH
         sta RH
-        lda #GRAY
-        jsr yA_fill
+        lda #GRAY*16+WHITE      ; 2.4.2: Spur gerastert
+        JSLF xf_ras
         lda #MS_SBT             ; Pfeil hoch
         sta RY
         lda #10
@@ -3234,6 +3234,9 @@ ms_sbclick:
         bra @go
 @dn:    lda #$10000-(MC_HL-1)
 @go:    jsr ms_scroll
+        JSLF xf_sb_hold         ; 2.4.1: gedrueckt halten rollt weiter
+        bcc *+5
+        jmp ms_sbclick
         sec
         rts
 ; ---------- Smiley-Auswahl (2.2.1) ----------

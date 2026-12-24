@@ -8,13 +8,34 @@ xm_scan:
         STAL CVO+2
         ldx #CV_MAXSMP*2-2
 @cz:    STALX CVSF
+        STALX ZXEO              ; 2.2.9: Lage des Instrumentkopfs (Huellkurve)
+        STALX ZXEO+64
         STALX CVSL
         STALX CVSXR
         STALX CVSXF
+        STALX CVSK
         dex
         dex
         bpl @cz
-        ldx #8*6-2              ; Effektgedaechtnis (8 Kanaele x A/1/2)
+        ldx #CV_MAXSMP*2-2
+        lda #$FFFF
+@cy:    STALX CVSMN
+        dex
+        dex
+        bpl @cy
+        ldx #CV_MAXCH*2-2
+        lda #0
+@cw:    STALX ZXCP
+        STALX ZXCK
+        dex
+        dex
+        bpl @cw
+        STAL CVXK
+        ldy #74                 ; Flags: Bit 0 = lineare Frequenzen
+        jsr cv_w
+        STAL ZXFL
+        lda #0
+        ldx #CV_MAXCH*6-2       ; Effektgedaechtnis (Kanaele x A/1/2)
 @mz:    STALX ZXMM
         dex
         dex
@@ -129,6 +150,20 @@ xm_scan:
 @hs:    ldy #29
         jsr cv_w
         STAL ZXSH
+        LDAL CVI                ; 2.2.9: Kopf merken (Huellkurve steht bei +129..+240)
+        cmp #CV_MAXSMP
+        bcs @he
+        LDAL ZXIH
+        cmp #241
+        bcc @he
+        LDAL CVI
+        asl
+        tax
+        LDAL ZXO
+        STALX ZXEO
+        LDAL ZXO+2
+        STALX ZXEO+64
+@he:
         LDAL ZXO                 ; Name des Instruments bei +4
         clc
         adc #4
@@ -389,6 +424,14 @@ xm_pats:
         dex
         dex
         bpl @c
+        ldx #62                 ; 2.2.9: Instrument je Kanal gilt ueber die Mustergrenze
+@lz:    lda #0                  ; weiter; klingendes Instrument noch keins
+        STALX ZXLI
+        lda #$FFFF
+        STALX ZXSI
+        dex
+        dex
+        bpl @lz
         lda #0
         STAL ZXK
 @l:     LDAL ZXK
@@ -417,12 +460,6 @@ xm_pats:
         bra @l
 ; ein Muster (Index*2 in ZXPI)
 xm_pat1:
-        ldx #62
-        lda #0
-@lz:    STALX ZXLI
-        dex
-        dex
-        bpl @lz
         LDAL ZXPI
         tax
         LDALX ZXPD
@@ -471,7 +508,9 @@ xm_pat1:
         bra @cl
 @cn:    INCL CVR
         bra @rl
-@re:    LDAL ZXN                 ; 0 < n < 64: Ende markieren
+@re:    LDAL ZXPRE               ; (Vorlauf schreibt nichts)
+        bne @nx
+        LDAL ZXN                 ; 0 < n < 64: Ende markieren
         beq @nx
         cmp #64
         bcs @nx
@@ -489,6 +528,8 @@ xm_pat1:
         adc #64
         STAL ZXR0
         INCL ZXK2
+        LDAL ZXPRE
+        bne *+5
         jsr cv_pgp              ; 2.1.97: Fortschritt
         jmp @ck
 ; eine Zelle lesen (Kanal ZXC) und schreiben (wenn ZXC < 8)
@@ -548,6 +589,24 @@ xm_cell:
         bcc *+3
         rts
         STAL CVC
+        lda #0                  ; 2.2.9
+        STAL ZXKO
+        LDAL ZXVL               ; Gleiten aus der Lautstaerkespalte ($Fx), wenn kein Effekt da ist
+        cmp #$00F0
+        bcc @nvp
+        LDAL ZXE
+        ORAL ZXP
+        bne @nvp
+        LDAL ZXVL
+        and #$000F
+        asl
+        asl
+        asl
+        asl
+        STAL ZXP
+        lda #3
+        STAL ZXE
+@nvp:
         LDAL ZXIS
         beq @ni
         pha
@@ -566,22 +625,35 @@ xm_cell:
         lda #$FFFF
         STAL CVE
         LDAL ZXNT
-        beq @ef
+        bne *+5
+        jmp @ef
         cmp #97
         bcc @nt
-        bne @ef
-        lda #$0C                ; Note aus
-        STAL CVE
-        lda #0
-        STAL CVPR
-        bra @ef
+        beq *+5
+        jmp @ef
+        lda #1                  ; Note aus (2.2.9: in die Ebene, der Effekt bleibt)
+        STAL ZXKO
+        jmp @ef
 @nt:    lda #0                  ; relativ/Fein des letzten Instruments
         STAL CVXR
         STAL CVXF
+        STAL CVXK
+        lda #$FFFF
+        STAL ZXIX
         LDAL ZXC
         asl
         tax
-        LDALX ZXLI
+        LDAL ZXE                ; 2.2.9: zum Ton gleiten wechselt das Sample nicht:
+        cmp #3                  ; Periode nach dem klingenden Instrument
+        beq @pt
+        cmp #5
+        bne @npt
+@pt:    LDALX ZXSI
+        cmp #$FFFF
+        bne @li
+@npt:   LDALX ZXLI
+        STALX ZXSI
+@li:    cmp #0
         beq @np
         cmp #CV_MAXSMP+1
         bcs @np
@@ -590,17 +662,51 @@ xm_cell:
         tax
         LDALX CVSF
         beq @np
+        txa
+        STAL ZXIX
         LDALX CVSXR
         STAL CVXR
         LDALX CVSXF
         STAL CVXF
+        LDALX CVSK
+        STAL CVXK
 @np:    LDAL ZXNT
         jsr cv_pxm
         STAL CVPE
-@ef:    LDAL ZXE
+        LDAL ZXPRE              ; 2.2.8 Vorlauf: kleinste Periode je Instrument merken
+        beq @cp
+        LDAL ZXIX
+        bmi @pr
+        tax
+        LDAL CVRAW
+        CMPLX CVSMN
+        bcs @pr
+        STALX CVSMN
+@pr:    rts
+@cp:    LDAL CVPE               ; Periode und Verschiebung des Kanals (fuer Gleiten/Vibrato)
+        beq @ef
+        LDAL ZXC
+        asl
+        tax
+        LDAL CVPE
+        STALX ZXCP
+        LDAL CVXK
+        STALX ZXCK
+@ef:    LDAL ZXPRE
+        beq *+3
+        rts
+        LDAL ZXE
         ORAL ZXP
         beq @vc
-        jsr xm_eff
+        LDAL ZXE                ; 2.2.9: K ohne Note = Note aus
+        cmp #20
+        bne @nko
+        LDAL ZXNT
+        bne @nko
+        lda #1
+        STAL ZXKO
+@nko:   jsr xm_eff
+        jsr xm_scale
 @vc:    LDAL CVE
         cmp #$FFFF
         bne @w
@@ -619,12 +725,133 @@ xm_cell:
         STAL CVE
         STAL CVPR
 @w:     jsr cv_cell
-        LDAL ZXVL               ; 2.1.97: Lautstaerkespalte $10..$50 in die Ebene
-        sec
-        sbc #$10
+        LDAL ZXKO               ; 2.2.9: Note aus = $FE in der Ebene
+        beq @wv
+        lda #$00FE
+        jmp cv_vraw
+@wv:    LDAL ZXVL               ; 2.1.97: Lautstaerkespalte $10..$50 in die Ebene
+        cmp #$0010
         bcs *+3
         rts
+        cmp #$0051
+        bcs @wg
+        sec
+        sbc #$10
         jmp cv_vset
+@wg:    cmp #$0060              ; 2.2.9: $6x-$9x (gleiten, fein) als $7x-$Ax
+        bcs *+3
+        rts
+        cmp #$00A0
+        bcc *+3
+        rts
+        and #$000F
+        bne *+3
+        rts
+        LDAL ZXVL
+        clc
+        adc #$10
+        jmp cv_vraw
+; 2.2.8: Gleiten (1, 2, 3) und Vibrato (4) auf MOD-Perioden umrechnen.
+; Lineare Frequenzen: je Takt P * xx * 0,0036 (xx/16 Halbton) -> xx * 237 * P >> 16;
+; Amiga-Frequenzen: xx << Oktavverschiebung. P = Periode des Kanals (ZXCP)
+xm_scale:
+        LDAL CVE
+        beq @r
+        cmp #5
+        bcs @r
+        cmp #4
+        beq @vib
+        LDAL ZXFL               ; 2.2.9: linear rechnet die Wiedergabe je Takt
+        and #1
+        bne @r
+        LDAL CVPR
+        beq @r
+        jsr @calc
+        bne *+5
+        lda #1
+        cmp #256
+        bcc *+5
+        lda #255
+        STAL CVPR
+@r:     rts
+@vib:   LDAL CVPR
+        and #$000F
+        beq @r
+        jsr @calc
+        bne *+5
+        lda #1
+        cmp #16
+        bcc *+5
+        lda #15
+        STAL ZXT
+        LDAL CVPR
+        and #$00F0
+        ORAL ZXT
+        STAL CVPR
+        rts
+; A = Wert -> umgerechnet (Z nach A)
+@calc:  STAL ZXT
+        LDAL ZXC
+        asl
+        tax
+        LDALX ZXCP
+        bne @c1
+        LDAL ZXT                ; noch keine Note auf dem Kanal: lassen
+        rts
+@c1:    LDAL ZXFL
+        and #1
+        beq @ami
+        phx
+        LDAL ZXT
+        ldx #237
+        jsr cv_mul
+        plx
+        LDALX ZXCP
+        tax
+        LDAL CVM32
+        jsr cv_mul
+        LDAL CVM32              ; runden
+        clc
+        adc #$8000
+        lda #0
+        ADCL CVM32+2
+        rts
+@ami:   LDALX ZXCK
+        tax
+        LDAL ZXT
+@a1:    dex
+        bmi @a2
+        asl
+        bra @a1
+@a2:    cmp #0
+        rts
+; Oktavverschiebung je Instrument aus der kleinsten Periode des Vorlaufs:
+; so oft verdoppeln, bis sie >= 113 ist (hoechstens 3)
+xm_kcalc:
+        ldx #CV_MAXSMP*2-2
+@l:     lda #0
+        STAL ZXT
+        LDALX CVSMN
+        cmp #$FFFF
+        beq @s
+@d:     cmp #113
+        bcs @s
+        pha
+        LDAL ZXT
+        cmp #3
+        bcs @m
+        inc a
+        STAL ZXT
+        pla
+        asl
+        bra @d
+@m:     pla
+@s:     LDAL ZXT
+        STALX CVSK
+        dex
+        dex
+        bpl @l
+        rts
 ; Byte vom Lesezeiger (zaehlt ZXUSED)
 xm_nb:  INCL ZXUSED
         jmp cv_nb
@@ -667,13 +894,7 @@ xm_eff: LDAL ZXE                 ; Gedaechtnis fuer 1, 2, A
         LDAL ZXP
         STAL CVPR
         rts
-@x:     cmp #20                 ; K: Note aus
-        bne @r
-        lda #$0C
-        STAL CVE
-        lda #0
-        STAL CVPR
-        rts
+@x:
 @r:     cmp #27                 ; R: Retrigger
         bne @xx
         LDAL ZXP
@@ -706,6 +927,264 @@ xm_eff: LDAL ZXE                 ; Gedaechtnis fuer 1, 2, A
         lda #$0E
         STAL CVE
         rts
+
+; ---------- 2.2.9: Lautstaerkehuellkurven (wie cvref.py xm_env) ----------
+; je Sample 16 Bytes Kopf bei CVEP, danach je Sample CV_ENVC Bytes Kurve (Wert je Takt)
+xm_envs:
+        lda #0
+        STAL CVI
+@il:    LDAL CVI
+        cmp #CV_MAXSMP
+        bcc *+3
+        rts
+        asl
+        tax
+        LDALX ZXEO
+        STAL CVO
+        LDALX ZXEO+64
+        STAL CVO+2
+        ORAL CVO
+        beq @nx
+        jsr xm_env1
+@nx:    INCL CVI
+        bra @il
+xm_env1:
+        ldy #233                ; Art: 1 an, 2 halten, 4 Schleife
+        jsr cv_b
+        STAL ZEVT
+        and #1
+        bne *+3
+        rts
+        ldy #225                ; Punkte (hoechstens 12)
+        jsr cv_b
+        cmp #13
+        bcc *+5
+        lda #12
+        STAL ZENV
+        lda #0
+        STAL ZEN
+@pl:    LDAL ZEN
+        CMPL ZENV
+        bcs @pd
+        asl
+        asl
+        clc
+        adc #129
+        tay
+        jsr cv_w
+        STAL ZET
+        iny
+        iny
+        jsr cv_w
+        cmp #65
+        bcc *+5
+        lda #64
+        STAL ZET2
+        LDAL ZET                ; nur aufsteigend und bis CV_ENVT
+        cmp #CV_ENVT+1
+        bcs @pd
+        LDAL ZEN
+        beq @ok
+        dec a
+        asl
+        tax
+        LDALX ZEX
+        CMPL ZET
+        bcs @pd
+@ok:    LDAL ZEN
+        asl
+        tax
+        LDAL ZET
+        STALX ZEX
+        LDAL ZET2
+        STALX ZEY
+        INCL ZEN
+        bra @pl
+@pd:    LDAL ZEN
+        bne *+3
+        rts
+        lda #1
+        STAL ZEFL
+        lda #0
+        STAL ZESX
+        STAL ZELS
+        STAL ZELE
+        LDAL ZEVT
+        and #2
+        beq @ns
+        ldy #227
+        jsr cv_b
+        STAL ZESU
+        CMPL ZEN
+        bcs @ns
+        asl
+        tax
+        LDALX ZEX
+        STAL ZESX
+        LDAL ZEFL
+        ora #2
+        STAL ZEFL
+@ns:    LDAL ZEVT
+        and #4
+        beq @nl
+        ldy #229
+        jsr cv_b
+        STAL ZET                ; Schleife bis
+        CMPL ZEN
+        bcs @nl
+        ldy #228
+        jsr cv_b
+        STAL ZET2               ; von
+        LDAL ZET
+        CMPL ZET2
+        bcc @nl
+        LDAL ZET2
+        asl
+        tax
+        LDALX ZEX
+        STAL ZELS
+        LDAL ZET
+        asl
+        tax
+        LDALX ZEX
+        STAL ZELE
+        LDAL ZEFL
+        ora #4
+        STAL ZEFL
+        and #2
+        beq @nl
+        LDAL ZESU
+        CMPL ZET
+        bne @nl
+        LDAL ZEFL
+        ora #8
+        STAL ZEFL
+@nl:    LDAL CVI                ; Kopf: CVEP + Index * 16
+        asl
+        asl
+        asl
+        asl
+        clc
+        ADCL CVEP
+        STAL CVD
+        LDAL CVEP+2
+        adc #0
+        STAL CVD+2
+        jsr cv_dseek
+        LDAL ZEFL
+        sta [PDST]
+        ldy #2
+        LDAL ZESX
+        sta [PDST],y
+        ldy #4
+        LDAL ZELS
+        sta [PDST],y
+        ldy #6
+        LDAL ZELE
+        sta [PDST],y
+        LDAL ZEN
+        dec a
+        asl
+        tax
+        LDALX ZEX
+        STAL ZEEND
+        ldy #8
+        sta [PDST],y
+        ldy #239                ; Ausblenden
+        jsr cv_w
+        ldy #10
+        sta [PDST],y
+        LDAL CVI                ; Kurve: CVEP + 496 + Index * CV_ENVC
+        ldx #CV_ENVC
+        jsr cv_mul
+        LDAL CVM32
+        clc
+        adc #CV_MAXSMP*16
+        clc
+        ADCL CVEP
+        STAL CVD
+        LDAL CVEP+2
+        adc #0
+        STAL CVD+2
+        jsr cv_dseek
+        ldy #0                  ; bis zum ersten Punkt dessen Wert
+        sep #$20
+@f0:    LDAL ZEY
+        sta [PDST],y
+        rep #$20
+        tya
+        CMPL ZEX
+        bcs @f1
+        iny
+        sep #$20
+        bra @f0
+        .a16
+@f1:    lda #0                  ; Abschnitte: Wert = Y[i] +/- (|dy| * (t - X[i])) / dx, ohne Division
+        STAL ZEI
+@sg:    LDAL ZEI
+        inc a
+        CMPL ZEN
+        bcc *+3
+        rts
+        asl
+        tax                     ; X = (i + 1) * 2
+        LDALX ZEX
+        sec
+        SBCLX ZEX-2
+        STAL ZEDX
+        LDALX ZEX
+        STAL ZEEND
+        LDALX ZEY
+        sec
+        SBCLX ZEY-2
+        bcs @up
+        eor #$FFFF
+        inc a
+        STAL ZEDY
+        lda #0
+        bra @ud
+@up:    STAL ZEDY
+        lda #1
+@ud:    STAL ZEUP
+        lda #0
+        STAL ZEQ
+        STAL ZERM
+        LDALX ZEX-2
+        tay                     ; Y = t
+@tl:    tya
+        CMPL ZEEND
+        bcs @se
+        iny
+        LDAL ZERM
+        clc
+        ADCL ZEDY
+@dv:    CMPL ZEDX
+        bcc @dd
+        sec
+        SBCL ZEDX
+        pha
+        INCL ZEQ
+        pla
+        bra @dv
+@dd:    STAL ZERM
+        LDAL ZEI
+        asl
+        tax
+        LDAL ZEUP
+        beq @dn
+        LDALX ZEY
+        clc
+        ADCL ZEQ
+        bra @wr
+@dn:    LDALX ZEY
+        sec
+        SBCL ZEQ
+@wr:    sep #$20
+        sta [PDST],y
+        rep #$20
+        bra @tl
+@se:    INCL ZEI
+        jmp @sg
 
 ZXHS:    .res 2
 ZXSL:    .res 2
@@ -747,4 +1226,31 @@ ZXPF:    .res XM_MP*2
 ZXPN:    .res XM_MP*2
 ZXDN:    .res XM_MP*2
 ZXLI:    .res 64
-ZXMM:    .res 8*6
+ZXPRE:   .res 2                 ; 2.2.8: 1 = Vorlauf (nur kleinste Perioden sammeln)
+ZXIX:    .res 2
+ZXFL:    .res 2
+ZXCP:    .res CV_MAXCH*2
+ZXCK:    .res CV_MAXCH*2
+ZXMM:    .res CV_MAXCH*6
+ZXEO:    .res 128               ; 2.2.9: Instrumentkopf in der Datei (tief, +64 hoch)
+ZXSI:    .res 64                ;         klingendes Instrument je Kanal ($FFFF = keins)
+ZXKO:    .res 2                 ;         Zelle ist "Note aus"
+ZEVT:    .res 2
+ZENV:    .res 2
+ZEN:     .res 2
+ZET:     .res 2
+ZET2:    .res 2
+ZEFL:    .res 2
+ZESU:    .res 2
+ZESX:    .res 2
+ZELS:    .res 2
+ZELE:    .res 2
+ZEX:     .res 24
+ZEY:     .res 24
+ZEI:     .res 2
+ZEDX:    .res 2
+ZEDY:    .res 2
+ZEUP:    .res 2
+ZEQ:     .res 2
+ZERM:    .res 2
+ZEEND:   .res 2

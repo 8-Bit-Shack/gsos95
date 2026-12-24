@@ -44,11 +44,11 @@ xf_g9_title:
         jsr t5_sl
         jsr t5_draw
         rtl
-g9_dt:  .addr stt_draw, lg_draw, mu5_draw, lu_draw, zt_draw, ds_draw, rb5_draw, mm5_draw, sc5_draw, cm_draw, ms5_draw, mc5_draw, aw5_draw, cg5_draw
-g9_ct:  .addr g9_rts, lg_click, mu5_click, g9_rts, zt_click, ds_click, rb5_click, mm5_click, sc5_click, g9_rts, ms5_click, mc5_click, aw5_click, cg5_click
-g9_kt:  .addr st_key, lg_key, mu5_key, lu_key, zt_key, ds_key, rb5_key, mm5_key, sc5_key, cm_key, ms5_key, mc5_key, aw5_key, cg5_key
-g9_tt:  .addr st_ttl, lg_ttl, mu_ttl, lu_ttl, zt_ttl, ds_ttl, rb_ttl, mu_ttl, sc_ttl, cm_ttl, ms_ttl5, mc_ttl5, aw_ttl5, pn_ttl5
-g9_tte: .addr st_ttl_en, lg_ttl_en, mu_ttl_en, lu_ttl_en, zt_ttl_en, ds_ttl_en, rb_ttl_en, mu_ttl_en, sc_ttl_en, cm_ttl_en, ms_ttl5_en, mc_ttl5_en, aw_ttl5_en, pn_ttl5_en
+g9_dt:  .addr stt_draw, lg_draw, mu5_draw, lu_draw, zt_draw, ds_draw, rb5_draw, mm5_draw, sc5_draw, cm_draw, ms5_draw, mc5_draw, aw5_draw, cg5_draw, tw5_draw, rd5_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw
+g9_ct:  .addr g9_rts, lg_click, mu5_click, g9_rts, zt_click, ds_click, rb5_click, mm5_click, sc5_click, g9_rts, ms5_click, mc5_click, aw5_click, cg5_click, tw5_click, rd5_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click
+g9_kt:  .addr st_key, lg_key, mu5_key, lu_key, zt_key, ds_key, rb5_key, mm5_key, sc5_key, cm_key, ms5_key, mc5_key, aw5_key, cg5_key, tw5_key, rd5_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key
+g9_tt:  .addr st_ttl, lg_ttl, mu_ttl, lu_ttl, zt_ttl, ds_ttl, rb_ttl, mu_ttl, sc_ttl, cm_ttl, ms_ttl5, mc_ttl5, aw_ttl5, pn_ttl5, tw_ttl, rd_ttl, mq_ttl, hx_ttl, sj_ttl, sn_ttl, dc_ttl, ie_ttl, ci_ttl
+g9_tte: .addr st_ttl_en, lg_ttl_en, mu_ttl_en, lu_ttl_en, zt_ttl_en, ds_ttl_en, rb_ttl_en, mu_ttl_en, sc_ttl_en, cm_ttl_en, ms_ttl5_en, mc_ttl5_en, aw_ttl5_en, pn_ttl5_en, tw_ttl_en, rd_ttl_en, mq_ttl_en, hx_ttl_en, sj_ttl_en, sn_ttl_en, dc_ttl_en, ie_ttl_en, ci_ttl_en
 g9_rts: rts
 rb5_draw:  JSLF xf_rb_draw         ; 2.1.85: Startpruefung (X9)
         rts
@@ -61,6 +61,24 @@ ms5_draw:  JSLF xf_msn_draw        ; 2.1.98: GS Messenger (X10)
 ms5_click: JSLF xf_msn_click
         rts
 ms5_key:   JSLF xf_msn_key
+        rts
+u12_draw:  JSLF xf_u12_draw        ; 2.4.9: 71-77 Weitere Programme (ui12.inc, X12)
+        rts
+u12_click: JSLF xf_u12_click
+        rts
+u12_key:   JSLF xf_u12_key
+        rts
+rd5_draw:  JSLF xf_rd_draw         ; 70: Liesmich (ui12.inc, X12)
+        rts
+rd5_click: JSLF xf_rd_click
+        rts
+rd5_key:   JSLF xf_rd_key
+        rts
+tw5_draw:  JSLF xf_tw_draw         ; 69: Tipp des Tages (look.inc, X11)
+        rts
+tw5_click: JSLF xf_tw_click
+        rts
+tw5_key:   JSLF xf_tw_key
         rts
 cg5_draw:  JSLF xf_pn_draw         ; 68: CoGS (cogspanel.inc, X11)
         rts
@@ -96,7 +114,9 @@ mu5_draw:  JSLF xf_mu_draw
         rts
 mu5_click: JSLF xf_mu_click
         rts
-mu5_key:   JSLF xf_mu_key
+mu5_key:   JSLF xf_ui_plkey        ; 2.4.5: L = Stueck auf die Wiedergabeliste
+        bcs *+6
+        JSLF xf_mu_key
         rts
 ; je Durchlauf der Hauptschleife (x5.s xf_x5_frame)
 g9_frame:

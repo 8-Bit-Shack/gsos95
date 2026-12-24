@@ -24,6 +24,8 @@ xf_x11_ping:
         .include "doscogs.inc"          ; Netzwerkbefehle der Karte in der MS-DOS-Eingabeaufforderung
         .include "cogspanel.inc"        ; Systemsteuerung > CoGS (Fensterart 68)
         .include "cwwin.inc"            ; Internet-Fenster: Seiten von der Engine der Karte (CoGS Web)
+        .include "must.inc"             ; 2.3.0: Musik - grosse Samples streamen
+        .include "look.inc"             ; 2.4.0: Aussehen (Titelverlauf, Animation, Tooltips)
         .include "x11h.inc"
         .include "x11str.inc"
 

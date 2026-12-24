@@ -1256,6 +1256,7 @@ js_dialog:
         lda EVPTR
         pha
         TOOL $0A06
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         lda EVREC+12            ; Zeiger mitnehmen
         cmp #320

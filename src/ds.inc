@@ -42,6 +42,7 @@ ds_apply:
         sta palettes+26
         LDALX ds_tab+4
         sta palettes+28
+        JSLF xf_tgpick          ; 2.4.0: Partnerfarbe des Titelverlaufs
         ldx #0                  ; Palette 0 setzen
 @p:     lda palettes,x
         sta f:$E19E00,x
@@ -190,8 +191,14 @@ ds_draw:
         sta RW
         lda #8
         sta RH
+        lda ACTW                ; 2.4.0: mit dem Verlauf der Titelleiste
+        pha
         lda #NAVY
-        jsr x5_fill
+        sta ACTW
+        JSLF xf_tgrad
+        pla
+        sta ACTW
+        jsr ds_opt              ; 2.4.0: Schalter fuer das Aussehen
         lda #WX+6               ; Hinweise
         sta SX
         lda #WY+DS_H-24
@@ -437,7 +444,8 @@ ds_click:
         lda #12*10
         sta RH
         CALL inrect
-        bcc @r
+        bcs *+5
+        jmp ds_oclk
         jsr ds_rowy
         CMPL WPN
         beq @ok
@@ -447,6 +455,147 @@ ds_click:
         STAL DSFOC
         pla
         jmp ds_wset
+; ---------- 2.4.0: Schalter unter der Vorschau: Animation, Inhalt ziehen, Hinweise, Klaenge ----------
+; LKF (NPREF+2020): Bit 0 ohne Animation, Bit 1 Fenster mit Inhalt ziehen, Bit 2 ohne
+; Hinweistexte; LKF+1: Klaenge 0 aus, 1 nur Meldungen, 2 alle
+DS_OY = 90
+ds_opt: lda #0
+        STAL DSO
+@l:     lda #WX+DS_PX
+        sta RX
+        jsr ds_oy
+        sta RY
+        LDAL DSO
+        cmp #5                  ; 2.4.5: Taskleiste verbergen (LKF Bit 3)
+        beq @b
+        cmp #3
+        bcc @b
+        bne @b4
+        lda LKF+1
+        and #$00FF
+        beq @c
+        lda #1
+        bra @c
+@b4:    lda LKF+2               ; Tipps beim Start (Bit 0 gesetzt = aus)
+        and #$0001
+        eor #$0001
+        bra @c
+@b:     asl
+        tax
+        LDALX ds_om
+        and LKF
+        beq *+5
+        lda #1
+        EORLX ds_ox
+@c:     jsr x5_chk
+        lda #WX+DS_PX+13
+        sta SX
+        jsr ds_oy
+        inc a
+        sta SY
+        jsr t5_clr
+        LDAL DSO
+        asl
+        asl
+        tax
+        LDALX ds_ot
+        pha
+        LDALX ds_ot+2
+        tax
+        pla
+        jsr t5_sl
+        LDAL DSO
+        cmp #3
+        bne @d
+        lda LKF+1
+        and #$00FF
+        cmp #3
+        bcc *+5
+        lda #0
+        asl
+        asl
+        tax
+        LDALX ds_os
+        pha
+        LDALX ds_os+2
+        tax
+        pla
+        jsr t5_sl
+@d:     lda #BLACK
+        CALL setcolor
+        jsr t5_draw
+        INCL DSO
+        cmp #6
+        bcs *+5
+        jmp @l
+        rts
+ds_oy:  LDAL DSO
+        asl
+        asl
+        STAL DSO+2
+        asl
+        clc
+        ADCL DSO+2
+        clc
+        adc #WY+DS_OY
+        rts
+ds_oclk:
+        lda #0
+        STAL DSO
+@l:     lda #WX+DS_PX
+        sta RX
+        jsr ds_oy
+        sta RY
+        lda #DS_PW+4
+        sta RW
+        lda #11
+        sta RH
+        CALL inrect
+        bcs @hit
+        INCL DSO
+        cmp #6
+        bcc @l
+        rts
+@hit:   LDAL DSO
+        cmp #4
+        bne @h3
+        lda LKF+2               ; 2.4.2: Tipp beim Start; eingeschaltet gleich zeigen
+        eor #$0001
+        sta LKF+2
+        CALL save_prefs
+        CALL redraw_all
+        lda LKF+2
+        and #$0001
+        bne *+6
+        JSLF xf_tw_open
+        rts
+@h3:    cmp #5
+        beq *+7
+        cmp #3
+        bcs @snd
+        asl
+        tax
+        LDALX ds_om
+        eor LKF
+        sta LKF
+        JSLF xf_tip_off
+        bra @sv
+@snd:   sep #$20
+        lda LKF+1
+        inc a
+        cmp #3
+        bcc *+4
+        lda #0
+        sta LKF+1
+        rep #$20
+@sv:    CALL save_prefs
+        CALL redraw_all
+        rts
+ds_om:  .word 1, 2, 4, 0, 0, 8
+ds_ox:  .word 1, 0, 1, 0, 0, 0
+ds_ot:  .addr ds_o1, ds_o1_en, ds_o2, ds_o2_en, ds_o3, ds_o3_en, ds_o4, ds_o4_en, ds_o5, ds_o5_en, ds_o6, ds_o6_en
+ds_os:  .addr ds_s0, ds_s0_en, ds_s1, ds_s1_en, ds_s2, ds_s2_en
+DSO:    .res 4
 ; Zeile unter der Maus -> A
 ds_rowy: CALL lmy
         sec

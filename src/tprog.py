@@ -73,7 +73,7 @@ t50 = next(t for t, x in L if x >= 126)
 tend = max(t for t, x in L)
 check((t50 - L[0][0]) > 0.3 * (tend - L[0][0]), 'ScanDisk: 50 %% nicht vor einem Drittel der Zeit (%.2f)' % ((t50 - L[0][0]) / (tend - L[0][0])))
 key(0x1B)
-i0, i1, L = run_one(9, [ord('n')])
+i0, i1, L = run_one(9, [ord('n'), ord('s')])   # 2.4.9: grosse Datentraeger fragen schnell/ausfuehrlich
 vals = [x for _, x in L]
 print('Defrag', len(L), vals[:5], vals[-5:])
 check(len(set(vals)) > 20 and any(126 < x < 252 for x in vals), 'Defragmentieren: Balken auch in der zweiten Haelfte (%d Werte)' % len(set(vals)))

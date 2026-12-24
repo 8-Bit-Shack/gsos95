@@ -32,7 +32,7 @@ key(0x15); key(13)                     # AAA
 key(0x15); key(13)                     # TON.WAV
 check(w('WIN') == 50 and w7('MPST') == 2, 'Medienwiedergabe spielt (%d, %d)' % (w('WIN'), w7('MPST')))
 g, p, pages, freq = snd()
-check(g == 0x0301 and freq == 8000 // 51, 'Generator 3, Frequenz fuer 8 kHz (%x, %d)' % (g, freq))
+check(g == 0x0101 and freq == 8000 // 51, 'Generator 1 (2.2.8), Frequenz fuer 8 kHz (%x, %d)' % (g, freq))
 check(w7('MPN') == 8000 and w7('MPRATE') == 8000, 'WAV-Kopf mit LIST-Teil gelesen')
 d = bytes(cpu.mem[p:p + 8001])
 exp = bytes(max(1, x) for x in W8[-8000:])

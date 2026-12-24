@@ -100,7 +100,7 @@ key(0x1B)
 tools(9)                                         # Defragmentieren
 check(w('WIN') == 32 and w6('SKM') == 2, 'Defragmentieren offen')
 t3_before = bytes(t3.DISKS[1])
-key(0x0D); key(ord('n'))   # 2.1.84: Rueckfrage Sicherung
+key(0x0D); key(ord('n')); (key(ord('s')) if cpu.rd16(0x390000 + lbl['DXASK2']) else None)   # 2.1.84: Rueckfrage Sicherung
 X8 = 0x350000
 dv = {n: cpu.rd16(X8 + lbl[n]) for n in ('DFMOV', 'DFSKP', 'DFERR', 'DFAB')}
 print('Ergebnis', dv, 'SKDR', w6('SKDR'))
@@ -146,7 +146,7 @@ key(0x1B)
 e = bytearray(dd); bmset(e, freeb[-1] if not isfree(e, freeb[-1]) else 5, True)
 spare = next(n for n in range(NB - 1, 0, -1) if isfree(e, n)); bmset(e, spare, False)
 t3.DISKS[1] = e
-tools(9); key(0x0D); key(ord('n'))
+tools(9); key(0x0D); key(ord('n')); (key(ord('s')) if cpu.rd16(0x390000 + lbl['DXASK2']) else None)
 check(w6('SKDR') == 3 and t3.DISKS[1] == e, 'Datentraeger mit Fehler: erst ScanDisk, nichts geaendert')
 # 2.1.95: defekte Platte - Schreibvorgaenge in freie Bloecke kommen falsch an.
 # Defragmentieren muss das beim Zuruecklesen merken, abbrechen und darf keine
@@ -156,7 +156,7 @@ g = bytearray(dfrag)                              # zerstueckelter Stand von obe
 frei = set(n for n in range(NB) if isfree(g, n))
 t3.BADWRITE = lambda dev, b: dev == 1 and b in frei
 t3.DISKS[1] = g; t3.VOLFREE[1] = len(frei)
-tools(9); key(0x0D); key(ord('n'))
+tools(9); key(0x0D); key(ord('n')); (key(ord('s')) if cpu.rd16(0x390000 + lbl['DXASK2']) else None)
 dv = {n: cpu.rd16(X8 + lbl[n]) for n in ('DFMOV', 'DFERR', 'DFAB', 'DFVBAD')}
 print('defekte Platte', dv)
 t3.BADWRITE = None

@@ -7,12 +7,18 @@
 ; Kein S3M/XM: C=0, nichts geaendert.
 ; PSRC = Lesezeiger, PDST = Schreibzeiger (Takt ist gesperrt: MULOCK).
 ; ================================================================
-CV_MAXCH  = 8
+CV_MAXCH  = 12
 CV_MAXSMP = 31
 CV_MAXPAT = 100
 CV_MAXLEN = 65534
+CV_ENVT   = 324                 ; 2.2.9: Huellkurve hoechstens bis Takt 324
+CV_ENVC   = CV_ENVT+2           ;         Platz je Kurve (gerade)
+CV_ENVSZ  = CV_MAXSMP*16+CV_MAXSMP*CV_ENVC
 
 xf_cv_conv:
+        lda #0                  ; 2.2.9: keine Huellkurven (nur XM)
+        STAL MUENP
+        STAL MUENP+2
         jsr cv_ptrs
         jsr cv_kind
         STAL CVK
@@ -21,9 +27,21 @@ xf_cv_conv:
         rtl
 @g:     cmp #1
         bne @x
+        lda #857
+        STAL CVFMX
         jsr s3_scan
         bra @a
-@x:     jsr xm_scan
+@x:     lda #4096               ; 2.2.8: XM: Perioden bis 4095, Vorlauf bestimmt je
+        STAL CVFMX              ; Instrument die Oktavverschiebung
+        jsr xm_scan
+        bcs @e
+        lda #1
+        STAL ZXPRE
+        jsr xm_pats
+        lda #0
+        STAL ZXPRE
+        jsr xm_kcalc
+        clc
 @a:     bcs @e
         jsr cv_alloc
         bcs @e
@@ -34,7 +52,8 @@ xf_cv_conv:
         bne @x2
         jsr s3_pats
         bra @s
-@x2:    jsr xm_pats
+@x2:    jsr xm_envs             ; 2.2.9
+        jsr xm_pats
 @s:     jsr cv_smps
         jsr cv_tempo
         jsr cv_swap
@@ -43,7 +62,14 @@ xf_cv_conv:
         STAL MUVLP
         LDAL CVVP+2
         STAL MUVLP+2
-        clc
+        LDAL CVK                ; 2.2.9: XM: Huellkurven hinter der Ebene
+        cmp #1
+        beq @ne
+        LDAL CVEP
+        STAL MUENP
+        LDAL CVEP+2
+        STAL MUENP+2
+@ne:    clc
         rtl
 @e:     sec
         rtl
@@ -180,10 +206,10 @@ cv_fold:
         LDAL CVM32
         ORAL CVM32+2
         beq @z
-@d:     LDAL CVM32+2            ; > 856: halbieren
+@d:     LDAL CVM32+2            ; > 856 (XM: > 4095): halbieren
         bne @h
         LDAL CVM32
-        cmp #857
+        CMPL CVFMX
         bcc @u
 @h:     LDAL CVM32+2
         lsr
@@ -281,20 +307,17 @@ cv_pxm: dec a
         asl
         tax
         LDALX cv_base
-        pha
-        LDAL CVT2
-        tax
-        pla
-@o:     dex
-        bmi @od
-        lsr
-        bra @o
-@od:    pha                     ; * Bruch >> 14
-        LDAL CVT1
-        tax
+        pha                     ; 2.2.8: erst * Bruch, dann >> (14 + Oktave - CVXK):
+        LDAL CVT1               ; genauer bei hohen Toenen; CVXK = Oktavverschiebung
+        tax                     ; des Instruments (seine Perioden stehen 2^CVXK-fach im MOD)
         pla
         jsr cv_mul
-        ldx #14
+        lda #14
+        clc
+        ADCL CVT2
+        sec
+        SBCL CVXK
+        tax
 @s:     LDAL CVM32+2
         lsr
         STAL CVM32+2
@@ -303,6 +326,12 @@ cv_pxm: dec a
         STAL CVM32
         dex
         bne @s
+        LDAL CVM32+2            ; ungefaltet merken (fuer den Vorlauf)
+        beq @lo
+        lda #$FFFF
+        bra @st
+@lo:    LDAL CVM32
+@st:    STAL CVRAW
         jmp cv_fold
 cv_base: .word 6848, 6464, 6096, 5760, 5424, 5120, 4832, 4560, 4304, 4064, 3840, 3624
 cv_frac: .word 16384, 16325, 16266, 16208, 16149, 16091, 16033, 15975
@@ -352,6 +381,7 @@ cv_vset:
         bcc *+3
         rts
         inc a
+cv_vraw:                        ; 2.2.9: Byte A unveraendert in die Ebene
         pha
         jsr cv_coff             ; Lage der Zelle (Kopf + 4 * Index)
         LDAL CVD                ; Index = (CVD - 1084) / 4
@@ -495,7 +525,21 @@ cv_alloc:
         LDAL CVPS+2
         ADCL CVSZ+2
         STAL CVSZ+2
-        LDAL CVSZ+2             ; hoechstens 1,25 MB
+        LDAL CVSZ               ; 2.2.9: dahinter die Huellkurven (nur XM)
+        STAL CVEP
+        LDAL CVSZ+2
+        STAL CVEP+2
+        LDAL CVK
+        cmp #1
+        beq @nev
+        LDAL CVSZ
+        clc
+        adc #CV_ENVSZ
+        STAL CVSZ
+        LDAL CVSZ+2
+        adc #0
+        STAL CVSZ+2
+@nev:   LDAL CVSZ+2             ; hoechstens 1,25 MB
         cmp #$14
         bcc *+3
         rts
@@ -552,7 +596,19 @@ cv_alloc:
         LDAL CVPS+2
         STAL CVT1
         jsr cv_zero
-        clc
+        LDAL CVK                ; 2.2.9: Huellkurven nullen
+        cmp #1
+        beq @nz
+        LDAL CVEP
+        STAL CVD
+        LDAL CVEP+2
+        STAL CVD+2
+        lda #CV_ENVSZ
+        STAL CVT0
+        lda #0
+        STAL CVT1
+        jsr cv_zero
+@nz:    clc
         rts
 ; CVT1:CVT0 Bytes (gerade) ab Lage CVD nullen
 cv_zero:
@@ -670,7 +726,26 @@ cv_head:
         xba
         ldy #22
         jsr cv_cbw
-        LDALX CVSV
+        LDAL CVK                ; 2.2.8: XM: Bit 7 = Perioden bis 4095, Bits 4-5 = Oktaven
+        cmp #1
+        beq @nk
+        LDALX CVSK
+        asl
+        asl
+        asl
+        asl
+        ora #$0080
+        pha                     ; 2.2.9: Bit 6 = lineare Frequenzen
+        LDAL ZXFL
+        and #1
+        beq @nlf
+        pla
+        ora #$0040
+        pha
+@nlf:   pla
+        ldy #24
+        jsr cv_cby
+@nk:    LDALX CVSV
         and #$00FF
         cmp #65
         bcc *+5
@@ -733,13 +808,10 @@ cv_head:
         inx
         bra @ol
 @od:    LDAL CVNCH              ; Kennung bei 1080
-        ldx #0
-        cmp #6
-        bcc @kw
-        ldx #4
-        cmp #8
-        bcc @kw
-        ldx #8
+        sec                     ; 4, 6, 8, 10, 12 -> 0, 4, 8, 12, 16
+        sbc #4
+        asl
+        tax
 @kw:    ldy #130
 @kl:    LDALX cv_tags
         jsr cv_cby
@@ -748,7 +820,7 @@ cv_head:
         cpy #134
         bcc @kl
         rts
-cv_tags: .byte "M.K.6CHN8CHN"
+cv_tags: .byte "M.K.6CHN8CHN10CH12CH"
 ; Wort A (schon getauscht) bei Y schreiben
 cv_cbw: sta [PDST],y
         rts
@@ -1186,6 +1258,7 @@ cv_xmid: .byte "Extended Module:"
 
 ; ---------- Variablen ----------
 CVK:    .res 2
+CVEP:   .res 4                  ; 2.2.9: Lage der Huellkurven
 CVSRC:  .res 4
 CVDST:  .res 4
 CVH:    .res 4
@@ -1220,6 +1293,11 @@ CVE:    .res 2
 CVPR:   .res 2
 CVI:    .res 2
 CVNCH:  .res 2
+CVFMX:  .res 2                  ; Perioden >= CVFMX werden halbiert (857, XM 4096)
+CVXK:   .res 2
+CVRAW:  .res 2
+CVSK:   .res CV_MAXSMP*2        ; XM: Oktavverschiebung je Instrument (0..3)
+CVSMN:  .res CV_MAXSMP*2        ; XM: kleinste Periode je Instrument (Vorlauf)
 CVNPAT: .res 2
 CVNORD: .res 2
 CVORD:  .res 130

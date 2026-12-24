@@ -58,6 +58,7 @@ render(cpu, 'tpb_3.png', 3)
 
 # Flipper schlaegt die Kugel hoch: Kugel auf den linken Flipper legen
 s6('PBTIN', 0x8000)
+chunk(400_000)                     # 2.2.7: Flipper erst zur Ruhe kommen lassen (haengt sonst vom Tempo ab)
 s6('PBX', 58 * 256); s6('PBY', 140 * 256); s6('PBVX', 0); s6('PBVY', 0)
 s6('PBLF', 0); s6('PBRF', 0)
 chunk(300_000)

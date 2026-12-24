@@ -447,6 +447,7 @@ wc_sdlg:
         jmp @go
 @btns:  ; OK / Abbrechen
         BUTTON WX+WW-136,WY+WH-24,60,15
+        DEFBTN
         TEXTC WX+WW-106,WY+WH-20,t_ok,BLACK
         BUTTON WX+WW-70,WY+WH-24,62,15
         TEXTC WX+WW-39,WY+WH-20,t_abbr,BLACK

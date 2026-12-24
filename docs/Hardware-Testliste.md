@@ -100,3 +100,187 @@ Rückmeldung am besten so: Nummer, Ergebnis (OK / Fehler), was du gesehen oder g
 |---|---|---|---|
 | H9.1 | ScanDisk auf einer Kopie einer beschädigten Platte, R | Reparatur endet; meldet sie Lesefehler, sind danach keine Dateien kaputt | |
 | H9.2 | Unsauber beenden (Reset), neu starten | Frage „nicht richtig beendet“ erscheint | |
+
+## 10. Neu in 2.2.6 und 2.2.7
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H10.1 | Großen Ordner öffnen, Dateien kopieren, Laufwerke abfragen | nach einer halben Sekunde dreht sich eine Sanduhr am Zeiger, danach wieder der Pfeil | |
+| H10.2 | Fenster ziehen, Menü offen halten, Dialog offen lassen | keine Sanduhr, solange GS/OS95 auf Eingaben wartet | |
+| H10.3 | Programm starten (z. B. MODZap) und zurückkehren | kein Absturz, Sanduhr erscheint im fremden Programm nicht | |
+| H10.5 | Maus bewegen, während ein großer Ordner lädt oder kopiert wird | Zeiger folgt der Maus, nach 0,4 s als Sanduhr; keine Reste | |
+| H10.6 | ScanDisk und Defragmentieren laufen lassen, Maus bewegen | Sanduhr (blauer Sand) bleibt an der Mausposition sichtbar, keine Farbfehler, kein Schreibfehler | |
+| H10.7 | Ordner öffnen, Fenster wechseln, MOD spielen lassen | Sanduhr flackert nicht; bei kurzen Aufgaben bleibt der Pfeil | |
+| H10.4 | Ctrl-Apfel-Esc während einer langen Arbeit | Textmenü bleibt sauber, danach Sanduhr bzw. Pfeil | |
+
+## 11. Neu in 2.2.8
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H11.1 | XM oder MOD mit 10 oder 12 Kanälen spielen | alle Stimmen hörbar, so viele Säulen wie Kanäle (1–9, A, B, C) | |
+| H11.2 | MOD mit 4, 6, 8 Kanälen | Anzeige und Klang wie bisher | |
+| H11.3 | Während ein 12-Kanal-Stück spielt, eine Klangdatei im Explorer abspielen | beides hörbar, kein Knacken | |
+| H11.5 | XM mit großem Tonumfang (z. B. ein Chiptune mit kurzen Wellenformen) | Melodie in der richtigen Oktave, hohe Töne nicht zu tief, Gleiten trifft den Zielton | |
+| H11.4 | Nach einem unsauberen Ende neu starten, dann Musik öffnen | Frage „nicht richtig beendet“ kommt, Dateiliste im Player normal | |
+
+## 12. Neu in 2.2.9 (Musik)
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H12.1 | XM mit Hüllkurven spielen (z. B. ein Chiptune) | Töne klingen nach „Note aus“ leise aus, kein Dauerton mit voller Lautstärke | |
+| H12.2 | MOD mit kurzen Schleifen (Chip-Samples, 14–126 Bytes) | sauberer Ton ohne Brummen darunter | |
+| H12.3 | Großes MOD (über 200 KB Samples) | alle Instrumente da (keins fehlt), Klang dumpfer als am Amiga, aber ohne Kratzen | |
+| H12.4 | Altes Soundtracker-MOD mit 15 Instrumenten und doppelten Samples | Hauptstimme klar | |
+| H12.5 | Lautstärke während der Musik | gleichmäßig, kein Springen, kein Übersteuern | |
+| H12.6 | IIgs auf 50 Hz, Stück mit Tempo 125 | Takt gleichmäßig, richtige Geschwindigkeit | |
+| H12.7 | IIgs auf 60 Hz, schnelle Arpeggios | leichtes Zittern möglich (Takt hängt am Bildwechsel) – bekannt | |
+
+## 13. Neu in 2.3.0 (Takt aus dem Klangchip, Streaming)
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H13.1 | Großes MOD laden (über 64 KB Samples) | hinter „Lautstärke 8/8“ steht „S“ und eine Zahl; Klang klar, nicht dumpf | |
+| H13.2 | Dasselbe Stück länger laufen lassen | keine Knackser, keine hängenden oder abgeschnittenen Töne | |
+| H13.3 | Kleines MOD (passt ganz in den Klangchip) | kein „S“, Klang wie bisher | |
+| H13.4 | Schnelle Arpeggios bei 60 Hz | gleichmäßig, kein Zittern | |
+| H13.5 | Gestreamtes Stück: Pause, Weiter, Stück wechseln, Stopp | alles reagiert, kein Nachklingen | |
+| H13.6 | Gestreamtes Stück läuft, Fenster bedienen | Oberfläche bleibt bedienbar (langsamer ist erlaubt), Klick-Klänge bleiben stumm | |
+| H13.7 | Stück ohne „S“ läuft, Klick-Klang/Klangdatei abspielen | beides hörbar, Musik läuft weiter | |
+| H13.8 | Programm starten und zurück, während Musik lief | kein Absturz, Musik aus, Klänge des Programms normal | |
+| H13.9 | Unbeschleunigter IIgs (2,8 MHz), gestreamtes Stück | spielt; wie stark die Oberfläche bremst, notieren | |
+| H13.10 | Pegelanzeige | gerasterter Farbverlauf von dunkelgrün bis rot, auch bei gestreamten Stimmen | |
+| H13.11 | Defragmentieren bricht ab | Meldung nennt Art (S/L/V/E), Block und Fehlernummer | |
+
+## 14. Neu in 2.4.0 (Aussehen)
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H14.1 | Fenster öffnen, zweites öffnen | aktive Titelleiste mit Verlauf zur helleren Farbe, inaktive von Dunkelgrau zu Grau; Titel gut lesbar | |
+| H14.2 | Designs: alle zwölf Farbschemata durchklicken | Verlauf passt zu jedem Schema, Vorschau zeigt ihn | |
+| H14.3 | Fenster öffnen, schließen, verkleinern, über die Taskleiste zurückholen | Rahmen wandern flüssig (etwa eine Achtelsekunde), keine Reste auf dem Bild, auch über dem Mauszeiger nicht | |
+| H14.4 | Dasselbe bei 2,8 MHz und mit laufender Musik | Animation stört nicht; Zeit notieren, wenn sie zäh wirkt | |
+| H14.5 | Musik: Ordner mit vielen Stücken | Rollbalken: Pfeile eine Zeile, Spur eine Seite, Schieber ziehen (dunkler Schieber folgt der Maus, Liste springt beim Loslassen) | |
+| H14.6 | Start > Ausführen, Meldung, Löschen bestätigen | OK bzw. Ja mit schwarzem Rahmen und gepunktetem Rahmen innen | |
+| H14.7 | Startmenü öffnen (Tab), Buchstaben P, D, Z, E, H, A, B | unterstrichene Buchstaben, Taste wählt den Eintrag | |
+| H14.8 | Maus auf Start, Schnellstart-Symbole, Fensterknopf, Note, Netzwerk, Uhr ruhen lassen | nach gut einer halben Sekunde gelbes Schild; verschwindet bei Bewegung, Klick oder Taste ohne Reste | |
+| H14.9 | Designs: „Inhalt ziehen“ ein, Fenster verschieben | Fenster folgt der Maus mit Inhalt; Geschwindigkeit notieren (IIgs ohne und mit Beschleuniger) | |
+| H14.10 | Designs: „Klänge“ auf alle, Fenster öffnen/schließen, Meldung auslösen | kurzer Ton aufwärts, abwärts, tiefer Ton bei Meldung; mit laufender Musik: Musik läuft weiter | |
+| H14.11 | Designs: Schalter ändern, neu starten | Schalter bleiben erhalten | |
+
+## 15. Neu in 2.4.1
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H15.1 | Fenster per Doppelklick öffnen, während die Sanduhr erscheint (langsames Laufwerk, große Ordner), mehrfach | nach dem Verschwinden der Sanduhr keine Punktreste im Fenster | |
+| H15.2 | Explorer: Ordner mit MOD-, S3M- und XM-Dateien, Symbol- und Detailansicht | Musikstücke mit Notenbild, Typ „Musikstück“ | |
+| H15.3 | Musik: Modus auf Jukebox, Ordner markieren, „Spielen“ | Ordner öffnet sich, erstes Stück spielt, nach dem Ende folgt das nächste | |
+| H15.4 | Musik: Ansicht bis „Punkte“ weiterschalten, Stück spielen | Spektrum aus Leuchtpunkten, grün/gelb/rot, weiße Spitzen sinken; Musik läuft ohne Stocken (auch bei 2,8 MHz prüfen) | |
+| H15.5 | Explorer, Browser, Musikliste, GS Messenger: Maustaste auf dem Pfeil des Rollbalkens halten | nach kurzer Pause rollt die Liste laufend, beim Loslassen steht sie | |
+
+## 16. Neu in 2.4.2
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H16.1 | Explorer, Symbolansicht: Maus auf einem Namen mit „...“ ruhen lassen | gelbes Schild mit dem ganzen Namen unter dem Zeiger; weg bei Bewegung, ohne Reste | |
+| H16.2 | Explorer: Buchstabentasten | Auswahl springt zum nächsten Eintrag mit diesem Anfang, Fenster rollt mit | |
+| H16.3 | Explorer: von einem freien Platz aus Rahmen aufziehen | Rahmen folgt der Maus, danach sind die Symbole darin markiert; Klick auf freien Platz hebt auf | |
+| H16.4 | Musik, Designs o. ä. verschieben, schließen, neu öffnen | Fenster erscheint an der letzten Stelle | |
+| H16.5 | Musik: Stück spielen, auf die dünne Linie unter der Anzeige klicken | Linie wächst mit dem Stück; Klick springt dorthin, auch zurück, ohne zum nächsten Stück zu wechseln | |
+| H16.6 | Musik: Ansicht Spektrum (Balken) | kein Flackern mehr | |
+| H16.7 | Designs > Tipps einschalten, neu starten | Tipp erscheint sofort und nach dem Start; Kästchen im Fenster schaltet ab | |
+
+## 17. Neu in 2.4.4
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H17.1 | Start von der Festplatte auf dem echten IIgs | startet wie bisher (ein Programmteil mehr, 64 KB mehr Speicher); freien Speicher unter Info notieren | |
+| H17.2 | Maus auf Start ruhen lassen, dann klicken (mehrmals, verschiedene Stellen) | Startmenü ohne Pixelreste | |
+| H17.3 | Fenster öffnen | kleines Symbol links in der Titelleiste und im Knopf der Taskleiste | |
+| H17.4 | Explorer: die drei Knöpfe rechts in der Menüzeile | Ansicht wechselt, Löschen fragt nach, Eigenschaften öffnet; Schild über jedem Knopf | |
+| H17.5 | Explorer: Wahltaste + D, B, A, H | das Menü klappt auf, Pfeile und Return wählen | |
+| H17.6 | Explorer: Datei markieren, weitere mit Apfel-Klick | Statuszeile „markiert: n KB“, Summe bei mehreren | |
+| H17.7 | Apfeltaste halten, Tab mehrmals, loslassen; Esc | Leiste mit Symbolen und Titel, gewähltes Fenster kommt nach vorn; Esc bricht ab | |
+| H17.8 | Fenster maximieren und wiederherstellen | Rahmen wandern zwischen beiden Größen | |
+| H17.9 | Musik im Modus Jukebox, anderes Fenster vorn, Stückende abwarten | Sprechblase mit dem Namen, verschwindet nach vier Sekunden oder bei Klick | |
+| H17.10 | Klick auf die Note: kleiner Spieler | Lautstärkeregler, Klick setzt die Stufe hörbar | |
+| H17.11 | Musikfenster | Spielzeit läuft, steht in der Pause | |
+| H17.12 | Datei im Explorer ziehen | Umriss wandert mit, Ordner/Laufwerk/Papierkorb unter der Maus bekommen einen Rahmen, keine Reste | |
+| H17.13 | Datei mit Wahltaste auf einen Ordner desselben Laufwerks | wird kopiert, nicht verschoben | |
+| H17.14 | Datei auf das Musikfenster, Textdatei auf den Editor | spielt bzw. wird geöffnet | |
+| H17.15 | Datei ziehen, auf einem Knopf der Taskleiste verweilen | Fenster kommt nach vorn, Ablegen dort möglich | |
+| H17.16 | Verknüpfung vom Schreibtisch auf den Papierkorb | Verknüpfung ist weg | |
+| H17.17 | Laufwerk (Diskette, CD) vom Schreibtisch auf den Papierkorb | wird ausgeworfen; bei einer Festplatte Hinweis „lässt sich nicht auswerfen“ | |
+| H17.18 | Liesmich auf den Papierkorb | Symbol verschwindet, nach Neustart wieder da | |
+
+## 18. Neu in 2.4.5
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H18.1 | Symbol auf dem Schreibtisch auf eine freie Stelle ziehen, neu starten | liegt dort, auch nach dem Neustart; Klick und Doppelklick wirken am neuen Platz | |
+| H18.2 | Datei löschen, Papierkorb ansehen; Papierkorb leeren | Papier schaut heraus; nach dem Leeren wieder leer | |
+| H18.3 | Doppelklick auf Liesmich | Fenster in der Systemschrift mit Rollbalken: aktuelle Version, Urheber, Lizenz | |
+| H18.4 | Musik: in zwei Ordnern je ein Stück mit L aufnehmen, Stückende abwarten | „Liste n/m“, es folgt das nächste Stück der Liste; Klick auf die Anzeige leert | |
+| H18.5 | Musikdateien aus dem Explorer auf das Musikfenster ziehen | kommen auf die Liste; spielt nichts, beginnt das erste | |
+| H18.6 | Netzwerkkarte verbinden bzw. Kabel ziehen | Sprechblase „Netzwerk verbunden“ / „getrennt“ | |
+| H18.7 | Designs > Leiste verbergen | Leiste verschwindet, kommt am unteren Rand und bei offenem Startmenü; Uhr und Netzwerksymbol zeichnen nicht in den Hintergrund | |
+| H18.8 | Zubehörfenster (NDA) öffnen | Titelleiste mit Verlauf, Name lesbar, kein Bildfehler (im Emulator nicht geprüft) | |
+| H18.9 | Startbild beim Einschalten | zeigt die Build-Nummer dieser Version | |
+| H18.10 | Defragmentierung / ScanDisk mit einer ProDOS-Diskette (5,25 und 3,5 Zoll) | echtes Raster statt „Belegung geschätzt“; sonst Fehlernummer notieren | |
+| H18.11 | Schach: viele Figuren schlagen lassen oder Stand laden | Zeilen „W:“/„S:“ bleiben im Fenster | |
+
+## 19. Neu in 2.4.7
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H19.1 | Symbol anklicken und sofort ziehen (Schreibtisch und Explorer) | wird gezogen, nicht geöffnet; Doppelklick öffnet weiterhin | |
+| H19.2 | Wahltaste-Klick auf den freien Schreibtisch | Menü mit vier Zeilen; Symbole aufräumen setzt alle Plätze zurück; Klick daneben oder Taste schließt | |
+| H19.3 | Wiedergabeliste füllen, neu starten, Stück spielen | „Liste n/m“ ist wieder da | |
+| H19.4 | Arbeitsplatz: Diskette oder CD auf den Papierkorb ziehen | wird ausgeworfen; bei Festplatte Fehlermeldung | |
+| H19.5 | Ordner AUTOSTART mit einem Text und einem Musikstück anlegen, neu starten | Editor mit dem Text, Musik spielt | |
+| H19.6 | ScanDisk und Defragmentierung mit einer ProDOS-Diskette, mehrmals Start | echte Zahlen (Ordner, Dateien), keine Scheinfehler; sonst „nicht lesbar: $xxxx“ notieren | |
+
+
+## 20. Neu in 2.4.8
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H20.1 | Kopie einer fast vollen, zerstückelten ProDOS-Diskette defragmentieren | am Ende alles Belegte hintereinander (dunkelblau), frei nur am Schluss; ScanDisk danach fehlerfrei; Dauer notieren | |
+| H20.2 | Dabei die Karte beobachten | teilweise gefüllte Kästchen sofort sichtbar, nicht erst am Ende | |
+| H20.3 | Defragmentieren mit Esc abbrechen, danach ScanDisk | keine Fehler, alle Dateien lesbar | |
+| H20.4 | ScanDisk: nach dem Ergebnis noch einmal Start | Fenster wird sauber neu aufgebaut; bei Disketten Legende „nicht vorhanden“ | |
+| H20.5 | Miniplayer: Lautstärkeregler anklicken und ziehen | Lautstärke folgt | |
+| H20.6 | Schach: Zug des Rechners | gelber Rahmen blinkt einige Sekunden, dann weg | |
+| H20.7 | Etwas in den Papierkorb legen; Beenden | eigenes Bild für den vollen Papierkorb; Bild blendet aus | |
+
+## 21. Neu in 2.4.9
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H21.1 | Defragmentieren einer Festplatten-Partition (Kopie!), „A = ausführlich“ | Frage S/A erscheint; am Ende alles Belegte hintereinander; ScanDisk danach fehlerfrei; Dauer und angezeigte Restzeit notieren | |
+| H21.2 | Dasselbe mit „S = schnell“ | wie bisher; Restzeit wird angezeigt | |
+| H21.3 | DOS-3.3-Diskette (Kopie!) im Laufwerksfenster wählen, Defragmentieren | Diskette steht zur Wahl; Meldung „DOS 3.3: n Dateien, m Blöcke neu geschrieben“; alle Programme laufen danach; unter DOS 3.3 zeigt CATALOG dieselben Dateien | |
+| H21.4 | Hex-Betrachter: Datei markieren, öffnen; D für Laufwerke | Inhalt stimmt; Blättern ohne Absturz; bei leerem Laufwerk Fehlernummer | |
+| H21.5 | Diskette kopieren mit zwei Laufwerken und mit einem (Wechsel) | Kopie startet und ist inhaltsgleich; Aufforderungen zum Wechseln erscheinen; Zahl der Wechsel notieren | |
+| H21.6 | Stoppuhr 1 Minute gegen eine echte Uhr; Wecker 1 Minute | Abweichung unter 1 s; drei Töne und Sprechblase | |
+| H21.7 | Snake | flüssig spielbar; Geschwindigkeit notieren | |
+| H21.8 | CoGS-Karte: Technik (mit Karte) | Angaben plausibel; mit älterer Firmware nur die Grundzeile; danach laufen Browser und Messenger weiter | |
+| H21.9 | Fensterschatten ein, Fenster verschieben, schließen, „mit Inhalt ziehen“ | keine Schattenreste | |
+| H21.10 | Zeiger wechseln, dann etwas Langes starten (Sanduhr) | Sanduhr sitzt richtig auf jedem Zeiger | |
+| H21.11 | Schreibtisch-Minis eine Stunde laufen lassen | Uhrzeit stimmt, kein Flackern, Spiele und Musik ungestört | |
+| H21.12 | Explorer am linken und rechten Rand loslassen | halber Bildschirm; Maximieren stellt zurück | |
+
+## 22. Neu in 2.4.10
+
+| Nr. | Prüfung | Erwartet | Ergebnis |
+|---|---|---|---|
+| H22.1 | Kopie einer Diskette/Partition mit Unterverzeichnissen defragmentieren (ausführlich) | keine Lücke mehr vor dem letzten belegten Block; alle Ordner und Dateien erreichbar; ScanDisk fehlerfrei; nach Neustart lädt alles | |
+| H22.2 | DOS-3.3-Diskette, Defragmentieren, Return | Karte zeigt schon bei der Rückfrage die echte Belegung (280 Kästchen) | |
+| H22.3 | Tetris | spielbar, Geschwindigkeit steigt mit der Stufe; Tempo notieren | |
+| H22.4 | Kopie einer Partition defragmentieren, bis etwas verschoben wurde | Meldung „Der Datenträger wurde neu geordnet“, nach Tastendruck Neustart; danach alle Ordner da, keine GS/OS-Meldung „may be damaged“ | |
+| H22.5 | MEGAMIX90II.MOD spielen | klingt klar (nicht dumpf), kein Stottern; Becken und Snare vergleichen mit einem anderen Player | |
+| H22.6 | Zwei Abbilder mit demselben Datenträgernamen einhängen, Arbeitsplatz öffnen | der Name erscheint nur einmal, Hinweis-Blase einmal je Sitzung | |
+| H22.7 | Task-Manager offen lassen, dabei eine große Datei kopieren | Verlauf steigt beim Kopieren, fällt im Leerlauf; Leerlaufwert notieren | |
+| H22.8 | Stoppuhr starten, anderes Fenster davor, Fenster schließen, wieder öffnen | Anzeige läuft hinten sekundenweise weiter; nach dem Öffnen stimmt die Zeit | |
+| H22.9 | CoGS-Seite: Schieber der Laufleiste ziehen | Seite folgt | |
+| H22.10 | GS/OS-Meldung provozieren (Diskette beim Lesen auswerfen), Maus bewegen | keine Zeiger- oder Sanduhrspuren auf der Meldung, danach sauberes Bild | |
+| H22.11 | Textdatei im Editor | schmale Buchstaben (i, l) stehen mittig, Spalten bleiben gerade | |

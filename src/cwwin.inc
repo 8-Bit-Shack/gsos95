@@ -261,7 +261,7 @@ xf_cw_click:
         sec
         sbc TMP
         cmp TMP2
-        bcc @hd                 ; on the thumb
+        bcc @dr                 ; on the thumb
         OWN
         lda v_vh
         ENDB
@@ -276,6 +276,9 @@ xf_cw_click:
         adc #17                 ; 16 - rows
 @sc:    jsr cw_scroll
 @hd:    sec
+        rtl
+@dr:    jsr cw_drag             ; 2.4.10: the thumb can be dragged
+        sec
         rtl
 @n2:    lda #WX+6
         sta RX
@@ -1182,6 +1185,54 @@ cw_m153:
         adc BH
         rts
 
+; 2.4.10: drag the thumb. Until the button comes up, every 3 dots the mouse has moved
+; up or down are turned into rows of the page (the thumb's length stands for the rows
+; the window shows) and the page is moved by them
+CWDY:   .word 0
+CWDD:   .word 0
+cw_drag:
+        lda EVREC+10
+        STAL CWDY
+@l:     CALL dg_event
+        lda EVREC
+        cmp #2
+        beq @x
+        lda EVREC+10
+        sec
+        SBCL CWDY
+        beq @l
+        STAL CWDD
+        bpl @p
+        eor #$FFFF
+        inc a
+@p:     cmp #3
+        bcc @l
+        pha
+        jsr cw_geo
+        jsr cw_thumb
+        OWN
+        lda v_vh
+        ENDB
+        tax
+        pla
+        CALL gmul
+        ldx TMP2
+        CALL gdiv
+        cmp #0
+        beq @l
+        tax
+        LDAL CWDD
+        bpl @s
+        txa
+        eor #$FFFF
+        inc a
+        tax
+@s:     lda EVREC+10
+        STAL CWDY
+        txa
+        jsr cw_scroll
+        bra @l
+@x:     rts
 ; our scroll bar's place in the window
 cw_barrect:
         lda CW

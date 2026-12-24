@@ -1,8 +1,9 @@
-# GS/OS95 – Quelltexte (Stand v2.18.0, Build 2.2.5)
+# GS/OS95 – Quelltexte (Stand v2.18.0, Build 2.4.10)
 
-> Aktueller Aufbau (Build 2.2.5): SYSTEM:GSOS95 ist eine OMF-Datei von 1.171.630 Bytes mit dreizehn Segmenten:
-> Hauptbank, Grafik + XCODE, XCODE2 bis XCODE11 (je bis 64 KB; u. a. `net.s` in XCODE3, `x4.s` … `x11.s`) und Stapel.
-> Bauen: `CC65_BIN=… sh buildapp.sh` (farcheck, Assets, ca65, `mkomf2.py`, Prüfung der Sprungweiten).
+> Aktueller Aufbau (Build 2.4.10): SYSTEM:GSOS95 ist eine OMF-Datei von 1.287.063 Bytes mit vierzehn Segmenten:
+> Hauptbank, Grafik + XCODE, XCODE2 bis XCODE12 (je bis 64 KB; u. a. `net.s` in XCODE3, `x4.s` … `x12.s`) und Stapel.
+> Bauen: `CC65_BIN=… sh buildapp.sh` (farcheck, Assets, ca65, `mkomf2.py`, Prüfung der Sprungweiten);
+> `tools/checkimg.py <Image>` vergleicht danach das Programm im Festplatten-Image mit dem Bau ("ALLES OK").
 > Neue Programme ab 2.1.76 liegen in XCODE5 (Selbsttest, Protokoll-Betrachter, Vergleichen, Zeichentabelle, Lupe, Designs),
 > XCODE6 (Systemsteuerung > Beschleuniger `acw.inc`, seit 2.2.2), XCODE7 (Geräte-Manager, RAM-Disk-Sicherung, Protokoll, Suchen),
 > XCODE8 (Laufwerk sichern, HDMI, Defragmentierung mit Verdichtung, ScanDisk-Reparatur, Schach-Engine),
@@ -10,7 +11,9 @@
 > Smileys `msemo.inc` aus `tools/mkemo.py` und Dateiübertragung `mft.inc`, Eröffnungsbuch, S3M/XM-Umsetzer,
 > Task-Manager, Startmenü-Symbole, AppleSqueezer-Treiberschalter `asrv.inc`). XCODE11 (`x11.s`) gehört der CoGS-Karte:
 > Treiber `cogsdrv.inc`, Systemsteuerung > CoGS `cogspanel.inc`, Netzwerkbefehle der Eingabeaufforderung `doscogs.inc`,
-> CoGS Web im Internet-Fenster `cwwin.inc`. Einzelheiten je Build: `docs/Entwicklernotizen.md`.
+> CoGS Web im Internet-Fenster `cwwin.inc`. XCODE12 (`x12.s`, seit 2.4.4) trägt die Oberfläche ab 2.4: Symbole im
+> Startmenü und in den Titelleisten, Symbolleiste des Explorers, Sprechblasen, Taskleiste ausblenden, Ziehen und
+> Verdichten (`ui12.inc`, Hilfsroutinen `x12h.inc`, Texte `x12str.inc`). Einzelheiten je Build: `docs/Entwicklernotizen.md`.
 > Die Abschnitte unten beschreiben den Stand bis v2.18 und gelten weiter für die genannten Dateien.
 
 Autor: Marc Golombeck. 65816-Assembler fuer ca65/ld65 (cc65), Hilfsskripte in Python 3.

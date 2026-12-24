@@ -14,7 +14,7 @@ MPKIND = 50
 MP_W   = 224
 MP_H   = 74
 
-; ---------- Systemklang A (0 Ding, 1 Bumm, 2 Platsch, 3 Tada) ----------
+; ---------- Systemklang A (0 Ding, 1 Bumm, 2 Platsch, 3 Tada, 4 Auf, 5 Zu, 6 Meldung) ----------
 xf_snd_fx:
         STAL FXSEL
         lda SNDOFF
@@ -49,6 +49,8 @@ xf_snd_fx:
         STAL FXPB+14
         lda #220
         STAL FXPB+16
+        JSLF xf_mu_dtoff        ; 2.3.0: die Musik gibt den Ton-Einsprung solange frei
+        bcs @r                  ; (gestreamtes Stueck: kein Klang)
         pea $0201               ; Generator 2, Free-Form
         jsr fx_bank
         pha
@@ -106,8 +108,12 @@ fx_tab: .word 4400, 12, 9, 1400, 18   ; Ding: 920 Hz, dann 1225 Hz
         .word 5500, 0, 0, 0, 22       ; Bumm: tiefes Rauschen
         .word 2800, 0, 0, 0, 11       ; Platsch: helles Rauschen
         .word 7600, 21, 14, 2600, 30  ; Tada: 525 Hz, dann 787 Hz
+        .word 1300, 20, 13, 550, 11   ; 2.4.0 Klangschema - Auf: 551 Hz, dann 848 Hz
+        .word 1300, 13, 20, 550, 11   ; Zu: 848 Hz, dann 551 Hz
+        .word 3600, 50, 67, 1500, 30  ; Meldung: 220 Hz, dann 165 Hz
+        .word 4400, 12, 9, 1400, 18   ; (frei: wie Ding)
 fx_gen: LDAL FXSEL
-        and #$0003
+        and #$0007
         asl
         sta TMP
         asl
@@ -630,7 +636,9 @@ mp_play:
         STAL MPFP+14
         lda #255
         STAL MPFP+16
-        pea $0301               ; Generator 3
+        JSLF xf_mu_dtoff        ; 2.3.0: die Musik gibt den Ton-Einsprung solange frei
+        bcs @r                  ; (gestreamtes Stueck: kein Klang)
+        pea $0101               ; Generator 1 (2.2.8: Oszillatoren 2/3; ab 6 spielt die Musik mit bis zu 12 Kanaelen)
         jsr fx_bank
         pha
         pea MPFP
@@ -639,7 +647,7 @@ mp_play:
         STAL MPST
 @r:     rts
 mp_stop:
-        pea $0008               ; Generator 3
+        pea $0002               ; Generator 1
         TOOL $0F08              ; FFStopSound
         LDAL MPST
         cmp #2
@@ -689,6 +697,7 @@ mp_gsos:
         pea MPPB
         LDAL MPGN
         pha
+        CALL bz_io              ; 2.2.7: Zugriff zaehlen (Sanduhr)
         jsl $E100B0
         cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
@@ -700,6 +709,7 @@ mp_gsos0:
         pea MPPB
         LDAL MPGN
         pha
+        CALL bz_io              ; 2.2.7: Zugriff zaehlen (Sanduhr)
         jsl $E100B0
         cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts

@@ -1,0 +1,4 @@
+; erzeugt von x12texte.py - nicht von Hand aendern
+RD_N = 45
+rd_tab: .addr rd_0, rd_1, rd_2, rd_3, rd_4, rd_5, rd_6, rd_7, rd_8, rd_9, rd_10, rd_11, rd_12, rd_13, rd_14, rd_15, rd_16, rd_17, rd_18, rd_19, rd_20, rd_21, rd_22, rd_23, rd_24, rd_25, rd_26, rd_27, rd_28, rd_29, rd_30, rd_31, rd_32, rd_33, rd_34, rd_35, rd_36, rd_37, rd_38, rd_39, rd_40, rd_41, rd_42, rd_43, rd_44
+rd_tab_en: .addr rd_0_en, rd_1_en, rd_2_en, rd_3_en, rd_4_en, rd_5_en, rd_6_en, rd_7_en, rd_8_en, rd_9_en, rd_10_en, rd_11_en, rd_12_en, rd_13_en, rd_14_en, rd_15_en, rd_16_en, rd_17_en, rd_18_en, rd_19_en, rd_20_en, rd_21_en, rd_22_en, rd_23_en, rd_24_en, rd_25_en, rd_26_en, rd_27_en, rd_28_en, rd_29_en, rd_30_en, rd_31_en, rd_32_en, rd_33_en, rd_34_en, rd_35_en, rd_36_en, rd_37_en, rd_38_en, rd_39_en, rd_40_en, rd_41_en, rd_42_en, rd_43_en, rd_44_en

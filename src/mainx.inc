@@ -64,6 +64,7 @@ mf_wc_info:
         TEXT WX+40,WY+82,t_i4,BLACK
         TEXT WX+40,WY+94,t_i5,BLACK
 mf_okbtn:  BUTTON WX+WW/2-28,WY+WH-26,56,15
+        DEFBTN
         TEXTC WX+WW/2,WY+WH-22,t_ok,BLACK
         rts
 
@@ -408,6 +409,7 @@ mf_wc_confirm:
 @btn:
 mf_confirm_btns:
         BUTTON WX+WW-136,WY+WH-26,56,15
+        DEFBTN
         TEXTC WX+WW-108,WY+WH-22,t_yes,BLACK
         BUTTON WX+WW-72,WY+WH-26,62,15
         TEXTC WX+WW-41,WY+WH-22,t_no,BLACK

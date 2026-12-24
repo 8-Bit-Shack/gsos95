@@ -77,6 +77,10 @@ rb_exists:
 
 ; Datei A nach X kopieren (bis 2048 Bytes; Fehler: nichts)
 rb_copy:
+        pha                     ; 2.2.8: die Dateiliste des Players wird ueberschrieben
+        lda #0
+        STAL MUN
+        pla
         STAL RBSRC
         txa
         STAL RBDST
@@ -305,4 +309,4 @@ RBGI:   .res 64
 RBOP:   .res 16
 RBRW:   .res 16
 RBCL:   .res 4
-RBBUF:  .res 2048
+RBBUF = MUNM                    ; 2.2.8: Puffer = Dateiliste des MOD-Players (96*32 Bytes); spart 2 KB in Bank X9

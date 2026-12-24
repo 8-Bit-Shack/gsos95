@@ -40,7 +40,6 @@ T = [  # name, deutsch, english, bold, scale
  ("t_papier","Papierkorb","Recycle Bin",False,1),
  ("t_lies","Liesmich","Readme",False,1),
  ("m_prog","Programme","Programs",False,1),
- ("m_finder","GS/OS-Finder","GS/OS Finder",False,1),
  ("m_einst","Einstellungen","Settings",False,1),
  ("m_hilfe","Hilfe","Help",False,1),
  ("m_ausf","Ausführen...","Run...",False,1),
@@ -92,10 +91,7 @@ T = [  # name, deutsch, english, bold, scale
  ("t_bshut","Herunterfahren","Shut down",False,1),
  ("t_brest","Neu starten","Restart",False,1),
  ("t_bfind","Zum GS/OS-Modus wechseln","Switch to GS/OS mode",False,1),
- ("t_c1","Kontrollfelder (Zeit, Monitor, Maus ...)","Control panels (time, monitor, mouse ...)",False,1),
- ("t_c2","öffnest du über Start > Zubehör >","are opened via Start > Accessories >",False,1),
  ("t_c3","Control Panel.","Control Panel.",False,1),
- ("t_cbtn","Finder starten","Start Finder",False,1),
  ("t_lang","Sprache:","Language:",False,1),
  ("t_ldeu","Deutsch","Deutsch",False,1),
  ("t_leng","English","English",False,1),
@@ -154,6 +150,7 @@ T = [  # name, deutsch, english, bold, scale
  ("p_aw","AppleWorks-Dokument","AppleWorks document",False,1),
  ("p_font","Zeichensatz","Font",False,1),
  ("p_snd","Klang","Sound",False,1),
+ ("p_mus","Musikstück","Music module",False,1),
  ("p_nda","Schreibtischzubehör","Desk accessory",False,1),
  ("p_cda","Klassisches Zubehör","Classic desk acc.",False,1),
  ("p_cdev","Kontrollfeld","Control panel",False,1),
@@ -226,7 +223,6 @@ T = [  # name, deutsch, english, bold, scale
  ("ti_27","Datum/Uhrzeit","Date/Time",True,1),
  ("ti_28","Editor","Notepad",True,1),
  ("t_netz","Netzwerk","Network",False,1),
- ("t_obj7","8 Objekt(e)","8 object(s)",False,1),
  ("t_mbest","Bestzeit","Best time",False,1),
  ("t_mwon","Gewonnen!","You win!",True,1),
  ("t_mlost","Verloren! Smiley = neues Spiel","Boom! Click the smiley",True,1),
@@ -914,6 +910,17 @@ kgggggwgk
 .kgggwgk.
 ..kkkkk..
 """
+ICONS['i_mnote'] = """
+kkkkkkkkk
+kwwwwbbwk
+kwwwbbbwk
+kwwwbwbwk
+kwwwbwwwk
+kwbbbwwwk
+kbbbbwwwk
+kwbbwwwwk
+kkkkkkkkk
+"""
 ICONS['i_marc'] = """
 .kkkkkkk.
 kyyyyyyyk
@@ -1332,6 +1339,44 @@ k....kwwk..
 .....kwwk..
 ......kk...
 """
+ICONS['i_cursor2'] = """
+w..........
+ww.........
+wkw........
+wkkw.......
+wkkkw......
+wkkkkw.....
+wkkkkkw....
+wkkkkkkw...
+wkkkkkkkw..
+wkkkkkkkkw.
+wkkkkkwwwww
+wkkwkkw....
+wkw.wkkw...
+ww..wkkw...
+w....wkkw..
+.....wkkw..
+......ww...
+"""
+ICONS['i_cursor3'] = """
+kk.........
+kwkk.......
+kwwwkk.....
+kwwwwwkk...
+kwwwwwwwkk.
+kwwwwwwwwwk
+kwwwwwwwkk.
+kwwwwwwk...
+kwwwwwwwk..
+kwwkkwwwwk.
+kwk..kwwwwk
+kk....kwwwk
+k......kwwk
+........kkk
+...........
+...........
+...........
+"""
 ICONS['i_blank'] = """
 ..kkkkkkkkk.....
 ..kwwwwwwwkk....
@@ -1418,6 +1463,24 @@ ICONS['i_snd'] = """
 ..kwwkkwkkkwwk..
 ..kwkkkwkkwwwk..
 ..kwkkwwwwwwwk..
+..kwwwwwwwwwwk..
+..kkkkkkkkkkkk..
+................
+"""
+ICONS['i_mod'] = """
+..kkkkkkkkk.....
+..kwwwwwwwkk....
+..kwwwwwwwkwk...
+..kwwbbbbbkkkk..
+..kwwbbbbbbwwk..
+..kwwbwwwwbwwk..
+..kwwbwwwwbwwk..
+..kwwbwwwwbwwk..
+..kwwbwwwwbwwk..
+..kwbbwwwbbwwk..
+..kbbbwwbbbwwk..
+..kbbbwwbbbwwk..
+..kwbwwwwbwwwk..
 ..kwwwwwwwwwwk..
 ..kkkkkkkkkkkk..
 ................

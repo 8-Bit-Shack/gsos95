@@ -90,9 +90,9 @@ def xm(seed=2):
         rows = rowsl[p]; pd = bytearray()
         for r in range(rows):
             for c in range(nch):
-                note = rnd.randrange(1, 97) if rnd.random() < 0.4 else (97 if rnd.random() < 0.03 else 0)
+                note = rnd.randrange(1, 97) if rnd.random() < 0.4 else (97 if rnd.random() < 0.08 else 0)
                 ins = rnd.randrange(1, nins + 1) if note and rnd.random() < 0.8 else 0
-                vol = rnd.choice([0, 0, 0x10 + rnd.randrange(65), 0x65])
+                vol = rnd.choice([0, 0, 0x10 + rnd.randrange(65), 0x65, 0x72, 0x85, 0x93, 0xF2, 0x60])   # 2.2.9: gleiten, fein, zum Ton
                 e, pr = rnd.choice(effs) if rnd.random() < 0.5 else (0, 0)
                 if rnd.random() < 0.3:
                     pd += bytes([note, ins, vol, e, pr])
@@ -107,6 +107,14 @@ def xm(seed=2):
         ih = bytearray(263)
         struct.pack_into('<I', ih, 0, 263); ih[4:26] = ('Instr %d' % (i + 1)).encode().ljust(22, b'\0')
         struct.pack_into('<HI', ih, 27, 2 if i == 0 else 1, 40)
+        # 2.2.9: Lautstaerkehuellkurven (Punkte, Anzahl, Halten, Schleife von/bis, Art, Ausblenden)
+        pts, sus, ls, le, typ, fo = [([(0, 64), (4, 20), (10, 40), (20, 10)], 1, 2, 3, 7, 500),
+                                     ([(0, 10), (6, 64), (30, 0)], 0, 1, 1, 5, 2000),
+                                     ([(0, 64), (3, 12), (9, 12), (9, 50)], 2, 1, 2, 7, 304),
+                                     ([(0, 64), (5, 0)], 0, 0, 0, 0, 100)][i]
+        for j, (x, y) in enumerate(pts): struct.pack_into('<HH', ih, 129 + 4 * j, x, y)
+        ih[225] = len(pts); ih[227] = sus; ih[228] = ls; ih[229] = le; ih[233] = typ
+        struct.pack_into('<H', ih, 239, fo)
         h += ih
         smp = [(k, n, lt, rel, ft, w16)] + ([('saw', 500, 0, 0, 0, False)] if i == 0 else [])
         datas = []

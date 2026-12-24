@@ -28,7 +28,7 @@ mu_wr:  php
         sep #$20
 @b:     lda $E0C03C             ; Bit 7 = GLU beschaeftigt (nur 8 Bit lesen)
         bmi @b
-        and #$0F                ; Lautstaerke behalten, DOC, kein Auto-Inkrement
+        LDAL MUGV               ; 2.2.9: Lautstaerke nicht aus dem Register zuruecklesen
         sta $E0C03C
         txa
         sta $E0C03E
@@ -45,7 +45,7 @@ mu_rd:  php
         sep #$20
 @b:     lda $E0C03C
         bmi @b
-        and #$0F
+        LDAL MUGV               ; 2.2.9: Lautstaerke nicht aus dem Register zuruecklesen
         sta $E0C03C
         txa
         sta $E0C03E
@@ -66,7 +66,7 @@ mu_put: php
         sep #$20
 @b:     lda $E0C03C
         bmi @b
-        and #$0F
+        LDAL MUGV               ; 2.2.9: Lautstaerke nicht aus dem Register zuruecklesen
         ora #$40                ; Klang-RAM, kein Auto-Inkrement
         sta $E0C03C
         LDAL MURA
@@ -93,6 +93,12 @@ xf_mu_open:
         pea .loword(*+5)         ; RTL kehrt nach jmp xm_.. zurueck
         jmp xm_open
         jmp mu_unl
+xf_mu_av:                       ; 2.4.8: Lautstaerke sofort setzen (Regler wird gezogen)
+        jsr mu_av
+        rtl
+xf_mu_selpath:                  ; 2.4.5: MUPATH = Pfad des gewaehlten Stuecks
+        jsr mu_mkpath
+        rtl
 xf_mu_try:
         pha
         INCL MULOCK
@@ -616,7 +622,12 @@ mu_mkpath:
 
 ; naechstes Stueck (Modus Alle/Zufall) aus der angezeigten Liste
 mu_next:
-        LDAL MUN
+        JSLF xf_ui_plnext       ; 2.4.5: Wiedergabeliste ueber mehrere Ordner (ui12.inc)
+        bcc @std
+        jsr mu_play
+        JSLF xf_ui_balmu
+        rts
+@std:   LDAL MUN
         beq @r
         LDAL MUMODE
         cmp #2
@@ -650,7 +661,9 @@ mu_next:
         STAL MUCUR
         jsr mu_vis
         jsr mu_mkpath
-        jmp mu_play
+        jsr mu_play
+        JSLF xf_ui_balmu        ; 2.4.4: Sprechblase mit dem Namen (ui12.inc)
+        rts
 
 ; MUSEL sichtbar machen (MUTOP anpassen)
 mu_vis: LDAL MUSEL
@@ -671,6 +684,7 @@ mu_vis: LDAL MUSEL
 ; ---------- laden und spielen (MUPATH) ----------
 mu_play:
         jsr mu_stop
+        JSLF xf_ui_mstart       ; 2.4.4: Spielzeit beginnt (ui12.inc)
         lda #0
         STAL MUERR
         lda #2                  ; Open
@@ -769,6 +783,7 @@ mu_play:
         lda #1
         STAL MUON
         jsr mu_hbon             ; 2.1.88: Takt aus dem Interrupt
+        jsr mu_dton             ; 2.3.0: genauer aus dem Klangchip
         rts
 @e3:    jsr mu_free
 @e2:    lda #2
@@ -892,7 +907,9 @@ mu_spec:
         STALX MUSB
 @cn:    INCL MUSC2
         jmp @c
-@dr:    lda #MU_RX              ; Flaeche schwarz
+@dr:    LDAL MULV               ; 2.4.2: laufend nicht die ganze Flaeche loeschen (Flackern),
+        bne @d0                 ; nur je Band das Stueck ueber der Saeule
+        lda #MU_RX              ; Flaeche schwarz
         sta RX
         LDAL MUSY               ; 2.1.92: ganz oder untere Haelfte
         sta RY
@@ -902,7 +919,7 @@ mu_spec:
         sta RH
         lda #BLACK
         jsr y9_fill
-        lda #0
+@d0:    lda #0
         STAL MUSC2
 @db:    LDAL MUSC2
         cmp #16
@@ -912,12 +929,28 @@ mu_spec:
         tax
         LDALX MUSB
         STAL MUSV
+        jsr mu_vsc              ; ueber der Saeule schwarz
+        STAL MUST
+        lda #WY+95
+        sec
+        SBCL MUST
+        sec
+        SBCL MUSY
+        beq @nb
+        bmi @nb
+        sta RH
+        LDAL MUSY
+        sta RY
+        jsr mu_sbx
+        lda #BLACK
+        jsr y9_fill
+@nb:    LDAL MUSV
         bne *+5
         jmp @dn
         lda #0
         STAL MUSK2
 @sg:    LDAL MUSK2              ; Abschnitte gruen/gelb/rot wie die Saeulen
-        cmp #3
+        cmp #MU_NSEG
         bcc *+5
         jmp @dn
         asl
@@ -943,7 +976,22 @@ mu_spec:
         sec
         SBCL MUSPP
         sta RY
-        LDAL MUSC2              ; X = MU_RX + 1 + Band * 6
+        jsr mu_sbx
+        LDAL MUSK2
+        asl
+        tax
+        LDALX mu_segc
+        jsr mu_fill2
+@nx:    LDAL MUSK2
+        inc a
+        STAL MUSK2
+        jmp @sg
+@dn:    LDAL MUSC2
+        inc a
+        STAL MUSC2
+        jmp @db
+; X = MU_RX + 1 + Band * 6, Breite 5
+mu_sbx: LDAL MUSC2
         asl
         STAL MUST
         asl
@@ -954,19 +1002,7 @@ mu_spec:
         sta RX
         lda #5
         sta RW
-        LDAL MUSK2
-        asl
-        tax
-        LDALX mu_segc
-        jsr y9_fill
-@nx:    LDAL MUSK2
-        inc a
-        STAL MUSK2
-        jmp @sg
-@dn:    LDAL MUSC2
-        inc a
-        STAL MUSC2
-        jmp @db
+        rts
 ; A >> MUVS (halbe Hoehe, wenn Pegel und Spektrum zusammen)
 mu_vsc: pha
         LDAL MUVS
@@ -1312,10 +1348,8 @@ mu_pld: LDAL MUPREF
         beq @r
         pha
         and #$0003
-        cmp #3
-        bcs @o
         STAL MUOSC
-@o:     pla
+        pla
         lsr
         lsr
         and #$0001
@@ -1398,8 +1432,8 @@ mu_vbtns:
 @up:    lda #mu_tvsp
         ldx #mu_tvsp_en
         jmp mu_btn
-mu_vwt: .addr mu_tvw0, mu_tvw1, mu_tvw2
-mu_vwte: .addr mu_tvw0_en, mu_tvw1_en, mu_tvw2_en
+mu_vwt: .addr mu_tvw0, mu_tvw1, mu_tvw2, mu_tvw3
+mu_vwte: .addr mu_tvw0_en, mu_tvw1_en, mu_tvw2_en, mu_tvw3_en
 ; Klick auf die Ansicht-Knoepfe: C=1 getroffen
 mu_vclk:
         jsr mu_vr0
@@ -1407,7 +1441,7 @@ mu_vclk:
         bcc @b
         LDAL MUOSC              ; naechste Ansicht
         inc a
-        cmp #3
+        cmp #4
         bcc *+5
         lda #0
         STAL MUOSC
@@ -1627,26 +1661,8 @@ xm_draw:
         lda #DKGRAY
         CALL setcolor
         jsr u9_draw
-@arr:   lda #MU_LX+MU_LW+2      ; Blaettern: zwei Knoepfe
-        sta RX
-        lda #MU_LY
-        sta RY
-        lda #14
-        sta RW
-        sta RH
-        lda #mu_tup
-        ldx #mu_tup
-        jsr mu_btn
-        lda #MU_LX+MU_LW+2
-        sta RX
-        lda #MU_LY+MU_ROWS*10+4-14
-        sta RY
-        lda #14
-        sta RW
-        sta RH
-        lda #mu_tdn
-        ldx #mu_tdn
-        jsr mu_btn
+@arr:   jsr mu_sbp              ; 2.4.0: Rollbalken (look.inc)
+        JSLF xf_sb_draw
         jsr mu_drawch
         jsr mu_vbtns            ; 2.1.92: Ansicht / +Spektrum
         lda #0                  ; Knoepfe
@@ -1730,8 +1746,11 @@ mu_drawch:
         STAL MUBW
         LDAL MUOSC              ; 2.1.92: Spektrum statt Saeulen
         cmp #2
-        bne @nsp
+        bcc @nsp
+        bne @px
         jsr mu_spec
+        jmp @inf
+@px:    JSLF xf_px_spec         ; 2.4.1: Spektrum in Punkten (look.inc)
         jmp @inf
 @nsp:   lda #0
         STAL MUCH
@@ -1795,7 +1814,7 @@ mu_drawch:
         lda #0                  ; Abschnitte gruen/gelb/rot
         STAL MUK
 @seg:   LDAL MUK
-        cmp #3
+        cmp #MU_NSEG
         bcs @lab
         asl
         tax
@@ -1837,7 +1856,7 @@ mu_drawch:
         asl
         tax
         LDALX mu_segc
-        jsr y9_fill
+        jsr mu_fill2
 @nx:    INCL MUK
         jmp @seg
 @lab:   LDAL MULV               ; Live: Nummer steht schon
@@ -1858,9 +1877,12 @@ mu_drawch:
         lda #WY+98
         sta SY
         jsr u9_clr
-        LDAL MUCH
+        LDAL MUCH               ; 1..9, dann A, B, C (2.2.8)
         clc
         adc #'1'
+        cmp #'9'+1
+        bcc *+5
+        adc #'A'-'9'-2          ; (C=1)
         jsr u9_ch
         lda #BLACK
         CALL setcolor
@@ -1884,7 +1906,8 @@ mu_drawch:
         sta RH
         lda #GRAY
         jsr y9_fill
-@if:    lda #MU_RX-2            ; Lage
+@if:    JSLF xf_mu_prog         ; 2.4.2: Fortschrittslinie (look.inc)
+        lda #MU_RX-2            ; Lage
         sta SX
         lda #WY+108
         sta SY
@@ -1929,7 +1952,16 @@ mu_drawch:
         jsr u9_ch
         lda #'8'
         jsr u9_ch
-        lda #BLACK
+        LDAL MUSTN              ; 2.3.0: "S3" = drei Samples werden gestreamt
+        beq @nst
+        lda #' '
+        jsr u9_ch
+        lda #'S'
+        jsr u9_ch
+        LDAL MUSTN
+        ldx #0
+        jsr u9_num
+@nst:   lda #BLACK
         CALL setcolor
         jsr u9_draw
         lda #WX+6               ; Zustand ueber den Knoepfen
@@ -1985,16 +2017,68 @@ mu_drawch:
 @sh:    lda #BLACK
         CALL setcolor
         jmp u9_draw
-mu_seglo: .word 0, 40, 54
-mu_segl: .word 40, 54, 64
-mu_bsp: .word 26, 17, 13        ; Abstand / Breite der Saeulen bei 4, 6, 8 Kanaelen
-mu_bwd: .word 18, 12, 10
+; 2.3.0: Verlauf dunkelgruen, gruen, gelb, orange, rot aus der Standardpalette; 2.3.1:
+; dazwischen je eine gerasterte Stufe (linkes/rechtes Pixel jedes Bytes in den beiden
+; Nachbarfarben). Farbe als Byte: oberes Halbbyte = linkes Pixel, unteres = rechtes.
+MU_NSEG = 9
+mu_seglo: .word 0, 8, 15, 22, 29, 36, 43, 50, 57
+mu_segl: .word 8, 15, 22, 29, 36, 43, 50, 57, 64
+mu_bsp: .word 26, 17, 13, 10, 8, 8, 8, 8   ; Abstand / Breite der Saeulen bei 4, 6, 8, 10, 12 Kanaelen
+mu_bwd: .word 18, 12, 10, 8, 7, 7, 7, 7
 mu_bsx: pha
         LDAL MUBS
         tax
         pla
         rts
-mu_segc: .word 10, YELLOW, 7
+mu_segc: .word $55, $5A, $AA, $A9, $99, $96, $66, $67, $77
+; Flaeche RX.. fuellen, A = Farbbyte. Zwei gleiche Halbbytes = eine Farbe; sonst
+; Schachbrett aus beiden (Zeile fuer Zeile, in ungeraden Zeilen vertauscht)
+mu_fill2:
+        STAL MUF2C
+        and #$000F
+        STAL MUF2H
+        LDAL MUF2C
+        lsr
+        lsr
+        lsr
+        lsr
+        CMPL MUF2H
+        bne @di
+        jmp y9_fill
+@di:    lda RH
+        STAL MUF2H
+@r:     LDAL MUF2H
+        beq @d
+        dec a
+        STAL MUF2H
+        lda #1
+        sta RH
+        lda RY
+        lsr
+        LDAL MUF2C
+        bcc @s
+        asl                     ; ungerade Zeile: Halbbytes tauschen
+        asl
+        asl
+        asl
+        STAL MUF2C+2
+        LDAL MUF2C
+        lsr
+        lsr
+        lsr
+        lsr
+        ORAL MUF2C+2
+@s:     pha
+        CALL setcolor
+        pla
+        and #$00FF
+        sta COLBYTE
+        CALL fillrect
+        inc RY
+        bra @r
+@d:     rts
+MUF2C:  .res 4
+MUF2H:  .res 2
 mu_mtx:  .addr mu_tm0, mu_tm1, mu_tm2
 mu_mtxe: .addr mu_tm0_en, mu_tm1_en, mu_tm2_en
 
@@ -2164,26 +2248,22 @@ xm_click:
         STAL MUDIR
         jsr mu_scan
         bra @rd
-@a1:    lda #MU_LX+MU_LW+2      ; Seite hoch
-        sta RX
-        lda #MU_LY
-        sta RY
-        lda #14
-        sta RW
-        sta RH
-        CALL inrect
-        bcc @a2
-        jsr mu_pgup
-        bra @rd
-@a2:    lda #MU_LY+MU_ROWS*10+4-14
-        sta RY
-        CALL inrect
+@a1:    jsr mu_sbp              ; 2.4.0: Rollbalken
+        JSLF xf_sb_click
         bcc @k
-        jsr mu_pgdn
+        LDAL QSBPT
+        CMPL MUTOP
+        beq @rd                 ; am Anschlag: fertig
+        STAL MUTOP
+        CALL redraw_win         ; 2.4.1: gedrueckt halten rollt weiter
+        JSLF xf_sb_hold
+        bcs @a1
         bra @rd
-@k:     jsr mu_vclk             ; 2.1.92: Ansicht / +Spektrum
+@k:     JSLF xf_mu_seek         ; 2.4.2: Klick auf die Fortschrittslinie
+        bcs @k1
+        jsr mu_vclk             ; 2.1.92: Ansicht / +Spektrum
         bcc @k0
-        jmp @rd
+@k1:    jmp @rd
 @k0:    lda #0                  ; Knoepfe
         STAL MUI
 @kl:    LDAL MUI
@@ -2208,7 +2288,21 @@ mu_ct:  .addr mu_c0, mu_stop, mu_c2, mu_c3, mu_c4, mu_c5
 mu_c0:  LDAL MUN                ; markierter Eintrag (MOD spielen / oeffnen)
         bne *+3
         rts
-        jmp mu_enter
+        LDAL MUSEL              ; 2.4.1 Jukebox: Ordner im Modus Jukebox/Zufall -> hinein
+        asl                     ; und gleich das erste Stueck spielen
+        tax
+        LDALX MUTY
+        pha
+        jsr mu_enter
+        pla
+        cmp #2
+        beq @r
+        LDAL MUMODE
+        beq @r
+        lda #$FFFF
+        STAL MUCUR
+        jmp mu_next
+@r:     rts
 mu_c2:  LDAL MUMODE             ; Weiter: auch im Einzel-Modus der Reihe nach
         pha
         bne @g
@@ -2249,23 +2343,19 @@ mu_av:  LDAL MUON
         INCL MUCH
         bra @l
 @r:     rts
-mu_pgup: LDAL MUTOP
-        sec
-        sbc #MU_ROWS
-        bpl *+5
-        lda #0
-        STAL MUTOP
-        STAL MUSEL
+mu_sbp: lda #MU_LX+MU_LW+2
+        STAL QSBPX
+        lda #MU_LY
+        STAL QSBPY
+        lda #MU_ROWS*10+4
+        STAL QSBPH
+        LDAL MUN
+        STAL QSBPN
+        lda #MU_ROWS
+        STAL QSBPR
+        LDAL MUTOP
+        STAL QSBPT
         rts
-mu_pgdn: LDAL MUTOP
-        clc
-        adc #MU_ROWS
-        CMPL MUN
-        bcs @r
-        STAL MUTOP
-        STAL MUSEL
-@r:     rts
-
 xm_key:
         lda KEYC
         cmp #$1B
@@ -2318,7 +2408,7 @@ xm_key:
         bne @6o
         LDAL MUOSC
         inc a
-        cmp #3
+        cmp #4
         bcc *+5
         lda #0
         STAL MUOSC
@@ -2406,7 +2496,7 @@ MUMODE: .res 2
 MUVOL:  .res 2
 MUPV:   .res 2
 MULV:   .res 2
-MCHL:   .res 16
+MCHL:   .res MU_MC*2
 MUOSC:  .res 2
 MUSX:   .res 2
 MUSP:   .res 2

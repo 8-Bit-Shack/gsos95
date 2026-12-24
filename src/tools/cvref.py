@@ -4,10 +4,38 @@ import struct
 
 BASE = [6848, 6464, 6096, 5760, 5424, 5120, 4832, 4560, 4304, 4064, 3840, 3624]   # C-0 .. H-0 (XM/S3M Oktave 0)
 FRAC = [round(16384 / 2 ** (f / 192)) for f in range(16)]                          # 1/16 Halbton
-MAXCH = 8
+MAXCH = 12
 MAXSMP = 31
 MAXPAT = 100
 MAXLEN = 65534
+ENVT = 324                                       # 2.2.9: Huellkurve hoechstens bis Takt 324
+ENVC = ENVT + 2                                  # Platz je Kurve (gerade)
+ENVSZ = MAXSMP * 16 + MAXSMP * ENVC
+
+def xm_env(nv, sus, ls, le, vt, fo, pts):
+    """XM-Lautstaerkehuellkurve -> (Kopf 16 Bytes, Kurve ENVT+1 Bytes): Wert je Takt vorgerechnet"""
+    nv = min(nv, 12)
+    if not vt & 1 or nv < 1: return bytes(16), bytes(ENVC)
+    X = []; Y = []
+    for j in range(nv):
+        x, y = pts[2 * j], min(pts[2 * j + 1], 64)
+        if x > ENVT or (j and x <= X[-1]): break
+        X.append(x); Y.append(y)
+    n = len(X)
+    if n < 1: return bytes(16), bytes(ENVC)
+    fl = 1; sx = lsx = lex = 0
+    if vt & 2 and sus < n: fl |= 2; sx = X[sus]
+    if vt & 4 and le < n and ls <= le:
+        fl |= 4; lsx, lex = X[ls], X[le]
+        if fl & 2 and sus == le: fl |= 8
+    cv = bytearray(ENVC)
+    for t in range(X[0] + 1): cv[t] = Y[0]
+    for i in range(n - 1):
+        dx = X[i + 1] - X[i]
+        for t in range(X[i] + 1, X[i + 1] + 1):
+            if Y[i + 1] >= Y[i]: cv[t] = Y[i] + ((Y[i + 1] - Y[i]) * (t - X[i])) // dx
+            else: cv[t] = Y[i] - ((Y[i] - Y[i + 1]) * (t - X[i])) // dx
+    return struct.pack('<BBHHHHHHH', fl, 0, sx, lsx, lex, X[-1], fo, 0, 0), bytes(cv)
 
 def fold(p):
     if p <= 0: return 0
@@ -23,13 +51,34 @@ def per_s3m(note, c2spd):
     p = (p * 8363) // c2spd
     return fold(p)
 
-def per_xm(n, rel, ft):
+def foldw(p):                                   # 2.2.8: XM, Perioden bis 4095
+    if p <= 0: return 0
+    while p > 4095: p >>= 1
+    while p < 113: p <<= 1
+    return p
+
+def per_xm(n, rel, ft, k=0):
+    """-> (Periode im MOD, ungefaltet). k = Oktavverschiebung des Instruments"""
     u = (n - 1 + rel) * 16 + (ft >> 3)         # 1/16 Halbton
     if u < 0: u = 0
     sem, fr = u >> 4, u & 15
-    p = BASE[sem % 12] >> (sem // 12)
-    p = (p * FRAC[fr]) >> 14
-    return fold(p)
+    p = (BASE[sem % 12] * FRAC[fr]) >> (14 + sem // 12 - k)
+    return foldw(p), min(p, 0xFFFF)
+
+def xm_scale(eff, P, k, linear):
+    """Gleiten (1, 2, 3) und Vibrato (4) auf MOD-Perioden umrechnen"""
+    e, pr = eff
+    if e == 0 or e >= 5: return eff
+    def calc(v):
+        if not P: return v
+        if linear: return (((v * 237) & 0xFFFF) * P + 0x8000) >> 16
+        return (v << k) & 0xFFFF
+    if e == 4:
+        y = pr & 15
+        if not y: return eff
+        return (e, (pr & 0xF0) | min(max(calc(y), 1), 15))
+    if not pr or linear: return eff             # 2.2.9: linear rechnet die Wiedergabe je Takt aus der laufenden Periode
+    return (e, min(max(calc(pr), 1), 255))
 
 def bcd(v): return ((v // 10) << 4) | (v % 10)
 
@@ -39,10 +88,13 @@ class Out:
         s.smp = [None] * MAXSMP          # (name, data, vol, ls, ll)
         s.title = b''
         s.vp = []                        # 2.1.97: Lautstaerkeebene (0 = nichts, sonst Lautstaerke + 1)
+        s.env = None                     # 2.2.9: XM-Huellkurven je Sample (Kopf, Kurve)
     def newpat(s):
         s.pats.append(bytearray(64 * s.nch * 4)); s.vp.append(bytearray(64 * s.nch)); return len(s.pats) - 1
     def vol(s, p, row, ch, v):
         s.vp[p][row * s.nch + ch] = min(v, 64) + 1
+    def vraw(s, p, row, ch, b):          # 2.2.9: $70+x/$80+x gleiten, $90+x/$A0+x fein, $FE Note aus
+        s.vp[p][row * s.nch + ch] = b
     def cell(s, p, row, ch, smp, per, eff, par):
         o = (row * s.nch + ch) * 4
         c = s.pats[p]
@@ -61,22 +113,25 @@ class Out:
         for i in range(MAXSMP):
             e = s.smp[i]
             if e is None: h += bytes(22) + struct.pack('>HBBHH', 0, 0, 0, 0, 1); continue
-            name, data, vol, ls, ll = e
+            name, data, vol, ls, ll = e[:5]; ftb = e[5] if len(e) > 5 else 0
             n = len(data) // 2
             if ll >= 4 and ls + ll <= len(data): a, b = ls // 2, ll // 2
             else: a, b = 0, 1
-            h += name[:22].ljust(22, b'\0') + struct.pack('>HBBHH', n, 0, min(vol, 64), a, b)
+            h += name[:22].ljust(22, b'\0') + struct.pack('>HBBHH', n, ftb, min(vol, 64), a, b)
         h.append(len(s.orders)); h.append(127)
         h += bytes(s.orders).ljust(128, b'\0')
-        h += {4: b'M.K.', 6: b'6CHN', 8: b'8CHN'}[s.nch]
+        h += {4: b'M.K.', 6: b'6CHN', 8: b'8CHN', 10: b'10CH', 12: b'12CH'}[s.nch]
         for p in s.pats: h += p
         for e in s.smp:
             if e is not None: h += e[1][:len(e[1]) // 2 * 2]
         s.vpo = len(h)
         for v in s.vp: h += v
+        if s.env is not None:
+            for i in range(MAXSMP): h += s.env[i][0] if s.env[i] else bytes(16)
+            for i in range(MAXSMP): h += s.env[i][1] if s.env[i] else bytes(ENVC)
         return bytes(h)
 
-def nch_out(n): return 4 if n <= 4 else (6 if n <= 6 else 8)
+def nch_out(n): return 4 if n <= 4 else min(12, (n + 1) & ~1)
 
 def put_tempo(out, first, speed, tempo):
     """Startgeschwindigkeit in Zeile 0 des ersten Musters (freie Effektspalte)"""
@@ -202,7 +257,6 @@ def xm_eff(e, pr, mem, ch):
     if e <= 0xF:
         if e == 0 and pr == 0: return None
         return (e, pr)
-    if e == 20: return (0xC, 0)                          # K: Note aus
     if e == 27: return (0xE, 0x90 | (pr & 15))           # R: Retrigger
     if e == 33:                                          # X: extra fein
         if pr >> 4 == 1: return (0xE, 0x10 | ((pr & 15) >> 2))
@@ -222,12 +276,15 @@ def xm(d):
         phl, pk, rows, psz = struct.unpack_from('<IBHH', d, o)
         pats.append((rows, o + phl, psz)); o += phl + psz
     smpinfo = {}
+    out.env = [None] * MAXSMP
     for i in range(nins):
         ihs = struct.unpack_from('<I', d, o)[0]
         name = d[o + 4:o + 26].split(b'\0')[0]
         ns = struct.unpack_from('<H', d, o + 27)[0]
         if ns == 0: o += ihs; continue
         shs = struct.unpack_from('<I', d, o + 29)[0]
+        if i < MAXSMP and ihs >= 241:
+            out.env[i] = xm_env(d[o + 225], d[o + 227], d[o + 228], d[o + 229], d[o + 233], struct.unpack_from('<H', d, o + 239)[0], struct.unpack_from('<24H', d, o + 129))
         o += ihs
         hdrs = []
         for k in range(ns):
@@ -251,14 +308,18 @@ def xm(d):
             out.smp[i] = (name[:22], data, vol, ls, ll)
             smpinfo[i + 1] = (rel, ft)
     nc = min(nch, MAXCH)
-    mem = {}
-    pmap = {}
-    for x in orders:
+    linear = flags & 1
+    def run(out, kmap, mins):
+      mem = {}
+      pmap = {}
+      curp = {}; curk = {}
+      lastins = {}                              # 2.2.9: Instrument je Kanal gilt ueber die Mustergrenze weiter
+      snd = {}                                  # 2.2.9: klingendes Instrument (zum Ton gleiten wechselt das Sample nicht)
+      for x in orders:
         if x >= npat: continue
         if x not in pmap:
             rows, po, psz = pats[x]
             chunks = []
-            lastins = {}
             q = po; end = po + psz
             for r0 in range(0, max(rows, 1), 64):
                 if len(out.pats) >= MAXPAT: break
@@ -281,21 +342,45 @@ def xm(d):
                         if ins: lastins[c] = ins
                         smp = ins if ins <= MAXSMP else 0
                         per = 0; eff = None
+                        if vol >= 0xF0 and e == 0 and pr == 0: e, pr = 3, (vol & 15) << 4      # 2.2.9: Gleiten aus der Lautstaerkespalte
                         if 1 <= note <= 96:
-                            rel, ft = smpinfo.get(lastins.get(c, 0), (0, 0))
-                            per = per_xm(note, rel, ft)
-                        if note == 97: eff = (0xC, 0)
-                        if e or pr: eff = xm_eff(e, pr, mem, c) or eff
+                            li = lastins.get(c, 0)
+                            if e in (3, 5) and c in snd: li = snd[c]
+                            else: snd[c] = li
+                            rel, ft = smpinfo.get(li, (0, 0))
+                            k = kmap.get(li, 0) if li in smpinfo else 0
+                            per, raw = per_xm(note, rel, ft, k)
+                            if mins is not None:
+                                if li in smpinfo: mins[li] = min(mins.get(li, 0xFFFF), raw)
+                                continue
+                            if per: curp[c] = per; curk[c] = k
+                        if mins is not None: continue
+                        koff = note == 97 or (e == 20 and note == 0)      # 2.2.9: Note aus in die Ebene, der Effekt bleibt
+                        if e or pr:
+                            eff = xm_eff(e, pr, mem, c) or eff
+                            if eff: eff = xm_scale(eff, curp.get(c, 0), curk.get(c, 0), linear)
                         if eff is None and 0x10 <= vol <= 0x50: eff = (0xC, vol - 0x10)
                         ef, p_ = eff if eff else (0, 0)
                         out.cell(pn, r, c, smp, per, ef, p_)
-                        if 0x10 <= vol <= 0x50: out.vol(pn, r, c, vol - 0x10)
-                if 0 < n < 64:                               # kurzes Muster: Ende markieren
+                        if koff: out.vraw(pn, r, c, 0xFE)
+                        elif 0x10 <= vol <= 0x50: out.vol(pn, r, c, vol - 0x10)
+                        elif 0x60 <= vol <= 0x9F and vol & 15: out.vraw(pn, r, c, vol + 0x10)
+                if mins is None and 0 < n < 64:              # kurzes Muster: Ende markieren
                     ch = out.free_eff(pn, n - 1)
                     if ch is not None: out.seteff(pn, n - 1, ch, 0xD, 0)
             pmap[x] = chunks
         for pn in pmap[x]:
             if len(out.orders) < 128: out.orders.append(pn)
+    mins = {}                                   # 2.2.8 Vorlauf: kleinste Periode je Instrument
+    run(Out(out.nch), {}, mins)
+    kmap = {}
+    for li, m in mins.items():
+        k = 0
+        while m != 0xFFFF and m < 113 and k < 3: m <<= 1; k += 1
+        kmap[li] = k
+    for i in range(MAXSMP):
+        if out.smp[i] is not None: out.smp[i] = out.smp[i] + (0x80 | (0x40 if linear else 0) | (kmap.get(i + 1, 0) << 4),)
+    run(out, kmap, None)
     put_tempo(out, 0, speed, bpm)
     return out.build()
 

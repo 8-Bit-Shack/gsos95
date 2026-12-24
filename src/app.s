@@ -163,7 +163,9 @@ WDEF_ON = 1
         .addr target
         .byte 0
         .pushseg
-  .if FARMODE = 11
+  .if FARMODE = 12
+        .segment "FXM"
+  .elseif FARMODE = 11
         .segment "FXL"
   .elseif FARMODE = 10
         .segment "FXK"
@@ -192,7 +194,9 @@ WDEF_ON = 1
         .popseg
 .endmacro
 .macro FXSEG
-  .if FARMODE = 11
+  .if FARMODE = 12
+        .segment "FXM"
+  .elseif FARMODE = 11
         .segment "FXL"
   .elseif FARMODE = 10
         .segment "FXK"
@@ -341,6 +345,9 @@ WDEF_ON = 1
         FILL xx,yy,ww,hh,GRAY
         BEVEL xx,yy,ww,hh,WHITE,BLACK
         BEVEL xx+1,yy+1,ww-2,hh-2,GRAY,DKGRAY
+.endmacro
+.macro DEFBTN
+        JSLF xf_defbtn          ; 2.4.0: Standardknopf (Rahmen, Fokus), gleich nach BUTTON
 .endmacro
 .macro PRESSED xx,yy,ww,hh
         FILL xx,yy,ww,hh,GRAY
@@ -620,6 +627,7 @@ start:
         jsr spl_finish
         jsr redraw_all          ; erst der Schreibtisch, dann die Fenster vom letzten
         jsr cur_show            ; Mal (Laufwerke abfragen kann dauern)
+        JSLF xf_bz_on           ; 2.2.6: Sanduhr, wenn es dauert
         JSLF xf_win_restore
         JSLF xf_net_ld              ; 2.1.80: GSOS95.NET gleich laden (Einstellungen ab NPREF+2040)
         JSLF xf_ds_boot             ; 2.1.84: Design und Hintergrundbild (ds.inc)
@@ -666,6 +674,7 @@ mainloop:
         lda #13
         JSLF xf_log_ev
 @ndm:   cld                     ; 2.2.1: Dezimalmodus aus (GSSquared/Treiber)
+        jsr bz_main             ; 2.2.6: Sanduhr weg (2.2.7: nicht, solange die Schleife zaeh laeuft)
         pea $0000               ; Ergebnis
         pea $FFFF               ; alle Ereignisse
         pea $0000               ; Zeiger auf Ereignis-Record (Bank 0)
@@ -788,6 +797,7 @@ mainloop:
 @fr2:   jsr desk_after
         jsr poll_frame
         JSLF xf_idle_check
+        JSLF xf_tip             ; 2.4.0: Hinweistexte ueber der Taskleiste
         JSLF xf_x5_frame        ; Minesweeper-Uhr, verzoegerte Aufgaben (X5)
         jmp mainloop
 
@@ -815,8 +825,12 @@ move_to:
 key_wrap:
         pha
         jsr cur_hide
+        lda #1                  ; 2.2.7: dauert es, legt der Takt die Sanduhr ueber das Bild
+        STAL BZWRAP
         pla
         jsr on_key
+        lda #0
+        STAL BZWRAP
         jmp cur_show
 
 ; ---------- Tastaturbedienung ----------
@@ -848,10 +862,7 @@ on_key:
         lda NWIN
         cmp #2
         bcc @tr
-        lda #0
-        jsr win_unmin
-        jsr win_front
-        jmp redraw_all
+        JSLF xf_ui_swi          ; 2.4.4: Auswahlleiste (ui12.inc); ohne gehaltene Taste wie bisher
 @tr:    rts
 @tab:   lda KEYC
         lda #1
@@ -1023,10 +1034,14 @@ menu_key:
         jsr draw_menu
         jmp orgr
 @m3:    cmp #$0D
-        bne @r
-        lda HOVER
+        beq @en
+        JSLF xf_mkey            ; 2.4.0: Kennbuchstabe
+        bcs @it
+        rts
+@en:    lda HOVER
         bmi @r
-        sta ITEM
+        ; (faellt durch)
+@it:    sta ITEM
         stz MENU
         lda #$FFFF
         sta HOVER
@@ -1091,9 +1106,18 @@ desk_key:
 @d3:    cmp #1
         bne @d4
         jmp open_bin
-@d4:    asl
+@d4:    cmp #2
+        beq lies_open
+        asl
         tax
         lda iconwin,x
+        jsr win_open
+        jmp redraw_all
+@r:     rts
+lies_open:                      ; 2.4.5: Liesmich ist eine Textdatei im Editor
+        JSLF xf_ui_readme
+        bcs @r
+        lda #3                  ; (Datei fehlt: das eingebaute Fenster)
         jsr win_open
         jmp redraw_all
 @r:     rts
@@ -1145,7 +1169,7 @@ explorer_key:
         jmp go_up
 @e2:    ldx #0
 @kt:    lda ekeys,x
-        beq @r
+        beq @ta
         cmp KEYC
         beq @mv
         inx
@@ -1187,6 +1211,8 @@ explorer_key:
         jmp sel_change          ; sichtbar: nur zwei Zellen neu
 @newpg: sta SEL2
         jmp redraw_cont
+@ta:    JSLF xf_lk_find         ; 2.4.2: Buchstabe springt zum naechsten Eintrag mit diesem Anfang
+        bcs @st
 @r:     rts
 ekeys:  .word $15,1,$08,$FFFF,$0A,3,$0B,$FFFD,0
 
@@ -1211,7 +1237,11 @@ quit_key:
 
 click:
         jsr cur_hide
+        lda #1
+        STAL BZWRAP
         jsr on_click
+        lda #0
+        STAL BZWRAP
         jmp cur_show
 
 poll_frame:
@@ -1299,6 +1329,7 @@ gsos:
         pha
         lda GSNUM
         pha
+        CALL bz_io              ; 2.2.7: Zugriff zaehlen (Sanduhr)
         jsl $E100B0
         cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
@@ -2261,7 +2292,21 @@ inrect:
         rts
 
 ; ---------- Mauszeiger ----------
-cur_show:
+cur_show:                       ; 2.2.6: gesperrt fuer die Sanduhr (busy.inc)
+        inc CURLK
+        LDAL BZOV
+        beq *+6
+        JSLF xf_bz_ovoff
+        lda #0
+        STAL BZON
+        jsr cur_show0
+        LDAL BZHOLD             ; 2.2.7: die Sanduhr steht noch: gleich wieder malen
+        beq @f
+        JSLF xf_bz_now
+@f:     dec CURLK
+        rts
+CURSPRV: .word i_cursor
+cur_show0:
         lda VTON                ; Vollbild-Terminal: nichts zeichnen
         beq *+3
         rts
@@ -2281,7 +2326,7 @@ cur_show:
         sta SX
         lda MY
         sta SY
-        lda #i_cursor
+        lda CURSPRV             ; 2.4.9: Zeiger-Design (ui12.inc)
         sta SPR
         jsr org0
         jsr blit4
@@ -2291,6 +2336,16 @@ cur_show:
 @r:     rts
 
 cur_hide:
+        inc CURLK
+        LDAL BZOV
+        beq *+6
+        JSLF xf_bz_ovoff
+        jsr cur_hide0
+        lda #0
+        STAL BZON
+        dec CURLK
+        rts
+cur_hide0:
         lda VTON                ; Vollbild-Terminal: nichts zeichnen
         beq *+3
         rts
@@ -2303,6 +2358,123 @@ cur_hide:
         jsr cur_xfer
         stz CURVIS
 @r:     rts
+
+; 2.2.6: Eingabe wird abgefragt -> Sanduhr weg, Pfeil zurueck. Laesst alles stehen
+; 2.2.7: aus der Hauptschleife. Brauchte der letzte Durchlauf laenger als
+; BZSLOW Takte (1/30 s), reagiert GS/OS95 nur zaeh: die Sanduhr bleibt, bis
+; wieder 6 Durchlaeufe hintereinander schnell waren.
+BZIOMAX = 3
+; vor jedem GS/OS-Aufruf (auch aus den X-Baenken, tp_bz_io). Die Treiber sperren
+; oft die Interrupts, dann zaehlt der Takt nicht mit: ab dem dritten Aufruf in
+; einem Durchlauf der Hauptschleife gilt GS/OS95 als beschaeftigt, die Sanduhr
+; wird sofort gemalt (bei verstecktem Zeiger legt sie der Takt ueber das Bild).
+; Laesst alles stehen
+bz_io:  php
+        rep #$30
+        pha
+        LDAL BZIO
+        inc a
+        STAL BZIO
+        cmp #BZIOMAX
+        bne @r
+        lda #6
+        STAL BZSL
+@r:     pla
+        plp
+        rts
+; aus der Hauptschleife. Die Schwelle fuer die Sanduhr (BZTH) richtet sich nach
+; der ueblichen Dauer eines Durchlaufs (BZTYP): laeuft die Schleife gleichmaessig
+; langsam (Musik, viele Fenster, kein Beschleuniger), bleibt der Pfeil.
+; Nach Durchlaeufen mit vielen GS/OS-Aufrufen bleibt die Sanduhr noch 6 Durchlaeufe.
+bz_main:
+        php
+        rep #$30
+        pha
+        phx
+        phy
+        LDAL BZTYP              ; BZTYP = max(Dauer, BZTYP * 7/8)
+        lsr
+        lsr
+        lsr
+        bne *+5
+        lda #1
+        STAL BZA+2
+        LDAL BZTYP
+        sec
+        SBCL BZA+2
+        bcs *+5
+        lda #0
+        CMPL BZT
+        bcs *+6
+        LDAL BZT
+        cmp #46
+        bcc *+5
+        lda #45
+        STAL BZTYP
+        asl                     ; Schwelle = max(12, 2 * BZTYP + 6)
+        clc
+        adc #6
+        cmp #12
+        bcs *+5
+        lda #12
+        STAL BZTH
+        JSLF xf_bz_cal          ; Maus-Loecher pruefen (fuer den Zeiger im Interrupt)
+        ply
+        plx
+        pla
+        plp                     ; weiter wie bz_ok
+bz_ok:  php
+        rep #$30
+        pha
+        lda #0                  ; schneller Weg (Spiele fragen sehr oft ab): nichts zu tun
+        STAL BZT
+        LDAL BZIO
+        ORAL BZSL
+        ORAL BZOV
+        ORAL BZHOLD
+        ORAL BZON
+        bne @work
+        pla
+        plp
+        rts
+@work:  phx
+        phy
+        LDAL BZIO               ; Zugriffe auf GS/OS seit der letzten Eingabeabfrage:
+        tax                     ; ab BZIOMAX gilt GS/OS95 als beschaeftigt, danach
+        lda #0                  ; noch 6 Abfragen lang
+        STAL BZIO
+        STAL BZT
+        cpx #BZIOMAX
+        bcc @few
+        lda #6
+        STAL BZSL
+        bra @io
+@few:   LDAL BZSL
+        beq @io
+        dec a
+        STAL BZSL
+@io:    LDAL BZOV               ; Sanduhr ueber dem Bild: weg
+        beq @no
+        inc CURLK
+        JSLF xf_bz_ovoff
+        dec CURLK
+@no:    LDAL BZHOLD             ; die Sanduhr bleibt mindestens 1 s (kein Flackern)
+        bne @hold
+        LDAL BZON
+        beq @r
+        jsr cur_hide
+        jsr cur_show
+        bra @r
+@hold:  LDAL BZON
+        bne @r
+        inc CURLK
+        JSLF xf_bz_now
+        dec CURLK
+@r:     ply
+        plx
+        pla
+        plp
+        rts
 
 cur_xfer:
         stz ROW
@@ -2531,9 +2703,17 @@ redraw_all:
         lda #1
         sta NEEDREF
         rts
-@own:   jsr clip_full
+@own:   lda ANEW                ; 2.4.0: neues Fenster klappt auf
+        beq @na
+        stz ANEW
+        JSLF xf_lk_wrest        ; 2.4.2: Programmfenster dort, wo es zuletzt stand
+        jsr top_rect
+        lda #0
+        JSLF xf_anim
+@na:    jsr clip_full
         jmp redraw_rect
 redraw_core:
+        stz ANEW
         jsr win_save
         stz IDX
         ; liegt der Clip ganz im obersten Fenster? -> nur dieses zeichnen
@@ -2610,6 +2790,7 @@ redraw_core:
         pha
         jsr win_load
         jsr draw_window
+        JSLF xf_ui_shadow       ; 2.4.9: Fensterschatten (ui12.inc)
         pla
         sta IDX
 @skip:  inc IDX
@@ -2674,9 +2855,20 @@ draw_desktop:
         jsr fillrect
         JSLF xf_deskpat         ; Hintergrundmuster
 draw_icons:
+        lda #0                  ; 2.4.5: Symbole liegen frei (Verschiebung als Ursprung)
+        JSLF xf_ui_ico
         DICON 0,8,i_comp,t_arbeit
+        lda #1
+        JSLF xf_ui_ico
         DICON 1,44,i_bin,t_papier
+        JSLF xf_ui_binic        ; 2.4.5: voller Papierkorb
+        LDAL CDKH               ; 2.4.4: Liesmich in den Papierkorb gezogen
+        beq *+5
+        jmp dk_nl
+        lda #2
+        JSLF xf_ui_ico
         DICON 2,80,i_doc,t_lies
+dk_nl:  JSLF xf_ui_ic0
         JSLF xf_draw_links
         JSLF xf_dv_draw         ; Laufwerke (rechte Spalte)
         rts
@@ -2700,8 +2892,8 @@ desk_sel_redraw:
         jmp draw_icons
 
 draw_taskbar:
-        lda VTON                ; Vollbild-Terminal: nichts zeichnen
-        beq *+3
+        JSLF xf_ui_tbchk        ; Vollbild-Terminal oder verborgen (2.4.5): nichts zeichnen
+        bcc *+3
         rts
         jsr org0
         jsr draw_taskbar0
@@ -2735,8 +2927,8 @@ draw_taskbar0:
 
 ; Netzwerksymbol im Infobereich: zwei Bildschirme, blau = verbunden, grau = nicht
 draw_tray:
-        lda VTON
-        beq *+3
+        JSLF xf_ui_tbchk2
+        bcc *+3
         rts
         JSLF xf_mu_ison         ; 2.1.86: Note, solange Musik spielt
         sta TRAYMU
@@ -2872,8 +3064,8 @@ draw_title:
         jmp blit1
 
 draw_clock:
-        lda VTON                ; Vollbild-Terminal: nichts zeichnen
-        beq *+3
+        JSLF xf_ui_tbchk2       ; Vollbild-Terminal oder verborgen (2.4.5): nichts zeichnen
+        bcc *+3
         rts
         FILL 282,190,34,7,GRAY
         lda CLKOK
@@ -2918,7 +3110,7 @@ titles: .word 0,ti_1,ti_2,ti_3,ti_4,ti_5,ti_6,ti_7,ti_8,ti_9,ti_10,ti_11,ti_12,t
 titles_en: .word 0,ti_1_en,ti_2_en,ti_3_en,ti_4_en,ti_5_en,ti_6_en,ti_7_en,ti_8_en,ti_9_en,ti_10_en,ti_11_en,ti_12_en,ti_13_en,ti_14_en,ti_15_en,ti_16_en,ti_17_en,ti_18_en,ti_19_en,ti_20_en,ti_21_en,ti_22_en,ti_23_en,ti_24_en,ti_25_en,ti_26_en,ti_27_en,ti_28_en,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28
 
 ; ================= Fenster =================
-wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg   ; 2.2.2: 67 Beschleuniger; 2.1.98: 65, 66 Messenger; 2.1.84: 55-60 (g9.inc, X5), 2.1.85: 61, 2.1.89: 62, 2.1.90: 63, 64
+wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg   ; 2.4.9: 71-77 Weitere Programme (ui12.inc); 2.4.6: 70 Liesmich; 2.4.2: 69 Tipp des Tages; 2.2.2: 67 Beschleuniger; 2.1.98: 65, 66 Messenger; 2.1.84: 55-60 (g9.inc, X5), 2.1.85: 61, 2.1.89: 62, 2.1.90: 63, 64
 wc_mine: JSLF xf_mine_draw
         rts
 wc_web: JSLF xf_web_draw
@@ -2975,6 +3167,7 @@ wc_run:
         SUNKEN WX+50,WY+62,WW-64,14
         JSLF xf_run_draw        ; Eingabefeld (run.inc)
         BUTTON WX+WW-136,WY+WH-26,56,15
+        DEFBTN
         TEXTC WX+WW-108,WY+WH-22,t_ok,BLACK
         BUTTON WX+WW-72,WY+WH-26,62,15
         TEXTC WX+WW-41,WY+WH-22,t_abbr,BLACK
@@ -3048,24 +3241,7 @@ wc_explorer:
         lda COUNT
         bne @nobin
         TEXT WX+12,WY+36,t_leer,BLACK
-@nobin: ; Statuszeile
-        jsr anc_b
-        lda #BLACK
-        jsr setcolor
-        lda #WX+8
-        sta SX
-        lda #WY+WH-14
-        sta SY
-        lda COUNT
-        jsr drawnum
-        lda COUNT
-        cmp #MAXENT
-        bcc @nplus
-        lda #'+'                ; Ordner hat mehr Eintraege als darstellbar
-        jsr putch
-@nplus: LSPR t_objsuf
-        jsr blit1
-        jsr anc_end
+@nobin: JSLF xf_ui_stat         ; 2.4.4: Statuszeile (ui12.inc): Anzahl und Groesse der Auswahl
         jsr draw_sbar
 @nopg:  lda VIEWM
         beq @icv
@@ -3097,7 +3273,9 @@ sel_change:
         lda OLDSEL
         jsr redraw_cell
         lda SEL2
-        jmp redraw_cell
+        jsr redraw_cell
+        JSLF xf_ui_stat2        ; 2.4.4: Groesse der Auswahl in der Statuszeile
+        rts
 
 redraw_cell:
         bmi @r
@@ -3474,6 +3652,9 @@ scan_volumes:
         jsr store_name
         bra @dv
 @vol:   ; Name ohne fuehrenden Trenner speichern
+        JSLF xf_ui_vdup         ; 2.4.10: zweiter Datentraeger mit demselben Namen: GS/OS erreicht
+        bcc *+5                 ; ueber den Namen nur den ersten - nicht anzeigen (ui12.inc)
+        jmp @next
         lda COUNT
         jsr entep
         lda #$0100
@@ -3571,7 +3752,18 @@ ent_ticon:
         lda cdtyp+2,x
         rts
 @n:     lda [EP]
-        jmp type_icon
+        jsr type_icon
+        pha
+        JSLF xf_lk_ismod        ; 2.4.1: Stuecke fuer den Musikspieler mit eigenem Bild
+        pla
+        bcc @r
+        lda #p_mus
+        ldx LANG
+        beq *+5
+        lda #p_mus_en
+        sta TYPN
+        lda #i_mod
+@r:     rts
 cdtyp:  TYP $0100,i_cddata,p_cdat
         TYP $0101,i_cdaudio,p_caud
         TYP $0101,i_hdd,p_cdrv  ; leeres CD-Laufwerk
@@ -3967,6 +4159,7 @@ do_quit:
         jmp restart_app
 
 tools_down:
+        JSLF xf_bz_down             ; 2.2.6: Sanduhr-Task abmelden
         JSLF xf_mu_down             ; 2.1.88: Musik aus, Takt-Interrupt abmelden
         JSLF xf_acc_rest            ; Beschleuniger-Tempo zurueck (acc.inc)
         JSLF xf_win_store           ; offene Ordnerfenster merken
@@ -3986,8 +4179,8 @@ draw_menu:
         FILL MNX,MNY,MNW,MNH,GRAY
         BEVEL MNX,MNY,MNW,MNH,GRAY,BLACK
         BEVEL MNX+1,MNY+1,MNW-2,MNH-2,WHITE,DKGRAY
-        FILL MNX+3,MNY+3,16,MNH-6,DKGRAY
-        TEXT MNX+7,MNY+MNH-4-T_VERT_H,t_vert,GRAY
+        JSLF xf_mstripe         ; 2.4.0: Streifen mit Verlauf
+        TEXT MNX+7,MNY+MNH-4-T_VERT_H,t_vert,WHITE
         FILL MNX+20,MNY+3+6*18+2,MNW-23,1,DKGRAY
         FILL MNX+20,MNY+3+6*18+3,MNW-23,1,WHITE
         lda #0
@@ -4056,6 +4249,7 @@ draw_item:
         adc #6
         sta SY
         jsr blit1
+        JSLF xf_muline          ; 2.4.0: Kennbuchstabe unterstrichen
         lda ITEM
         cmp #2
         bcs @r
@@ -4380,7 +4574,10 @@ on_click:
 @nowin:
         jsr org0
         ldx #0
-@ic:    lda icony,x
+@ic:    txa
+        lsr
+        JSLF xf_ui_ico
+        lda icony,x
         sta RY
         lda #4
         sta RX
@@ -4396,6 +4593,7 @@ on_click:
         inx
         cpx #6
         bcc @ic
+        JSLF xf_ui_ic0
         JSLF xf_lnk_hit             ; Verknuepfung?
         bcc @nl
         pha
@@ -4404,15 +4602,17 @@ on_click:
         pha
         clc
         adc #$1003
-        JSLF xf_dblclick
+        JSLF xf_ui_dbl   
         pla
         bcs @lo
         clc
         adc #3
         cmp SEL
-        beq @r
+        beq @dg
         sta SEL
-        jmp desk_sel_redraw
+        jsr desk_sel_redraw
+@dg:    JSLF xf_ui_dkdrag       ; 2.4.4: Symbol ziehen (auf den Papierkorb)
+        rts
 @lo:    JSLF xf_lnk_open
         rts
 @nl:    JSLF xf_dv_hit          ; Laufwerk?
@@ -4423,18 +4623,20 @@ on_click:
         pha
         clc
         adc #$1010
-        JSLF xf_dblclick
+        JSLF xf_ui_dbl   
         pla
         bcs @do
         clc
         adc #DVSEL
         cmp SEL
-        beq @r
+        beq @dg
         sta SEL
-        jmp redraw_all
+        jsr redraw_all
+        bra @dg
 @do:    JSLF xf_dv_open
         rts
 @ndv:   jsr orgr
+        JSLF xf_ui_dkctx        ; 2.4.7: Wahltaste-Klick: Menue des Schreibtischs
         lda SEL
         bmi @r
         lda #$FFFF
@@ -4442,7 +4644,13 @@ on_click:
         jmp redraw_all
 @r:     rts
 @hiticon0:
-        phx
+        JSLF xf_ui_ic0
+        cpx #4                  ; 2.4.4: Liesmich liegt im Papierkorb
+        bne @hi1
+        LDAL CDKH
+        beq @hi1
+        jmp @ndv
+@hi1:   phx
         jsr orgr
         plx
         txa
@@ -4450,23 +4658,21 @@ on_click:
         pha
         clc
         adc #$1000              ; eigene Kennung fuer Desktop-Elemente
-        JSLF xf_dblclick
+        JSLF xf_ui_dbl   
         pla
         bcs @open
         cmp SEL
-        bne @nsel
-        rts
-@nsel:  sta SEL
-        jmp desk_sel_redraw
+        beq @dg2
+        sta SEL
+        jsr desk_sel_redraw
+@dg2:   jmp @dg
 @open:  cmp #0
         bne @o1
         jmp open_explorer
 @o1:    cmp #1
         bne @o2
         jmp open_bin
-@o2:    lda iconwin,x
-        jsr win_open
-        jmp redraw_all
+@o2:    jmp lies_open
 icony:   .word 6,42,78
 iconwin: .word 1,2,3
 
@@ -4678,7 +4884,7 @@ explorer_click:
         cmp COUNT
         bcs @empty
         pha
-        JSLF xf_dblclick
+        JSLF xf_ui_dbl   
         pla
         bcs @open
         pha
@@ -4715,7 +4921,9 @@ explorer_click:
 @open:  jsr open_entry
         sec
         rts
-@empty: lda SEL2
+@empty: JSLF xf_lk_band         ; 2.4.2: auf freier Flaeche einen Auswahlrahmen aufziehen
+        bcs @no
+        lda SEL2
         bmi @no
         lda #$FFFF
         sta SEL2
@@ -4725,6 +4933,7 @@ explorer_click:
 
 ; ================= Herunterfahren =================
 shutdown:
+        JSLF xf_ui_fade         ; 2.4.8: Bild blendet aus
         FILL 0,0,320,200,BLACK
         TEXTC 160,96,t_down,WHITE
         lda #90
@@ -4773,6 +4982,7 @@ shutdown:
         .include "x9.s"
         .include "x10.s"
         .include "x11.s"
+        .include "x12.s"
         .include "tramp.s"
 
 code_end:
@@ -4977,6 +5187,7 @@ NDAN:    .res 2
 NDAI:    .res 2
 NDAOP:   .res 2
 CURNDA:  .res 2
+CURLK:   .res 2                 ; 2.2.6: cur_show/cur_hide laufen (Sanduhr wartet)
 fwptr2:  .res 4
 NDAFOC:  .res 2
 FPI:     .res 2
@@ -5220,6 +5431,8 @@ LASTID:   .res 2
 BESTID:   .res 2
 BESTIX:   .res 2
 ACTW:     .res 2
+ANEW:     .res 2
+ANK:      .res 2
 slotuse:  .res NSLOT*2
 ORGDEP:   .res 2
 SDXO:     .res 2

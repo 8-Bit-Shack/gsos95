@@ -8,7 +8,14 @@
 ; ================================================================
 xf_up_sel:      jsr up_sel
         rtl
-xf_bin_empty:   jsr bin_empty
+xf_bin_cnt:     jsr bin_cnt             ; 2.4.5
+        rtl
+xf_bin_empty:
+        pha                     ; 2.4.5: Papierkorb-Bild neu bestimmen
+        lda #0
+        STAL CBINS
+        pla
+        jsr bin_empty
         rtl
 xf_sys_chk:     jsr sys_chk
         rtl

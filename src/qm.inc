@@ -182,7 +182,9 @@ qm_draw:
         sta SX
         lda #DKGRAY
         CALL setcolor
-        jmp uA_draw
+        jsr uA_draw
+        JSLF xf_ui_cpug         ; 2.4.10: Verlauf der Auslastung (ui12.inc)
+        rts
 
 qm_key: lda EVREC+2
         and #$007F

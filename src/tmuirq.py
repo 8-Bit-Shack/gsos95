@@ -13,8 +13,14 @@ TRACE = os.environ.get('TRACE')
 reg = {}; cur = {'reg': 0, 'ctl': 0, 'ad': 0}
 RAM = bytearray(65536)
 o_wr = cpu.wr
+IRQ = {'sp': None, 'snap': None}
+def glu(): return (cpu.mem[0xE0C03E], cpu.mem[0xE0C03F], cur['ctl'] & 0x60)
 def wr(a, v):
     a &= 0xFFFFFF
+    if IRQ['sp'] is not None and cpu.S >= IRQ['sp'] and 0xE0C03C <= a <= 0xE0C03F:
+        # 2.3.0: erster Zugriff des Vordergrunds nach einem Takt - Adresse und Modus muessen wie vorher sein
+        if glu() != IRQ['snap']: bad.append('%s statt %s bei %06X' % (glu(), IRQ['snap'], (cpu.PBR << 16) | cpu.PC))
+        IRQ['sp'] = None
     if a == 0xE0C03C: cur['ctl'] = v & 0xFF
     elif a == 0xE0C03E: cur['half'] = True; cur['reg'] = v & 0xFF; cur['ad'] = (cur['ad'] & 0xFF00) | (v & 0xFF)
     elif a == 0xE0C03F: cur['ad'] = (cur['ad'] & 0xFF) | ((v & 0xFF) << 8)
@@ -54,7 +60,8 @@ def play(path):
 bad = []; cur['half'] = False
 o_go = cpu.irq_go
 def go(hp):
-    if cur.get('half'): bad.append(hex((cpu.PBR << 16) | cpu.PC))
+    if IRQ['sp'] is None and (hp & 0xFFFF) == (lbl['MUHB'] & 0xFFFF):
+        IRQ['sp'] = cpu.S; IRQ['snap'] = glu()
     o_go(hp)
 cpu.irq_go = go
 # mu_dotick zaehlen
@@ -77,7 +84,7 @@ for k in range(6): far('xf_mu_draw')          # Vordergrund beschaeftigt (gesper
 for k in range(30): far('xf_mu_tick')
 irq = getattr(cpu, 'irqs', 0) - i0
 check(irq > 1000, 'viele Interrupts waehrend Zeichnen und Anzeige: %d' % irq)
-check(not bad, 'kein Interrupt zwischen Registernummer und Wert (%d Treffer %s)' % (len(bad), bad[:3]))
+check(not bad, 'der Takt laesst Adresse und Modus des Klangchip-Zugangs, wie der Vordergrund sie gesetzt hat (%d Treffer %s)' % (len(bad), bad[:3]))
 check(v9('MULOCK') == 0, 'Sperre wieder frei')
 # 2) normale 60 Hz: Takte gleichmaessig, auch waehrend gezeichnet wird
 cpu.hbint = 40000; cpu.I = 0
@@ -105,5 +112,5 @@ ret = ADDR + lbl['code_end']; cpu.push(ADDR >> 16); cpu.push16((ret - 1) & 0xFFF
 a = X9 + lbl['xf_mu_down']; cpu.PBR = a >> 16; cpu.PC = a & 0xFFFF; cpu.DBR = ADDR >> 16
 P0 = cpu.getP(); cpu.setP(P0 & ~0x30); run(cpu, 20_000_000, stop_at=ret)
 cpu.PBR, cpu.PC, cpu.DBR, cpu.S = PBR, PC, DBR, S; cpu.setP(P0)
-check(not cpu.hb and v9('MUON') == 0 and v9('MUHBON') == 0, 'xf_mu_down: Musik aus, Interrupt abgemeldet')
+check(not [h for h in cpu.hb if (h & 0xFFFF) == (lbl['MUHB'] & 0xFFFF)] and v9('MUON') == 0 and v9('MUHBON') == 0, 'xf_mu_down: Musik aus, Interrupt abgemeldet')
 print('ALLES OK' if twbase.ok else 'FEHLER')

@@ -2,6 +2,7 @@
 ; GS/OS95 Fensterverwaltung: Stapel, Verschieben, Taskleiste
 ; ================================================================
 MAXW    = 10
+LKF     = NPREF+2020            ; 2.4.0: Aussehen (look.inc): Bit 0 ohne Animation, 1 mit Inhalt ziehen, 2 ohne Hinweise; +1 Klaenge
 RECSZ   = 298
 R_KIND  = 0
 R_X     = 2
@@ -50,8 +51,34 @@ win_unmin:
         rts
 ; oberstes Fenster minimieren und nach hinten legen
 win_minimize:
-        jsr win_min1
+        lda NWIN
+        beq @n
+        jsr tb_topx             ; 2.4.0: Rahmen wandert zum Taskleisten-Knopf
+        pha
+        jsr top_rect
+        plx
+        lda #2
+        JSLF xf_anim
+@n:     jsr win_min1
         jmp redraw_all
+; linke Kante des Taskleisten-Knopfs des obersten Fensters -> A
+tb_topx:
+        jsr tb_count
+        stz ANK
+@l:     lda ANK
+        cmp TNOWN
+        bcs @no
+        jsr task_rec
+        bcs @no
+        inc a
+        cmp NWIN
+        beq @f
+        inc ANK
+        bra @l
+@f:     lda ANK
+        jmp tb_x
+@no:    lda #TBX0
+        rts
 ; dasselbe ohne Neuzeichnen
 win_min1:
         lda NWIN
@@ -316,6 +343,8 @@ win_open:
         lda NWIN
         inc NWIN
         jsr win_load
+        lda #1                  ; 2.4.0: beim ersten Zeichnen aufklappen
+        sta ANEW
         clc
         rts
 
@@ -399,6 +428,9 @@ win_pop:
 win_close:
         stz DROP
         jsr top_rect            ; Flaeche des Fensters merken
+        stz ANEW
+        lda #1                  ; 2.4.0: Rahmen zieht sich zusammen
+        JSLF xf_anim
         jsr win_pop
         lda NWIN                ; neues oberstes Fenster wird aktiv
         beq @r
@@ -526,6 +558,8 @@ new_explorer:
 
 show_msg_nr:
         sta ERRMSG
+        JSLF xf_lk_msg          ; 2.4.0: Klangschema
+        lda ERRMSG
         and #$00FF              ; Protokoll: Nummer * 256 + Fehler
         xba
         pha
@@ -622,9 +656,11 @@ draw_tasks:
         stz FCOUNT
 @l:     lda FCOUNT
         cmp TNOWN
-        bcs @end
+        bcc *+5
+        jmp @end
         jsr task_rec
-        bcs @end
+        bcc *+5
+        jmp @end
         sta IDX
         jsr win_load
         stz DXO
@@ -646,6 +682,8 @@ draw_tasks:
         lda IDX
         jsr is_active
         bcc @up
+        lda #GRAY*16+WHITE      ; 2.4.0: aktiver Knopf gerastert
+        JSLF xf_ras
         lda #BLACK
         sta C1
         lda #WHITE
@@ -665,6 +703,7 @@ draw_tasks:
         sec
         sbc #9
         sta CLIPR
+        JSLF xf_ui_tbicon       ; 2.4.4: Programmsymbol vor dem Titel
         lda #190
         sta SY
         lda #BLACK
@@ -849,9 +888,18 @@ task_click:
         rts
 @unm:   lda TMIDX
         jsr win_unmin
+        lda TMIDX
+        jsr win_front
+        jsr tb_topx             ; 2.4.0: Rahmen waechst aus dem Knopf
+        pha
+        jsr top_rect
+        plx
+        lda #3
+        JSLF xf_anim
+        bra @rd
 @fr:    lda TMIDX
         jsr win_front
-        jsr redraw_all
+@rd:    jsr redraw_all
         sec
         rts
 @nda:   sec
@@ -912,6 +960,7 @@ drag_window:
         sta DFW
         lda UH
         sta DFH
+        JSLF xf_ui_dfwh         ; 2.4.9: mit Schatten zwei Punkte mehr (ui12.inc)
         ldy #R_X
         lda (PB),y
         sta DOX
@@ -920,17 +969,19 @@ drag_window:
         lda (PB),y
         sta DOY
         sta DNY
-        jsr xor_frame
+        jsr drag_xf
 @loop:  pea $0000
         pea $FFFF
         pea $0000
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         lda EVREC
         cmp #2                  ; mouseUp
-        beq @done
+        bne *+5
+        jmp @done
         lda EVREC+12
         sec
         sbc DSX
@@ -964,19 +1015,44 @@ drag_window:
         jmp @loop
 @mv0:   lda DNY
 @mv:    pha
-        jsr xor_frame           ; alten Rahmen loeschen
+        jsr drag_xf             ; alten Rahmen loeschen
         pla
         sta DNY
         lda TMP
         sta DNX
-        jsr xor_frame
+        lda LKF                ; 2.4.0: mit Inhalt ziehen - gleich versetzen und zeichnen
+        and #2
+        beq @fx
+        jsr orgr
+        jsr drag_apply
+        jsr org0
+        lda DNX
+        sta DOX
+        lda DNY
+        sta DOY
+        lda EVREC+12            ; ab hier von der jetzigen Mauslage aus weiter
+        sta DSX
+        lda EVREC+10
+        sta DSY
         jmp @loop
-@done:  jsr xor_frame
+@fx:    jsr xor_frame
+        jmp @loop
+@done:  jsr drag_xf
         lda EVREC+12
         sta MX
         lda EVREC+10
         sta MY
         jsr orgr
+        jsr drag_apply
+        JSLF xf_ui_dragend      ; 2.4.9: Explorer am Rand andocken (ui12.inc)
+        rts
+drag_xf:
+        lda LKF
+        and #2
+        bne *+5
+        jmp xor_frame
+        rts
+drag_apply:
         lda NWIN
         dec a
         jsr recaddr

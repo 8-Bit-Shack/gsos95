@@ -159,10 +159,12 @@ cells_fast:
         adc #10
         cmp KB
         beq @c0
-        bcs @no
+        bcc *+5
+        jmp @no
 @c0:    lda WCELL
         cmp #6
-        bne @no
+        beq *+5
+        jmp @no
 @c:     lda WDI
         cmp WDN
         bcs @ok
@@ -179,6 +181,9 @@ cells_fast:
         xba
         and #$00FF
         sta H
+        lda [LP]                ; 2.4.10: schmale Zeichen (i, l, Punkt) in die Mitte der Zelle
+        jsr cell_off
+        STAL CFO
         inc LP
         inc LP
         stz ROW
@@ -192,9 +197,15 @@ cells_fast:
         lda linetab,x
         sta PTR
         ldy ROW
+        LDAL CFO
+        tax
         lda [LP],y
         and #$00FF
-        asl
+@cs:    dex
+        bmi @cz
+        lsr
+        bra @cs
+@cz:    asl
         asl
         tax
         lda XS
@@ -217,10 +228,23 @@ cells_fast:
         adc WCELL
         sta XS
         inc WDI
-        bra @c
+        brl @c
 @ok:    clc
         rts
 @no:    sec
+        rts
+CFO:    .word 0
+CFW:    .word 0
+; Breite A (unteres Byte) eines Zeichens -> Versatz in der Zelle WCELL: (WCELL - Breite) / 2
+cell_off:
+        and #$00FF
+        STAL CFW
+        lda WCELL
+        sec
+        SBCL CFW
+        bcs *+5
+        lda #0
+        lsr
         rts
 
 ; A Zeichen ab [PDST] in festen Zellen (Breite WCELL) ab SX/SY zeichnen
@@ -242,7 +266,20 @@ xf_cells:
         beq @n
         jsr gl_ptr
         sta SPR
+        sta LP
+        lda ABANK
+        sta LP+2
+        lda [LP]
+        jsr cell_off
+        STAL CFO
+        clc
+        adc SX
+        sta SX
         CALL blit1
+        lda SX
+        sec
+        SBCL CFO
+        sta SX
 @n:     lda SX
         clc
         adc WCELL

@@ -4,7 +4,7 @@
 ; Auf dem Abbild liegen abgeschaltet (Aux-Bit 15) in SYSTEM:DRIVERS:
 ;   ASRAMDISK  RAM-Laufwerk 32 MB (ProDOS), korrigiert (asram/asram.s)
 ;   ASRAM224   RAM-Laufwerk 224 MB (HFS), gleiche Quelle mit BIG=1
-;   ASSDDRIVER SD-Karte (Brutal Deluxe), unveraendert
+;   ASSDDRIVER SD-Karte, unveraendert
 ; AppleSqueezer mit Kern >= 7: eines der RAM-Laufwerke (Einstellung
 ; ASZPREF Bit 0: 224 MB) einschalten, das andere aus; SD-faehig: ASSDDRIVER
 ; ein. Ohne Karte: alle aus. A = 1: etwas eingeschaltet (Hinweis zeigen).

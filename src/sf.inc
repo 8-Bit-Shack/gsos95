@@ -451,6 +451,7 @@ sf_input:
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         beq @c0
         lda EVREC+2
@@ -757,6 +758,7 @@ x5_gmouse:
         lda EVPTR
         pha
         TOOL $0B06
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         beq @mv
         sec

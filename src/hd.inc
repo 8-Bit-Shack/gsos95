@@ -102,7 +102,10 @@ hd_show:
         rep #$20
 @w:     sep #$20
         sta $E0C010
-@k:     lda $E0C000             ; Pfeil rechts/Leertaste: naechstes Bild,
+@k:     rep #$20
+        CALL bz_ok              ; 2.2.6: wartet auf Taste, keine Sanduhr
+        sep #$20
+        lda $E0C000             ; Pfeil rechts/Leertaste: naechstes Bild,
         bpl @k                  ; Pfeil links: voriges, sonst Ende
         sta $E0C010
         rep #$20

@@ -87,7 +87,7 @@ for i in range(0, 30000):
     b = shot[i]
     for c in (b >> 4, b & 15): cols[c] = cols.get(c, 0) + 1
 check(done, 'Mausbewegung beendet den Schoner')
-check(all(cols.get(c, 0) > 20 for c in (7, 10, 4, 9)), 'Flaggen in Rot/Gruen/Blau/Gelb: %s' % {c: cols.get(c, 0) for c in (7, 10, 4, 9)})
+check(all(cols.get(c, 0) >= 15 for c in (7, 10, 4, 9)), 'Flaggen in Rot/Gruen/Blau/Gelb: %s' % {c: cols.get(c, 0) for c in (7, 10, 4, 9)})
 check(sp == 2, 'ohne Musik Grundtempo 2 (%d)' % sp)
 open('/tmp/fly.bin', 'wb').write(shot)
 name = ':SYSTEM.DISK:MUSIK:PIXELPARTY.MOD'

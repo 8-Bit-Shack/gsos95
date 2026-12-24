@@ -1,4 +1,4 @@
-# Korrekturen fuer SCSICD.DRIVER (Brutal Deluxe, Fassung 08/2026 von der BlueSCSI-Diskette)
+# Korrekturen fuer SCSICD.DRIVER (Fassung 08/2026 von der BlueSCSI-Diskette)
 # Apples CD-Treiber kennt nur die Sense-Codes der Apple-Laufwerke ($B0 = keine CD, $B7 = CD wird geladen).
 # SCSI-2-Laufwerke (AppleCD 300/600 u.a.) melden "keine CD" aber mit ASC $3A (MEDIUM NOT PRESENT):
 #  1. unit_state: $3A ergab I/O-Fehler $27 statt "offline" $2F -> GS/OS merkt das Auswerfen nicht

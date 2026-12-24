@@ -346,6 +346,7 @@ ed_gs:  sta EDT
         pha
         lda EDT
         pha
+        CALL bz_io              ; 2.2.7: Zugriff zaehlen (Sanduhr)
         jsl $E100B0
         cld                     ; 2.2.1: Dezimalmodus nie aus fremdem Code uebernehmen
         rts
@@ -1232,6 +1233,7 @@ xf_ed_click:
         lda EVPTR
         pha
         TOOL $0A06              ; GetNextEvent
+        CALL bz_ok              ; 2.2.6: wartet auf Eingabe, keine Sanduhr
         pla
         lda EVREC
         cmp #2
