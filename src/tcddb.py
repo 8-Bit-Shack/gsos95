@@ -108,4 +108,19 @@ check(len(QUERY) == 1 and 'hello=marc+example.org+GSOS95' in QUERY[0][1], 'autom
 check(x3('CDNF') == 3 and x3s('CDTT', 32) == b'', 'keine Treffer: Namen geloescht (CDNF %d)' % x3('CDNF'))
 render(cpu, 'tcddb_2.png', 3)
 # ---- alte CD wieder: wieder gesucht (andere Disc-ID)
+# 2.4.12: der eingestellte Server antwortet nicht -> einmal der zweite
+srvnow = x3s('CDSRV')
+print('eingestellt:', srvnow)
+saved = dict(net.dns)
+for h in list(net.dns):
+    if h.encode() == srvnow: del net.dns[h]
+net.dns['gnudb.gnudb.org'] = SRV; net.pages[(SRV, 80, '/')] = b''
+n0 = len(QUERY); cd2.disc = False; tick()
+cd4 = cdsim.CD('scsi2'); cd2.tracks = cd4.tracks[:4]; cd2.leadout = cdsim.fr(20, 0, 0); cd2.known = True
+cd2.disc = True; tick(); tick()
+hosts = [q[2].split(b'Host: ')[1].split(b'\r')[0] for q in QUERY[n0:]]
+print('Anfragen an', hosts)
+check(len(hosts) >= 1 and hosts[0] != srvnow, 'erster Server nicht erreichbar: Anfrage geht an den zweiten (%s)' % hosts[:1])
+check(x3('CDNF') == 2, 'und die Namen kommen (CDNF %d)' % x3('CDNF'))
+net.dns.clear(); net.dns.update(saved)
 print('ALLES OK' if twbase.ok else 'FAIL CD-Titelnamen')

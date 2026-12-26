@@ -30,6 +30,8 @@ key(0x0A)                               # 2.1.84: Gruppe Extras = eine Zeile meh
 check(w('SUBH') == 16 and w('SUBTOP') == 3, 'letzte Zeile mit Extras (SUBH %d TOP %d)' % (w('SUBH'), w('SUBTOP')))
 key(0x0A)                               # 2.1.85: Systemprogramme = noch eine Zeile
 check(w('SUBH') == 17 and w('SUBTOP') == 4, 'letzte Zeile (SUBH %d TOP %d)' % (w('SUBH'), w('SUBTOP')))
+key(0x0A)                               # 2.4.12: Gruppe Denkspiele = noch eine Zeile
+check(w('SUBH') == 18 and w('SUBTOP') == 5, 'letzte Zeile mit Denkspiele (SUBH %d TOP %d)' % (w('SUBH'), w('SUBTOP')))
 key(0x0A)                               # wieder oben
 check(w('SUBH') == 0 and w('SUBTOP') == 0, 'Umlauf nach oben')
 key(0x1B); key(0x1B)

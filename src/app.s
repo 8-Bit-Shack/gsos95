@@ -163,7 +163,9 @@ WDEF_ON = 1
         .addr target
         .byte 0
         .pushseg
-  .if FARMODE = 12
+  .if FARMODE = 13
+        .segment "FXN"
+  .elseif FARMODE = 12
         .segment "FXM"
   .elseif FARMODE = 11
         .segment "FXL"
@@ -194,7 +196,9 @@ WDEF_ON = 1
         .popseg
 .endmacro
 .macro FXSEG
-  .if FARMODE = 12
+  .if FARMODE = 13
+        .segment "FXN"
+  .elseif FARMODE = 12
         .segment "FXM"
   .elseif FARMODE = 11
         .segment "FXL"
@@ -3106,11 +3110,11 @@ glyph:  asl
         sta SX
         rts
 
-titles: .word 0,ti_1,ti_2,ti_3,ti_4,ti_5,ti_6,ti_7,ti_8,ti_9,ti_10,ti_11,ti_12,ti_13,ti_14,ti_15,ti_16,ti_17,ti_18,ti_19,ti_20,ti_21,ti_22,ti_23,ti_24,ti_25,ti_26,ti_27,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28
-titles_en: .word 0,ti_1_en,ti_2_en,ti_3_en,ti_4_en,ti_5_en,ti_6_en,ti_7_en,ti_8_en,ti_9_en,ti_10_en,ti_11_en,ti_12_en,ti_13_en,ti_14_en,ti_15_en,ti_16_en,ti_17_en,ti_18_en,ti_19_en,ti_20_en,ti_21_en,ti_22_en,ti_23_en,ti_24_en,ti_25_en,ti_26_en,ti_27_en,ti_28_en,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28
+titles: .word 0,ti_1,ti_2,ti_3,ti_4,ti_5,ti_6,ti_7,ti_8,ti_9,ti_10,ti_11,ti_12,ti_13,ti_14,ti_15,ti_16,ti_17,ti_18,ti_19,ti_20,ti_21,ti_22,ti_23,ti_24,ti_25,ti_26,ti_27,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28 
+titles_en: .word 0,ti_1_en,ti_2_en,ti_3_en,ti_4_en,ti_5_en,ti_6_en,ti_7_en,ti_8_en,ti_9_en,ti_10_en,ti_11_en,ti_12_en,ti_13_en,ti_14_en,ti_15_en,ti_16_en,ti_17_en,ti_18_en,ti_19_en,ti_20_en,ti_21_en,ti_22_en,ti_23_en,ti_24_en,ti_25_en,ti_26_en,ti_27_en,ti_28_en,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28,ti_28 
 
 ; ================= Fenster =================
-wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg   ; 2.4.9: 71-77 Weitere Programme (ui12.inc); 2.4.6: 70 Liesmich; 2.4.2: 69 Tipp des Tages; 2.2.2: 67 Beschleuniger; 2.1.98: 65, 66 Messenger; 2.1.84: 55-60 (g9.inc, X5), 2.1.85: 61, 2.1.89: 62, 2.1.90: 63, 64
+wincont: .word 0,wc_explorer,wc_papier,wc_lies,wc_explorer,wc_view_m,wc_ctrl_m,wc_info,wc_run,wc_msg,wc_quit,wc_edit,wc_confirm,wc_props,wc_access,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_sdlg_m,wc_prog_m,wc_mine,wc_web,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg,wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg, wc_ndlg  ; 2.4.9: 71-77 Weitere Programme (ui12.inc); 2.4.6: 70 Liesmich; 2.4.2: 69 Tipp des Tages; 2.2.2: 67 Beschleuniger; 2.1.98: 65, 66 Messenger; 2.1.84: 55-60 (g9.inc, X5), 2.1.85: 61, 2.1.89: 62, 2.1.90: 63, 64
 wc_mine: JSLF xf_mine_draw
         rts
 wc_web: JSLF xf_web_draw
@@ -4983,6 +4987,7 @@ shutdown:
         .include "x10.s"
         .include "x11.s"
         .include "x12.s"
+        .include "x13.s"
         .include "tramp.s"
 
 code_end:

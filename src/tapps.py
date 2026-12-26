@@ -43,7 +43,7 @@ check(v('CSJE') == 1 and v('CSJR') == 0 and getattr(cpu, 'beeps', 0) - b0 == 3 a
 render(cpu, 'tapps_2.png', 3)
 key(0x1B); check(w('NWIN') == 0, 'Esc schliesst')
 # Snake
-menu(3, 9)
+menu(3, 8)
 check(w('WIN') == 74, 'Start > Programme > Spiele > Snake')
 def head():
     h = v('CSNH'); return cpu.mem[X12 + lbl['CSNX'] + h], cpu.mem[X12 + lbl['CSNY'] + h]

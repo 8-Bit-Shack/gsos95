@@ -151,7 +151,37 @@ xf_two_txt:
 xf_mu_ison:
         LDAL MUON
         rtl
+; 2.4.12: Schon beim Oeffnen pruefen, ob die Unterbrechung des Klangchips ankommt (MUDTOK).
+; Bisher geschah das erst beim Laden des ersten Stuecks - kam sie dort nicht rechtzeitig,
+; wurde es verkleinert statt gestreamt gespielt. xf_mu_prend (aus xf_ui_tick) schaltet
+; den Zeitgeber wieder ab, sobald die Antwort da ist.
+MUPRB:  .word 0
+mu_probe:
+        LDAL MUDTOK
+        ORAL MUON
+        ORAL MUPRB
+        bne @r
+        jsr mu_s0sv
+        lda #125
+        STAL MUTMP
+        jsr mu_dton
+        lda #1
+        STAL MUPRB
+@r:     rts
+xf_mu_prend:
+        LDAL MUPRB
+        beq @r
+        LDAL MUON
+        bne @c
+        LDAL MUDTOK
+        beq @r
+        jsr mu_dtoff
+        jsr mu_s0rs
+@c:     lda #0
+        STAL MUPRB
+@r:     rtl
 xm_open:
+        jsr mu_probe
         LDAL MUDIR              ; erstes Oeffnen: *:MUSIK
         bne @s
         ldx #0
@@ -476,6 +506,7 @@ mu_scan:
         lda #$2014
         ldx #MUGE
         jsr y9_gsos
+        JSLF xf_mu_sort         ; 2.4.12: Liste nach dem Alphabet (ui13.inc)
         rts
 
 ; alle Datentraeger (DInfo 1..32, Volume)
@@ -1475,8 +1506,8 @@ mu_bpos: asl
         lda #14
         sta RH
         rts
-mu_bx:  .word WX+6, WX+58, WX+104, WX+152, WX+234, WX+252
-mu_bw:  .word 50, 44, 46, 80, 16, 16
+mu_bx:  .word WX+6, WX+58, WX+104, WX+152, WX+204, WX+222
+mu_bw:  .word 50, 44, 46, 50, 16, 16
 MU_NB = 6
 
 xm_draw:
@@ -1682,7 +1713,8 @@ xm_draw:
         jsr mu_btn
         INCL MUI
         bra @b
-@bd:    rtl
+@bd:    JSLF xf_ui_stbox        ; 2.4.12: Kaestchen Streamen
+        rtl
 mu_bt:  .addr mu_tb0, mu_tb1, mu_tb2, mu_tm0, mu_tvm, mu_tvp
 mu_bte: .addr mu_tb0_en, mu_tb1_en, mu_tb2_en, mu_tm0_en, mu_tvm, mu_tvp
 
@@ -1952,15 +1984,7 @@ mu_drawch:
         jsr u9_ch
         lda #'8'
         jsr u9_ch
-        LDAL MUSTN              ; 2.3.0: "S3" = drei Samples werden gestreamt
-        beq @nst
-        lda #' '
-        jsr u9_ch
-        lda #'S'
-        jsr u9_ch
-        LDAL MUSTN
-        ldx #0
-        jsr u9_num
+                                ; (2.4.12: " V5 S3" steht jetzt hinter dem Dateinamen - hier war kein Platz) ; gestreamt (must.inc)
 @nst:   lda #BLACK
         CALL setcolor
         jsr u9_draw
@@ -1990,7 +2014,7 @@ mu_drawch:
         txy
 @f2:    tya
         CMPL MUT
-        bcs @sh
+        bcs @st
         tyx
         LDALX MUPATH+2
         jsr u9_ch
@@ -2014,6 +2038,10 @@ mu_drawch:
 @rdy:   lda #mu_trdy
         ldx #mu_trdy_en
 @s1:    jsr u9_sl
+        bra @sh
+@st:    lda #' '
+        jsr u9_ch
+        JSLF xf_mu_stat         ; 2.4.12: " V5 S3" = 5 Samples verkleinert, 3 gestreamt
 @sh:    lda #BLACK
         CALL setcolor
         jmp u9_draw
@@ -2268,7 +2296,7 @@ xm_click:
         STAL MUI
 @kl:    LDAL MUI
         cmp #MU_NB
-        bcs @r
+        bcs @sb
         jsr mu_bpos
         CALL inrect
         bcs @hit
@@ -2279,6 +2307,8 @@ xm_click:
 @rd:    jsr mu_psave            ; 2.1.94: Ansicht/Lautstaerke merken
         CALL redraw_win
 @r:     rtl
+@sb:    JSLF xf_ui_stclk        ; 2.4.12: Kaestchen Streamen
+        rtl
 
 ; Befehl A: 0 spielen, 1 anhalten, 2 weiter, 3 Modus, 4 leiser, 5 lauter
 mu_cmd: asl

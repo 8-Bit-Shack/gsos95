@@ -806,7 +806,8 @@ pb_play:
         pla
         STAL PBTK0
         pla
-@fr:    LDAL PBTIN              ; Test: ohne Warten, immer 3 Teilschritte
+@fr:    JSLF xf_ui_gsnd         ; 2.4.11: Klaenge (ui12.inc)
+        LDAL PBTIN              ; Test: ohne Warten, immer 3 Teilschritte
         and #$4000
         beq @wv
         lda #3

@@ -319,11 +319,16 @@ mu_upload:
         lda #125
         STAL MUTMP
         jsr mu_dton
-        ldx #20000
+        phy                     ; 2.4.12: laenger warten (bis etwa eine halbe Sekunde bei 2,8 MHz) - kam die
+        ldy #6                  ; erste Unterbrechung zu spaet, wurde das erste Stueck verkleinert gespielt
+@pq0:   ldx #20000
 @pq:    LDAL MUDTOK
-        bne @pk
+        bne @pk0
         dex
         bne @pq
+        dey
+        bne @pq0
+@pk0:   ply
 @pk:    JSLF xf_st_pre          ; was ueber 32759 Bytes hat, wird gestreamt
         ldx #MU_NS*2-2
 @h0:    lda #0

@@ -38,8 +38,10 @@ xf_snd_fx:
         and #$00FF
         inc a
         STAL FXPB+4
-        lda #214                ; 11 kHz
+        LDAL FXFRQ              ; 11 kHz (2.4.12: das Klavier stellt die Tonhoehe)
         STAL FXPB+6
+        lda #214
+        STAL FXFRQ
         lda #$A000              ; DOC-Speicher ab $A000 (der Startklang nutzt $8000)
         STAL FXPB+8
         lda #3
@@ -111,7 +113,7 @@ fx_tab: .word 4400, 12, 9, 1400, 18   ; Ding: 920 Hz, dann 1225 Hz
         .word 1300, 20, 13, 550, 11   ; 2.4.0 Klangschema - Auf: 551 Hz, dann 848 Hz
         .word 1300, 13, 20, 550, 11   ; Zu: 848 Hz, dann 551 Hz
         .word 3600, 50, 67, 1500, 30  ; Meldung: 220 Hz, dann 165 Hz
-        .word 4400, 12, 9, 1400, 18   ; (frei: wie Ding)
+        .word 500, 8, 6, 250, 5       ; 2.4.11 Tick (Spiele): kurz, 1378 Hz, dann 1837 Hz
 fx_gen: LDAL FXSEL
         and #$0007
         asl
@@ -914,6 +916,7 @@ MPSEC:  .res 2
 MPI:    .res 2
 MPGN:   .res 2
 FXSEL:    .res 2
+FXFRQ:  .word 214
 FXN:    .res 2
 FXP1:   .res 2
 FXP2:   .res 2

@@ -284,3 +284,29 @@ Rückmeldung am besten so: Nummer, Ergebnis (OK / Fehler), was du gesehen oder g
 | H22.9 | CoGS-Seite: Schieber der Laufleiste ziehen | Seite folgt | |
 | H22.10 | GS/OS-Meldung provozieren (Diskette beim Lesen auswerfen), Maus bewegen | keine Zeiger- oder Sanduhrspuren auf der Meldung, danach sauberes Bild | |
 | H22.11 | Textdatei im Editor | schmale Buchstaben (i, l) stehen mittig, Spalten bleiben gerade | |
+| H22.12 | (2.4.11) Großes Stück mit gestreamten Samples (A2NDREALITY.S3M) ganz durchspielen, danach die Jukebox eine Stunde laufen lassen | kein „Unclaimed Sound Interrupt 08FF“, kein Hänger | |
+| H22.13 | (2.4.11) Schiffe versenken gegen den Computer, Ton an | nach einem Fehlschuss des Computers ist man selbst dran | |
+| H22.14 | (2.4.11) Schach: Schach bieten | roter Rahmen um das Feld des Königs, verschwindet nach dem nächsten Zug | |
+| H22.15 | (2.4.11) Klänge in Minesweeper, Snake, Tetris, Flipper, Abfahrt, Schach | Klang zum Ereignis; Spiel stockt dabei nicht spürbar; Ton aus in den Einstellungen schaltet sie ab | |
+| H22.16 | (2.4.12) A2NDREALITY.S3M: Taste I im MOD-Player, dann durchspielen | Blase nennt verkleinert/gestreamt; kein Einfrieren; Klang notieren | |
+| H22.17 | (2.4.12) Breakout und Snake am echten Rechner | flüssig genug? Schritte je Sekunde notieren | |
+| H22.18 | (2.4.12) Paint: am Titel ziehen | Fenster bleibt stehen, Zeichnen geht weiter | |
+| H22.19 | (2.4.12) Reversi, Vier gewinnt, 2048, Memory, Sudoku, Umrechner, Adressbuch, Weltzeit je einmal öffnen und bedienen | kein Bildfehler, Eingaben wirken | |
+| H22.20 | (2.4.12) Klavier: Tasten A S D F G H J K und W E T Z U | Töne in der richtigen Reihenfolge, Verzögerung je Ton notieren | |
+| H22.21 | (2.4.12) Sokoban: Level 1 lösen, U, R, N | flüssig, keine Reste beim Schieben | |
+| H22.22 | (2.4.12) Uhr eine Stunde offen lassen | Zeiger folgen der Uhr in der Taskleiste | |
+| H22.23 | (2.4.12) Zwei ProDOS-Datenträger gleichen Namens einhängen (Kopie!), Arbeitsplatz öffnen | Frage erscheint; nach „Umbenennen“ Neustart, danach beide sichtbar, Inhalt unverändert | |
+| H22.24 | (2.4.12) MOD-Player: Kästchen Streamen an/aus, Stück neu starten | Anzeige S… bzw. S- in der Zeile Lautstärke | |
+| H22.25 | (2.4.12) Start mit der neuen Bank: freien Speicher im Systemmonitor notieren, alle Programme einmal öffnen | Start ohne Fehlermeldung; Sokoban, Galgenmännchen, Aufgaben, Klavier, Uhr laufen (sie liegen in der neuen Bank) | |
+| H22.26 | (2.4.12) Labyrinth spielen | Schritte flüssig, keine Reste hinter Figur und Verfolgern, Pause wenn ein anderes Fenster vorn liegt | |
+| H22.27 | (2.4.12) Mahjong: Paare wegnehmen, H, M | nur freie Steine wählbar, H färbt ein Paar gelb | |
+| H22.28 | (2.4.12) Tabelle: Zahlen mit Komma eingeben, schließen, öffnen | Summen stimmen, Inhalt bleibt | |
+| H22.29 | (2.4.12) Hardwaretest 1: Testbilder am CRT | Farbbalken sauber getrennt, Gitter gerade, Flächen ohne Flecken | |
+| H22.30 | (2.4.12) Hardwaretest 2: Speicher ganz durchlaufen lassen | Zahl der Bänke passt zum freien Speicher, 0 Fehler, danach läuft alles weiter | |
+| H22.31 | (2.4.12) Hardwaretest 3: Joystick bewegen, Knöpfe drücken | Werte folgen dem Hebel (0–255), Knöpfe 0/1 | |
+| H22.32 | (2.4.12) Hardwaretest 4: eine Diskette und eine Festplatte lesen | läuft bis zum letzten Block, 0 Fehler bei gutem Datenträger | |
+| H22.33 | (2.4.12) Bildschirmschoner (1 Minute einstellen, siebenmal abwarten) | Zeichenregen, Feuerwerk, Schneefall erscheinen im Wechsel, Taste beendet | |
+| H22.34 | (2.4.12) Große S3M mit „Streamen“ an und aus | an: voller Klang (Verzögerungen notieren), aus: dumpfer | |
+| H22.35 | (2.4.12) Hardwaretest 5: Werte notieren | ROM-Version stimmt mit dem Rechner, Summe notieren; Takt etwa 2,8 MHz (ohne Beschleuniger); Zeilenzähler „ja“; Uhr läuft | |
+| H22.36 | (2.4.12) Hardwaretest 5, Taste K (Musik aus) | Klang-RAM: 0 Fehler; danach spielt der MOD-Player wieder normal | |
+| H22.37 | (2.4.12) Hardwaretest 5 nach dem Laden eines großen S3M | Zeile „Streamen“: Bytes in 3 Bildern und Kanäle notieren | |

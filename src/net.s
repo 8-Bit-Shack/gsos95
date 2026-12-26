@@ -2576,4 +2576,5 @@ dig:    stx WT3
         .include "sol.inc"
 
 FARMODE .set 0
+        .include "mkicons.inc"
         .segment "CODE"

@@ -62,7 +62,7 @@ def ctext(y, s, f, fill):
 
 ctext(520, 'Apple IIgs Edition', fnt('Inter-Bold.otf', 54), (255, 255, 0))
 ctext(640, 'User System Manual', fnt('Inter-ExtraBold.otf', 120), (255, 255, 255))
-ctext(800, 'Version 2.18.0  ·  Build v2.4.10', fnt('Inter-Medium.otf', 50), (200, 225, 255))
+ctext(800, 'Version 2.18.0  ·  Build v2.4.12', fnt('Inter-Medium.otf', 50), (200, 225, 255))
 
 # screenshot with frame + shadow
 shot = Image.open('out/03_start_menu.png').convert('RGB')

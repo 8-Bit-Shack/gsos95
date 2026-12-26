@@ -92,6 +92,47 @@ mr_npost:
         jsr mr_ec
         jmp mr_eto
 
+; 2.4.12: neue E-Mail an den gewaehlten Eintrag des Adressbuchs
+mr_eadr:
+        lda #0
+        STAL MREL
+        lda #mr_tto
+        ldx #mr_tto_en
+        jsr mr_es
+        LDAL ABS
+        asl
+        asl
+        asl
+        asl
+        STAL X5E
+        asl
+        asl
+        clc
+        ADCL X5E                ; *80
+        tax
+        LDALX ABD+48
+        and #$00FF
+        tay
+@l:     tya
+        beq @e
+        inx
+        LDALX ABD+48
+        jsr mr_ec
+        dey
+        bra @l
+@e:     lda #13
+        jsr mr_ec
+        lda #mr_tsub
+        ldx #mr_tsub_en
+        jsr mr_es
+        LDAL MREL
+        STAL MRCUR
+        lda #13
+        jsr mr_ec
+        lda #13
+        jsr mr_ec
+        jmp mr_eto
+
 ; nach dem Text: Zitat mitschneiden, Anhaenge auflisten
 mr_body:
         LDAL MNHTML

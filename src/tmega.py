@@ -58,7 +58,7 @@ os.makedirs('/tmp/mega', exist_ok=True)
 MOD = os.environ.get('MOD', '/tmp/modimg/MEGAMIX90II.MOD'); NT = int(os.environ.get('NT', '16000'))
 if not os.path.exists(MOD):
     print('(%s fehlt - uebersprungen)' % MOD); print('ALLES OK'); sys.exit(0)
-F[':SYSTEM.DISK:MUSIK:ZZ.MOD'] = open(MOD, 'rb').read()
+F[':SYSTEM.DISK:MUSIK:ZZ.MOD'] = open(MOD, 'rb').read(); NOCMP = os.environ.get('NOCMP')
 FS.setdefault(':SYSTEM.DISK:MUSIK', []).append(('ZZ.MOD', 0x06))
 play(':SYSTEM.DISK:MUSIK:ZZ.MOD')
 print('MUON', v9('MUON'), 'o0', v9('MUO0'), 'half', v9('MUHALF'), 'fail', v9('MUFAIL'))
@@ -82,6 +82,8 @@ out.close()
 open('/tmp/mega/ram.bin', 'wb').write(RAM)
 open('/tmp/mega/o0.txt', 'w').write(str(v9('MUO0')))
 check(v9('MUHALF') == 0 and v9('MUFAIL') == 0, 'kein Sample halbiert, alles im Klang-RAM (geteilt: %d)' % sum(arr('SASP', X11)))
+if NOCMP:
+    print('gespielt', NT, 'Takte; MUON', v9('MUON'), 'POS', v9('MUPOS') if 'MUPOS' in lbl else '-'); print('ALLES OK' if twbase.ok else 'FEHLER'); sys.exit(0)
 from modref import Ref
 rf = Ref(open(MOD, 'rb').read())
 for nm, k in (('SAA', 'saa'), ('SALT', 'salt'), ('SAHF', 'hf')):

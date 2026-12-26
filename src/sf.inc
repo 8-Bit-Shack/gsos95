@@ -341,7 +341,8 @@ sf_play:
         pla
         STAL ZFTK0
         pla
-@fr:    LDAL ZFTIN              ; Test: ohne Warten
+@fr:    JSLF xf_ui_gsnd         ; 2.4.11: Klaenge (ui12.inc)
+        LDAL ZFTIN              ; Test: ohne Warten
         and #$4000
         beq @wv
         lda #1

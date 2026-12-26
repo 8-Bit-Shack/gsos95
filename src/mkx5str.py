@@ -93,3 +93,12 @@ if os.path.exists('x12texte.py'):
         for name, de, en in T:
             emit(f, name, de)
             if en is not None: emit(f, name + '_en', en)
+
+# Texte der Bank X13 (x13str.inc) aus x13texte.py
+if os.path.exists('x13texte.py'):
+    T = []; exec(open('x13texte.py').read())
+    with open('x13str.inc', 'w') as f:
+        f.write('; erzeugt von mkx5str.py aus x13texte.py - nicht von Hand aendern\n')
+        for name, de, en in T:
+            emit(f, name, de)
+            if en is not None: emit(f, name + '_en', en)

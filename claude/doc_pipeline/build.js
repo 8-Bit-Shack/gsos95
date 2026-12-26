@@ -19,7 +19,7 @@ const FIGFILES = ['01_boot_screen', '02_desktop', '15_shutdown', '16_safe_off', 
   '17_bbs_phonebook', '18_terminal'];
 
 // ---------------- parse markdown ----------------
-const VER = '2.18.0', BUILD = 'v2.4.10';
+const VER = '2.18.0', BUILD = 'v2.4.12';
 let pendingSrc = null;
 const md = fs.readFileSync('manual.md', 'utf8').split('\n');
 const blocks = [];

@@ -40,15 +40,32 @@ xf_g9_title:
         pha
         LDALX g9_tte
         tax
+        lda WIN                 ; 2.4.12: Art 71 ist Reversi oder Vier gewinnt (CBG, ui12.inc)
+        cmp #71
+        bne @t83
+        LDAL CBG
+        beq @t
         pla
-        jsr t5_sl
+        lda #bv_ttl
+        ldx #bv_ttl_en
+        bra @t2
+@t83:   cmp #83                 ; Umrechner oder Weltzeit
+        bne @t
+        LDAL CUW
+        beq @t
+        pla
+        lda #wz_ttl
+        ldx #wz_ttl_en
+        bra @t2
+@t:     pla
+@t2:    jsr t5_sl
         jsr t5_draw
         rtl
-g9_dt:  .addr stt_draw, lg_draw, mu5_draw, lu_draw, zt_draw, ds_draw, rb5_draw, mm5_draw, sc5_draw, cm_draw, ms5_draw, mc5_draw, aw5_draw, cg5_draw, tw5_draw, rd5_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw
-g9_ct:  .addr g9_rts, lg_click, mu5_click, g9_rts, zt_click, ds_click, rb5_click, mm5_click, sc5_click, g9_rts, ms5_click, mc5_click, aw5_click, cg5_click, tw5_click, rd5_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click
-g9_kt:  .addr st_key, lg_key, mu5_key, lu_key, zt_key, ds_key, rb5_key, mm5_key, sc5_key, cm_key, ms5_key, mc5_key, aw5_key, cg5_key, tw5_key, rd5_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key
-g9_tt:  .addr st_ttl, lg_ttl, mu_ttl, lu_ttl, zt_ttl, ds_ttl, rb_ttl, mu_ttl, sc_ttl, cm_ttl, ms_ttl5, mc_ttl5, aw_ttl5, pn_ttl5, tw_ttl, rd_ttl, mq_ttl, hx_ttl, sj_ttl, sn_ttl, dc_ttl, ie_ttl, ci_ttl
-g9_tte: .addr st_ttl_en, lg_ttl_en, mu_ttl_en, lu_ttl_en, zt_ttl_en, ds_ttl_en, rb_ttl_en, mu_ttl_en, sc_ttl_en, cm_ttl_en, ms_ttl5_en, mc_ttl5_en, aw_ttl5_en, pn_ttl5_en, tw_ttl_en, rd_ttl_en, mq_ttl_en, hx_ttl_en, sj_ttl_en, sn_ttl_en, dc_ttl_en, ie_ttl_en, ci_ttl_en
+g9_dt:  .addr stt_draw, lg_draw, mu5_draw, lu_draw, zt_draw, ds_draw, rb5_draw, mm5_draw, sc5_draw, cm_draw, ms5_draw, mc5_draw, aw5_draw, cg5_draw, tw5_draw, rd5_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u12_draw, u13_draw, u13_draw, u13_draw, u13_draw, u13_draw, u13_draw, u13_draw, u13_draw, u13_draw
+g9_ct:  .addr g9_rts, lg_click, mu5_click, g9_rts, zt_click, ds_click, rb5_click, mm5_click, sc5_click, g9_rts, ms5_click, mc5_click, aw5_click, cg5_click, tw5_click, rd5_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click, u12_click, u13_click, u13_click, u13_click, u13_click, u13_click, u13_click, u13_click, u13_click, u13_click
+g9_kt:  .addr st_key, lg_key, mu5_key, lu_key, zt_key, ds_key, rb5_key, mm5_key, sc5_key, cm_key, ms5_key, mc5_key, aw5_key, cg5_key, tw5_key, rd5_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key, u12_key, u13_key, u13_key, u13_key, u13_key, u13_key, u13_key, u13_key, u13_key, u13_key
+g9_tt:  .addr st_ttl, lg_ttl, mu_ttl, lu_ttl, zt_ttl, ds_ttl, rb_ttl, mu_ttl, sc_ttl, cm_ttl, ms_ttl5, mc_ttl5, aw_ttl5, pn_ttl5, tw_ttl, rd_ttl, mq_ttl, hx_ttl, sj_ttl, sn_ttl, dc_ttl, ie_ttl, ci_ttl, g78_ttl, g79_ttl, g80_ttl, g81_ttl, g82_ttl, g83_ttl, g84_ttl, g85_ttl, g86_ttl, g87_ttl, g88_ttl, g89_ttl, g90_ttl, g91_ttl, g92_ttl
+g9_tte: .addr st_ttl_en, lg_ttl_en, mu_ttl_en, lu_ttl_en, zt_ttl_en, ds_ttl_en, rb_ttl_en, mu_ttl_en, sc_ttl_en, cm_ttl_en, ms_ttl5_en, mc_ttl5_en, aw_ttl5_en, pn_ttl5_en, tw_ttl_en, rd_ttl_en, mq_ttl_en, hx_ttl_en, sj_ttl_en, sn_ttl_en, dc_ttl_en, ie_ttl_en, ci_ttl_en, g78_ttl_en, g79_ttl_en, g80_ttl_en, g81_ttl_en, g82_ttl_en, g83_ttl_en, g84_ttl_en, g85_ttl_en, g86_ttl_en, g87_ttl_en, g88_ttl_en, g89_ttl_en, g90_ttl_en, g91_ttl_en, g92_ttl_en
 g9_rts: rts
 rb5_draw:  JSLF xf_rb_draw         ; 2.1.85: Startpruefung (X9)
         rts
@@ -61,6 +78,12 @@ ms5_draw:  JSLF xf_msn_draw        ; 2.1.98: GS Messenger (X10)
 ms5_click: JSLF xf_msn_click
         rts
 ms5_key:   JSLF xf_msn_key
+        rts
+u13_draw:  JSLF xf_u13_draw        ; 2.4.12: 84-88 (ui13.inc, X13)
+        rts
+u13_click: JSLF xf_u13_click
+        rts
+u13_key:   JSLF xf_u13_key
         rts
 u12_draw:  JSLF xf_u12_draw        ; 2.4.9: 71-77 Weitere Programme (ui12.inc, X12)
         rts

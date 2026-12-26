@@ -1016,6 +1016,9 @@ win_tbar_click:
         jsr toggle_max
         sec
         rts
-@drag:  jsr drag_window
-        sec
+@drag:  lda WIN                 ; 2.4.12: Paint zeichnet an festen Schirmstellen - sein Fenster
+        cmp #26                 ; bleibt stehen (verschoben blieb die Zeichenflaeche zurueck,
+        beq @nd                 ; danach hing das Programm)
+        jsr drag_window
+@nd:    sec
         rts

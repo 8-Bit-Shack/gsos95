@@ -16,7 +16,7 @@ def menu(g, n):
     key(0x15)
     for i in range(n): key(0x0A)
     key(0x0D)
-menu(3, 10)
+menu(3, 9)
 check(w('WIN') == 76, 'Tetris offen (WIN %d)' % w('WIN'))
 check(all(len(set(c)) == 4 and all(0 <= x < 4 and 0 <= y < 4 for x, y in c) for c in SH), 'alle 28 Formen haben vier verschiedene Zellen im 4x4-Feld')
 check(v('CTTS') == 0 and not any(any(r) for r in fld()), 'leeres Feld, wartet')

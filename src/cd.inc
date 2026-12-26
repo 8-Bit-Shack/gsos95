@@ -1875,6 +1875,8 @@ CDW:     .res 2                 ; Oberflaeche (Hauptbank)
 CDW2:    .res 2
 CDW3:    .res 2
 CDW4:    .res 2
+CDW5:    .res 2
+CDW6:    .res 2
 CDAD:    .res 2
         .popseg
 
@@ -2050,12 +2052,22 @@ cd_lookup:
         jsr cdsw
         jsr cd_rdlcd
         jsr cd_cfg
+        stz CDW5                ; 2.4.12: antwortet der Server nicht, einmal den zweiten versuchen
+        ldx #CDSRV
+        jsr cdgb
+        sta CDW6                ; 0 = Standardserver eingestellt
         jsr net_start
         bcs @ne
-        lda #0                  ; query
+@try:   lda #0                  ; query
         jsr cd_http
-        bcs @ne
-        LG cdl_pq
+        bcc @q
+        lda CDW5
+        bne @ne
+        inc CDW5
+        jsr cd_fb
+        stz NERR
+        bra @try
+@q:     LG cdl_pq
         bcs @nf
         lda #1                  ; read
         jsr cd_http
@@ -2075,6 +2087,34 @@ cd_lookup:
         jmp cd_rdall
 @r:     rts
 
+; zweiter Server: gnudb.gnudb.org, wenn der Standard eingestellt ist - sonst der Standard
+cd_fb:  lda CDW6
+        beq @g
+        lda #0                  ; (leer = Standard, cdl_req traegt ihn ein)
+        ldx #CDSRV
+        jmp cdsb
+@g:     ldy #0
+@l:     phy
+        tya
+        clc
+        adc #cd_fbs
+        tax
+        jsr cdgb
+        pha
+        lda 3,s
+        tay
+        tya
+        clc
+        adc #CDSRV
+        tax
+        pla
+        jsr cdsb
+        ply
+        iny
+        cpy #16
+        bcc @l
+        rts
+cd_fbs: .byte 15,"gnudb.gnudb.org"
 ; Einstellungen (GSOS95.NET) in diese Bank: Server, E-Mail
 cd_cfg: jsr net_load
         ldy #0

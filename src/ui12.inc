@@ -675,7 +675,7 @@ SWCX:   .res 2
 ; ---------- Sprechblase ueber dem Infobereich ----------
 ; xf_ui_balmu: nach dem Wechsel zum naechsten Stueck (Jukebox / Zufall), wenn das Musikfenster
 ; nicht vorn ist: Name des Stuecks, vier Sekunden lang. xf_ui_tick (jede Runde) nimmt sie weg.
-BL_Y = 172
+BL_Y = 172                      ; ueber der Taskleiste; redraw_rect malt das Schild mit in den Puffer (xf_ui_blbuf)
 BL_H = 13
 xf_ui_balmu:
         LDAL MUON
@@ -717,6 +717,12 @@ xf_ui_balmu:
 @r:     rtl
 ; Text in CUBT als Blase zeigen
 bl_show:
+        ldx #100                ; 2.4.12: Text merken - wird das Schild uebermalt, zeichnet bl_keep es neu
+@cp:    LDALX CUBT
+        STALX BLTXT
+        dex
+        dex
+        bpl @cp
         LDAL BLON
         beq *+5
         jsr bl_hide
@@ -731,8 +737,79 @@ bl_show:
         sec
         SBCL BLW
         STAL BLX
+        jsr bl_paint
+        lda #1
+        STAL BLON
+        pha
+        pha
+        TOOL $2503              ; GetTick
+        pla
+        STAL BLT
+        pla
+        rts
+BLTXT:  .res 104
+BLSV:   .res 104
+; Liegt etwas ueber dem Schild (ein Fenster hat neu gezeichnet)? Dann noch einmal malen.
+; Geprueft wird ein Punkt oben links im Schild (muss gelb sein).
+bl_keep:
+        LDAL BLON
+        bne *+3
+        rts
+        LDAL BLX
+        inc a
+        inc a
+        lsr
+        clc
+        adc #(BL_Y+2)*160
+        tax
+        lda f:$E12000,x
+        and #$00FF
+        cmp #YELLOW*17
+        bne *+3
+        rts
+        ldx #100
+@s:     LDALX CUBT
+        STALX BLSV
+        LDALX BLTXT
+        STALX CUBT
+        dex
+        dex
+        bpl @s
+        jsr bl_paint
+        ldx #100
+@r:     LDALX BLSV
+        STALX CUBT
+        dex
+        dex
+        bpl @r
+        rts
+; aus redraw_rect (windows.s), nach dem Aufbau im Puffer und vor dem Kopieren auf den
+; Schirm: das Schild liegt immer zuoberst - ohne Flackern, weil es mit kopiert wird
+xf_ui_blbuf:
+        LDAL BLON
+        bne *+3
+        rtl
+        ldx #100
+@s:     LDALX CUBT
+        STALX BLSV
+        LDALX BLTXT
+        STALX CUBT
+        dex
+        dex
+        bpl @s
+        CALL org0
+        jsr bl_pnt2             ; (ohne clip_full: der Ausschnitt des Neuaufbaus gilt weiter)
+        ldx #100
+@r:     LDALX BLSV
+        STALX CUBT
+        dex
+        dex
+        bpl @r
+        rtl
+bl_paint:
         CALL org0
         CALL clip_full
+bl_pnt2:
         LDAL BLX
         sta RX
         lda #BL_Y
@@ -766,14 +843,6 @@ bl_show:
         lda #320
         sta CLIPR
         CALL orgr
-        lda #1
-        STAL BLON
-        pha
-        pha
-        TOOL $2503              ; GetTick
-        pla
-        STAL BLT
-        pla
         rts
 bl_hide:
         lda #0
@@ -820,10 +889,25 @@ xf_ui_tick:
         jsr bl_show
         rtl
 @nn:    jsr au_run              ; 2.4.7: Autostart-Ordner (einmal nach dem Start)
+        lda VTON                ; 2.4.12: bei offenem Menue zeichnet kein Fenster von selbst neu
+        ora SHUT                ; (sonst liegen seine Raender ueber dem Startmenue)
+        ora MENU
+        bne @nmn
         jsr u12_tick            ; 2.4.9: Stoppuhr, Snake
+        jsr me_tick             ; 2.4.12: Memory, Bestwerte, Weltzeit
+        jsr wz_tick
+@nmn:
         jsr u2_tick             ; 2.4.9: Einstellungen der Optik, Minis
         jsr cp_tick             ; 2.4.10: Auslastung messen (Task-Manager)
         jsr vd_tick             ; 2.4.10: Hinweis auf gleichnamige Datentraeger
+        jsr gs_run              ; 2.4.11: Klaenge in den Spielen
+        jsr bo_tick
+        jsr hs_tick
+        JSLF xf_u13_tick        ; 2.4.12: Uhr (ui13.inc, X13)
+        jsr mu_auto             ; 2.4.12: Hinweis, wenn ein Stueck verkleinert gespielt wird
+        jsr lv_tick             ; 2.4.12: Fenster, die hinten liegen, weiter auffrischen
+        jsr bl_keep             ; 2.4.12: uebermaltes Schild wieder herstellen
+        JSLF xf_mu_prend        ; 2.4.12: Probe des MOD-Players beenden (mu.inc)
         jsr dx_after            ; 2.4.10: nach dem Defragmentieren neu starten; Bild nach GS/OS-Meldungen
         jsr sc_blink            ; 2.4.8: Schach: Rahmen des letzten Zuges blinkt
         jsr tb_auto             ; 2.4.5: Taskleiste von selbst verbergen
@@ -854,6 +938,89 @@ BLX:    .res 2
 BLW:    .res 2
 BLT:    .res 6
 
+
+; ================================================================
+; 2.4.12: Fenster, deren Inhalt sich von selbst aendert, auch dann auffrischen, wenn
+; sie nicht vorn liegen: Task-Manager (Verlauf), MOD-Player, Uhr, Weltzeit. Einmal
+; je Sekunde kommt reihum eines an die Reihe; sein Rechteck wird mit redraw_rect neu
+; aufgebaut (wie die Stoppuhr, sj_tick). Das vordere Fenster zeichnet sich selbst.
+; ================================================================
+LV_N   = 4
+lv_k:   .word 54, 57, 88, 83
+LVWT:    .word 0
+LVWI:    .word 0
+lv_tick:
+        lda NWIN
+        cmp #2
+        bcs *+3
+        rts
+        lda VTON
+        ora SHUT
+        ora MENU
+        beq *+3
+        rts
+        pha
+        pha
+        TOOL $2503              ; GetTick
+        pla
+        plx
+        tax
+        sec
+        SBCL LVWT
+        cmp #60
+        bcs *+3
+        rts
+        txa
+        STAL LVWT
+        ldy #LV_N               ; das naechste vorhandene Fenster der Liste, das nicht vorn liegt
+@n:     LDAL LVWI
+        inc a
+        cmp #LV_N
+        bcc *+5
+        lda #0
+        STAL LVWI
+        asl
+        tax
+        LDALX lv_k
+        cmp WIN
+        beq @nx
+        phy
+        jsr yC_find
+        ply
+        bcs @hit
+@nx:    dey
+        bne @n
+        rts
+@hit:   ldy #2                  ; R_X, R_Y, R_W, R_H des Fensters
+        lda (PB),y
+        bpl *+5
+        lda #0
+        sta KL
+        ldy #4
+        lda (PB),y
+        bpl *+5
+        lda #0
+        sta KT
+        ldy #2
+        lda (PB),y
+        clc
+        ldy #22
+        adc (PB),y
+        cmp #320
+        bmi *+5
+        lda #320
+        sta KR
+        ldy #4
+        lda (PB),y
+        clc
+        ldy #24
+        adc (PB),y
+        cmp #200
+        bmi *+5
+        lda #200
+        sta KB
+        CALL redraw_rect
+        rts
 ; ---------- Lautstaerkeregler im kleinen Musikspieler (ueber der Note) ----------
 ; Schieber fuer MUVOL 0..8: neun Rasten im Abstand von 10 Punkten
 VL_X = WX+78
@@ -2456,6 +2623,14 @@ xf_ui_plkey:
         and #$00DF
         cmp #'L'
         beq @l
+        cmp #'T'                ; 2.4.12: T = Streamen grosser Samples ein/aus
+        bne *+5
+        jmp mu_tgl
+        cmp #'I'                ; I = wie wird dieses Stueck gespielt?
+        bne @no
+        jsr mu_info
+        sec
+        rtl
 @no:    clc
         rtl
 @l:     LDAL MUSEL
@@ -3113,7 +3288,22 @@ sc_phase:
 @off:   lda #0
         rts
 xf_ui_scfr:
-        LDAL SCDP
+        LDAL SCST               ; 2.4.11: Koenig im Schach (oder matt): roter Rahmen um sein Feld
+        cmp #2
+        beq @k
+        cmp #3
+        bne @lm
+@k:     LDAL SCSTM
+        lsr
+        lsr
+        tax
+        LDALX SCKP
+        CMPL SCDP
+        bne @lm
+        lda #7
+        jsr sc_frame
+        rtl
+@lm:    LDAL SCDP
         CMPL SCLF
         beq @y
         CMPL SCLT
@@ -3123,19 +3313,25 @@ xf_ui_scfr:
         STAL CSCP
         bne *+3
         rtl
-        lda RX                  ; Rahmen 2 Punkte breit, innen
+        lda #9
+        jsr sc_frame
+        rtl
+; Rahmen in Farbe A um das Feld RX/RY: 2 Punkte breit, innen
+sc_frame:
+        STAL CSCQ
+        lda RX
         pha
         lda RY
         pha
         lda #2
         sta RH
-        lda #9
+        LDAL CSCQ
         jsr yC_fill             ; oben
         lda 1,s
         clc
         adc #SC_SQ-2
         sta RY
-        lda #9
+        LDAL CSCQ
         jsr yC_fill             ; unten
         pla
         sta RY
@@ -3144,13 +3340,13 @@ xf_ui_scfr:
         sta RH
         lda #2
         sta RW
-        lda #9
+        LDAL CSCQ
         jsr yC_fill             ; links
         lda 3,s
         clc
         adc #SC_SQ-2
         sta RX
-        lda #9
+        LDAL CSCQ
         jsr yC_fill             ; rechts
         pla
         sta RY
@@ -3159,7 +3355,8 @@ xf_ui_scfr:
         lda #SC_SQ
         sta RW
         sta RH
-        rtl
+        rts
+CSCQ:   .word 0
 sc_blink:
         LDAL CSCA
         bne *+3
@@ -6457,9 +6654,9 @@ xf_u12_key:
         tax
         jsr (u12_kt,x)
         rtl
-u12_dt: .addr u12_none, hx_draw, sj_draw, sn_draw, dc_draw, tt_draw, ci_draw
-u12_ct: .addr u12_none, hx_click, sj_click, sn_click, dc_click, tt_click, ci_click
-u12_kt: .addr u12_esc0, hx_key, sj_key, sn_key, dc_key, tt_key, ci_key
+u12_dt: .addr bg_draw, hx_draw, sj_draw, sn_draw, dc_draw, tt_draw, ci_draw, n2_draw, me_draw, su_draw, bo_draw, ab_draw, uw_draw
+u12_ct: .addr bg_click, hx_click, sj_click, sn_click, dc_click, tt_click, ci_click, n2_click, me_click, su_click, bo_click, ab_click, uw_click
+u12_kt: .addr bg_key, hx_key, sj_key, sn_key, dc_key, tt_key, ci_key, n2_key, me_key, su_key, bo_key, ab_key, uw_key
 u12_none:
         rts
 u12_esc0:
@@ -9258,7 +9455,7 @@ tt_tick:
 CSHA:   .word 0                 ; Fensterschatten
 CCUR:   .word 0                 ; Zeiger 0..2
 CMIN:   .word 0                 ; Schreibtisch-Minis
-        .word 0
+CSTO:   .word 0                 ; 2.4.12: 1 = grosse Samples nicht streamen
 CU2L:   .word 0                 ; geladen
 u2path: .word 19
         .byte "*:System:GSOS95.UI2"
@@ -9288,6 +9485,10 @@ u2_load:
         bcc *+5
         lda #0
         STAL CCUR
+        LDAL CSTO               ; 2.4.12: Streamen aus?
+        and #1
+        STAL CSTO
+        STAL MUSTOFF
 ; Zeigerbild setzen
 u2_cur: LDAL CCUR
         asl
@@ -10143,13 +10344,7 @@ xf_ss_kicon12:
         pla
         sta RX
         rtl
-mk_all:
-        .byte 0,0,0,0,0,0,0,16,16,0,15,15,15,15,15,0,0,16,0,15,13,15,13,13,15,0,16,0,15,15,15,15,15,15,0,16,0,15,13,13,15,13,15,0,16,0,15,15,15,15,15,15,0,16,0,15,13,15,13,13,15,0,16,0,15,15,15,15,15,15,0,16,0,0,0,0,0,0,0,0,16   ; hex
-        .byte 0,0,0,0,0,16,16,16,16,0,13,15,15,0,16,16,16,16,0,13,15,15,0,0,0,0,0,0,13,13,13,0,13,15,15,0,0,13,14,14,0,13,15,15,0,0,0,0,0,0,13,13,13,0,16,16,16,16,0,13,14,14,0,16,16,16,16,0,0,0,0,0,16,16,16,16,16,16,16,16,16   ; dcopy
-        .byte 16,16,16,0,0,0,16,16,16,16,16,16,16,0,16,16,16,16,16,16,0,0,0,0,0,16,16,16,0,15,15,0,15,15,0,16,0,15,15,15,0,15,15,15,0,0,15,15,15,0,0,15,15,0,0,15,15,15,15,15,15,15,0,16,0,15,15,15,15,15,0,16,16,16,0,0,0,0,0,16,16   ; swatch
-        .byte 16,16,16,16,16,16,16,16,16,16,5,5,5,5,5,16,7,16,16,5,16,16,16,16,16,9,16,16,5,5,5,5,5,5,16,16,16,16,16,16,16,16,5,16,16,16,5,5,5,5,5,5,16,16,16,5,16,16,16,16,16,16,16,16,5,5,5,5,5,0,16,16,16,16,16,16,16,16,16,16,16   ; snake
-        .byte 0,0,0,0,0,0,0,0,0,0,16,16,16,7,7,16,16,0,0,16,16,7,7,16,16,16,0,0,16,16,16,16,16,16,16,0,0,16,9,16,16,16,16,16,0,0,16,9,9,16,16,13,16,0,0,5,9,5,5,13,13,13,0,0,5,5,5,5,13,4,4,0,0,0,0,0,0,0,0,0,0   ; tetris
-        .byte 16,0,16,0,16,0,16,0,16,0,0,0,0,0,0,0,0,0,16,0,1,1,1,1,1,0,16,0,0,1,9,9,1,0,0,0,16,0,1,9,9,1,0,16,16,0,0,1,1,1,7,1,0,0,16,0,1,1,1,1,1,0,16,0,0,0,0,0,0,0,0,0,16,0,16,0,16,0,16,0,16   ; cogst
+; mk_all steht seit 2.4.12 in mkicons.inc (Bank X3)
 ; Einstiege aus dem Startmenue (startsub.s)
 xf_ui_hex:
         jsr hx_open
@@ -10168,6 +10363,14 @@ xf_ui_tetris:
         rtl
 xf_ui_cogst:
         jsr ci_open
+        rtl
+xf_ui_rev:
+        lda #0
+        jsr bg_open
+        rtl
+xf_ui_c4:
+        lda #1
+        jsr bg_open
         rtl
 
 ; ================================================================
@@ -10440,7 +10643,8 @@ xf_ui_vdup:
         STAL VDI
 @l:     LDAL VDI
         cmp COUNT
-        bcs @no
+        bcc *+5
+        jmp @no
         CALL entep              ; EP -> Eintrag (die Liste entsteht gerade im Eintragsspeicher)
         lda [EP]
         cmp #$0100
@@ -10475,10 +10679,35 @@ xf_ui_vdup:
         STAL VDI
         bra @l
 @dup:   LDAL VDF
-        bne *+9
+        bne @d9
         lda #1
         STAL VDF
-        sec
+        lda TCNT                ; 2.4.12: Geraet und Name merken (Angebot: umbenennen)
+        STAL VDDEV
+        LDAL VDN
+        cmp #16
+        bcc *+5
+        lda #15
+        STAL VDNM
+        STAL VDK
+        LDAL VDO
+        tax
+        ldy #0
+@cn:    tya
+        CMPL VDK
+        bcs @d9
+        lda a:0,x
+        jsr vd_up
+        phx
+        tyx
+        sep #$20
+        STALX VDNM+1
+        rep #$20
+        plx
+        inx
+        iny
+        bra @cn
+@d9:    sec
         rtl
 @no:    clc
         rtl
@@ -10499,9 +10728,4831 @@ vd_tick:
         bne @r
         lda #2
         STAL VDF
-        jsr uC_clr
+        jsr vd_rd               ; 2.4.12: ProDOS-Datentraeger? Dann umbenennen anbieten
+        bcs @bl
+        jmp vd_ask
+@bl:    jsr uC_clr
         lda #vd_msg
         ldx #vd_msg_en
         jsr uC_sl
         jsr bl_show
 @r:     rts
+
+; ---------- 2.4.12: gleichnamigen Datentraeger umbenennen ----------
+; GS/OS findet ueber den Namen nur den ersten. Der zweite bekommt deshalb seinen neuen
+; Namen direkt im Kopf des Inhaltsverzeichnisses (Block 2, ProDOS), danach Neustart -
+; GS/OS hat den alten Namen im Speicher. Nur wenn Block 2 sicher ein ProDOS-Kopf mit
+; genau diesem Namen ist; alles andere bleibt beim Hinweis.
+VDDEV:  .word 0
+VDNM:   .res 18                 ; Laenge, Name (gross)
+VDNN:   .res 18                 ; neuer Name
+VDPB:   .word 6, 0
+        .addr VDBUF
+        .word 0
+        .word 512, 0, 2, 0, 512, 0, 0
+VDBUF:  .res 512
+; Block 2 lesen und pruefen. C=0: ProDOS-Kopf mit dem Namen VDNM
+vd_rd:  LDAL VDDEV
+        bne *+4
+        sec
+        rts
+        STAL VDPB+2
+        phk
+        phk
+        pla
+        and #$00FF
+        STAL VDPB+6
+        lda #$202F
+        ldx #VDPB
+        jsr yC_gsos
+        bcs @no
+        LDAL VDBUF+4            ; Art $F, Laenge wie der Name
+        and #$00FF
+        STAL VDT
+        and #$00F0
+        cmp #$00F0
+        bne @no
+        LDAL VDT
+        and #$000F
+        STAL VDT
+        LDAL VDNM
+        and #$00FF
+        CMPL VDT
+        bne @no
+        LDAL VDBUF+$23          ; Eintragslaenge $27, 13 je Block
+        cmp #$0D27
+        bne @no
+        ldx #0
+@c:     txa
+        CMPL VDT
+        bcs @ok
+        LDALX VDBUF+5
+        jsr vd_up
+        STAL VDK
+        LDALX VDNM+1
+        and #$00FF
+        CMPL VDK
+        bne @no
+        inx
+        bra @c
+@ok:    clc
+        rts
+@no:    sec
+        rts
+; neuer Name: alter (hoechstens 13 Zeichen) + ".2"
+vd_new: LDAL VDNM
+        and #$00FF
+        cmp #14
+        bcc *+5
+        lda #13
+        STAL VDT
+        ldx #0
+@c:     txa
+        CMPL VDT
+        bcs @e
+        LDALX VDNM+1
+        sep #$20
+        STALX VDNN+1
+        rep #$20
+        inx
+        bra @c
+@e:     lda #$322E              ; ".2"
+        STALX VDNN+1
+        txa
+        inc a
+        inc a
+        sep #$20
+        STAL VDNN
+        rep #$20
+        rts
+; Name (X = VDNM oder VDNN - 0/18) an den Text
+vd_app: LDALX VDNM
+        and #$00FF
+        STAL VDK
+@l:     LDAL VDK
+        beq @r
+        inx
+        phx
+        LDALX VDNM
+        jsr uC_ch
+        plx
+        LDAL VDK
+        dec a
+        STAL VDK
+        bra @l
+@r:     rts
+vd_ask: jsr vd_new
+        CALL cur_hide
+        CALL org0
+        lda #30
+        sta RX
+        lda #62
+        sta RY
+        lda #260
+        sta RW
+        lda #62
+        sta RH
+        lda #GRAY
+        jsr yC_fill
+        lda #0
+        jsr yC_bev
+        lda #38
+        sta SX
+        lda #70
+        sta SY
+        jsr uC_clr
+        lda #vd_a1
+        ldx #vd_a1_en
+        jsr uC_sl
+        ldx #0
+        jsr vd_app
+        lda #'.'
+        jsr uC_ch
+        lda #BLACK
+        CALL setcolor
+        jsr uC_draw
+        lda #38
+        sta SX
+        lda #82
+        sta SY
+        jsr uC_clr
+        lda #vd_a2
+        ldx #vd_a2_en
+        jsr uC_sl
+        ldx #18
+        jsr vd_app
+        lda #'?'
+        jsr uC_ch
+        lda #BLACK
+        CALL setcolor
+        jsr uC_draw
+        lda #38
+        sta SX
+        lda #94
+        sta SY
+        lda #vd_a3
+        ldx #vd_a3_en
+        jsr uC_at
+        jsr vd_b0
+        jsr uC_clr
+        lda #vd_by
+        ldx #vd_by_en
+        jsr uC_sl
+        jsr yC_btn
+        jsr vd_b1
+        jsr uC_clr
+        lda #vd_bn
+        ldx #vd_bn_en
+        jsr uC_sl
+        jsr yC_btn
+        CALL cur_show
+@w:     CALL dg_event
+        beq @w
+        lda EVREC
+        cmp #3
+        bne @m
+        lda EVREC+2
+        and #$00FF
+        cmp #13
+        beq @yes
+        cmp #27
+        beq @no
+        bra @w
+@m:     cmp #1
+        bne @w
+        lda EVREC+12
+        sta MX
+        lda EVREC+10
+        sta MY
+        jsr vd_b0
+        CALL inrect
+        bcs @yes
+        jsr vd_b1
+        CALL inrect
+        bcc @w
+@no:    CALL orgr
+        CALL redraw_all
+        rts
+@yes:   CALL orgr
+        jsr vd_rd               ; noch einmal lesen und pruefen, dann erst schreiben
+        bcs @no2
+        LDAL VDNN
+        and #$000F
+        ora #$00F0
+        sep #$20
+        STAL VDBUF+4
+        rep #$20
+        ldx #0
+@cp:    cpx #15
+        bcs @wr
+        LDAL VDNN
+        and #$00FF
+        STAL VDT
+        txa
+        CMPL VDT
+        lda #0
+        bcs @z
+        LDALX VDNN+1
+@z:     sep #$20
+        STALX VDBUF+5
+        rep #$20
+        inx
+        bra @cp
+@wr:    lda #$2030
+        ldx #VDPB
+        jsr yC_gsos
+        bcs @no2
+        JSLF xf_bz_down         ; Takte abmelden, dann neu starten
+        JSLF xf_mu_down
+        JSLF xf_snd_down
+        JSLF xf_acc_rest
+        lda #$2003
+        ldx #dx_rpb
+        jsr yC_gsos
+        rts
+@no2:   CALL redraw_all
+        jsr uC_clr
+        lda #vd_msg
+        ldx #vd_msg_en
+        jsr uC_sl
+        jmp bl_show
+vd_b0:  lda #60
+        bra vd_bb
+vd_b1:  lda #170
+vd_bb:  sta RX
+        lda #106
+        sta RY
+        lda #90
+        sta RW
+        lda #14
+        sta RH
+        rts
+
+; ================================================================
+; 2.4.11: Klaenge in den Spielen. Statt in jedes Spiel einzugreifen, beobachtet
+; gs_run deren Zustaende (Punkte, Zustand, Zugzahl) und spielt beim Wechsel den
+; passenden Systemklang (snd7.inc): 1 Bumm, 3 Tada, 4 Auf, 5 Zu, 6 Meldung,
+; 7 Tick (kurz, fuer Punkte und Zuege - hoechstens alle 10 Bildwechsel).
+; Aufruf aus xf_ui_tick; Flipper und Abfahrt laufen in eigener Schleife und
+; rufen xf_ui_gsnd je Bild. Beim ersten Durchlauf wird nur gemerkt.
+; Ton aus (Einstellungen) gilt auch hier (xf_snd_fx).
+;   Minen: Mine getroffen / geschafft     Solitaer, FreeCell, Spider: gewonnen
+;   Schach: Zug, Schach, matt             Snake: Futter, aus     Tetris: Reihe, aus
+;   Flipper: Punkte, Kugel verloren, aus  Abfahrt: Sturz, Yeti
+;   2.4.12: Solitaer: Punkte (Karte abgelegt)   Hearts: Karte gespielt, Runde, Spielende
+; ================================================================
+GS_N    = 36
+GSL:    .res GS_N*2
+GSI:    .word 0                 ; 0 = noch nichts gemerkt
+GSV:    .word 0
+GSW:    .word $FFFF             ; gewuenschter Klang
+GSTT:   .word 0                 ; Tick des letzten "Tick"
+xf_ui_gsnd:
+        jsr gs_run
+        rtl
+gs_run: lda #$FFFF
+        STAL GSW
+        LDAL SSC
+        ldx #34
+        jsr gs_cmp
+        beq @n17
+        lda #7
+        STAL GSW
+@n17:
+        LDAL ZHTURN
+        ldx #36
+        jsr gs_cmp
+        beq @n18
+        lda #7
+        STAL GSW
+@n18:
+        LDAL ZHST
+        ldx #38
+        jsr gs_cmp
+        beq @n19
+        LDAL GSV
+        cmp #2
+        bne @n19
+        lda #0
+        STAL GSW
+@n19:
+        LDAL ZHST
+        ldx #40
+        jsr gs_cmp
+        beq @n20
+        LDAL GSV
+        cmp #3
+        bne @n20
+        lda #3
+        STAL GSW
+@n20:
+        lda MST
+        ldx #0
+        jsr gs_cmp
+        beq @n0
+        LDAL GSV
+        cmp #2
+        bne @n0
+        lda #1
+        STAL GSW
+@n0:
+        lda MST
+        ldx #2
+        jsr gs_cmp
+        beq @n1
+        LDAL GSV
+        cmp #3
+        bne @n1
+        lda #3
+        STAL GSW
+@n1:
+        LDAL SWON
+        ldx #4
+        jsr gs_cmp
+        bcc @n2
+        beq @n2
+        lda #3
+        STAL GSW
+@n2:
+        LDAL FCWON
+        ldx #6
+        jsr gs_cmp
+        beq @n3
+        LDAL GSV
+        cmp #1
+        bne @n3
+        lda #3
+        STAL GSW
+@n3:
+        LDAL ZPWON
+        ldx #8
+        jsr gs_cmp
+        beq @n4
+        LDAL GSV
+        cmp #1
+        bne @n4
+        lda #3
+        STAL GSW
+@n4:
+        LDAL SCMN
+        ldx #10
+        jsr gs_cmp
+        beq @n5
+        lda #7
+        STAL GSW
+@n5:
+        LDAL SCST
+        ldx #12
+        jsr gs_cmp
+        beq @n6
+        LDAL GSV
+        cmp #2
+        bne @n6
+        lda #6
+        STAL GSW
+@n6:
+        LDAL SCST
+        ldx #14
+        jsr gs_cmp
+        beq @n7
+        LDAL GSV
+        cmp #3
+        bne @n7
+        lda #3
+        STAL GSW
+@n7:
+        LDAL CSNP
+        ldx #16
+        jsr gs_cmp
+        bcc @n8
+        beq @n8
+        lda #7
+        STAL GSW
+@n8:
+        LDAL CSNS
+        ldx #18
+        jsr gs_cmp
+        beq @n9
+        LDAL GSV
+        cmp #3
+        bne @n9
+        lda #1
+        STAL GSW
+@n9:
+        LDAL CTTL
+        ldx #20
+        jsr gs_cmp
+        bcc @n10
+        beq @n10
+        lda #4
+        STAL GSW
+@n10:
+        LDAL CTTS
+        ldx #22
+        jsr gs_cmp
+        beq @n11
+        LDAL GSV
+        cmp #3
+        bne @n11
+        lda #1
+        STAL GSW
+@n11:
+        LDAL PBSC
+        ldx #24
+        jsr gs_cmp
+        bcc @n12
+        beq @n12
+        lda #7
+        STAL GSW
+@n12:
+        LDAL PBBALL
+        ldx #26
+        jsr gs_cmp
+        bcs @n13
+        lda #5
+        STAL GSW
+@n13:
+        LDAL PBST
+        ldx #28
+        jsr gs_cmp
+        beq @n14
+        LDAL GSV
+        cmp #3
+        bne @n14
+        lda #1
+        STAL GSW
+@n14:
+        LDAL ZFCR
+        ldx #30
+        jsr gs_cmp
+        bcc @n15
+        beq @n15
+        lda #1
+        STAL GSW
+@n15:
+        LDAL ZFST
+        ldx #32
+        jsr gs_cmp
+        beq @n16
+        LDAL GSV
+        cmp #3
+        bne @n16
+        lda #6
+        STAL GSW
+@n16:
+        LDAL CBGM
+        ldx #42
+        jsr gs_cmp
+        bcc @n21
+        beq @n21
+        lda #7
+        STAL GSW
+@n21:
+        LDAL CBGS
+        ldx #44
+        jsr gs_cmp
+        beq @n22
+        LDAL GSV
+        cmp #2
+        bne @n22
+        lda #3
+        STAL GSW
+@n22:
+        LDAL CBGS
+        ldx #46
+        jsr gs_cmp
+        beq @n23
+        LDAL GSV
+        cmp #3
+        bne @n23
+        lda #1
+        STAL GSW
+@n23:
+        LDAL CBGS
+        ldx #48
+        jsr gs_cmp
+        beq @n24
+        LDAL GSV
+        cmp #4
+        bne @n24
+        lda #6
+        STAL GSW
+@n24:
+        LDAL C2M
+        ldx #50
+        jsr gs_cmp
+        bcc @n25
+        beq @n25
+        lda #7
+        STAL GSW
+@n25:
+        LDAL QCMM
+        ldx #52
+        jsr gs_cmp
+        bcc @n26
+        beq @n26
+        lda #7
+        STAL GSW
+@n26:
+        LDAL QCMPF
+        ldx #54
+        jsr gs_cmp
+        bcc @n27
+        beq @n27
+        lda #0
+        STAL GSW
+@n27:
+        LDAL C2S
+        ldx #56
+        jsr gs_cmp
+        beq @n28
+        LDAL GSV
+        cmp #3
+        bne @n28
+        lda #1
+        STAL GSW
+@n28:
+        LDAL C2W
+        ldx #58
+        jsr gs_cmp
+        beq @n29
+        LDAL GSV
+        cmp #1
+        bne @n29
+        lda #3
+        STAL GSW
+@n29:
+        LDAL QCMS
+        ldx #60
+        jsr gs_cmp
+        beq @n30
+        LDAL GSV
+        cmp #2
+        bne @n30
+        lda #3
+        STAL GSW
+@n30:
+        LDAL YSUM
+        ldx #62
+        jsr gs_cmp
+        bcc @n31
+        beq @n31
+        lda #7
+        STAL GSW
+@n31:
+        LDAL BOSC
+        ldx #64
+        jsr gs_cmp
+        bcc @n32
+        beq @n32
+        lda #7
+        STAL GSW
+@n32:
+        LDAL BOL
+        ldx #66
+        jsr gs_cmp
+        bcs @n33
+        lda #5
+        STAL GSW
+@n33:
+        LDAL YSUD
+        ldx #68
+        jsr gs_cmp
+        beq @n34
+        LDAL GSV
+        cmp #2
+        bne @n34
+        lda #3
+        STAL GSW
+@n34:
+        LDAL BOST
+        ldx #70
+        jsr gs_cmp
+        beq @n35
+        LDAL GSV
+        cmp #3
+        bne @n35
+        lda #1
+        STAL GSW
+@n35:
+        LDAL GSI
+        bne @go
+        lda #1
+        STAL GSI
+        rts
+@go:    LDAL GSW
+        bpl *+3
+        rts
+        cmp #7
+        bne @pl
+        jsr dx_tick             ; Tick: nicht zu dicht
+        pha
+        sec
+        SBCL GSTT
+        tax
+        pla
+        cpx #10
+        bcs *+3
+        rts
+        STAL GSTT
+        lda #7
+@pl:    JSLF xf_snd_fx
+        rts
+; A = neuer Wert, X = Platz * 2: mit dem gemerkten vergleichen und merken.
+; Z=1 gleich; C=1 groesser/gleich, C=0 kleiner (wie cmp neu, alt). GSV = neuer Wert
+gs_cmp: STAL GSV
+        LDALX GSL
+        pha
+        LDAL GSV
+        STALX GSL
+        pla
+        STAL GSTMP
+        LDAL GSV
+        CMPL GSTMP
+        rts
+GSTMP:  .word 0
+
+; ================================================================
+; 2.4.12: MOD-Player - Streamen schalten (T) und Auskunft (I).
+; Die Einstellung steht mit Schatten/Zeiger/Minis in *:System:GSOS95.UI2 und
+; gilt ab dem naechsten geladenen Stueck. Auskunft als Blase:
+;   "Passt ganz ins Klang-RAM" / "5 verkleinert, 3 gestreamt, 2 geteilt"
+; mu_auto zeigt sie einmal, wenn ein Stueck startet, das verkleinert werden
+; musste, und der MOD-Player vorn liegt (sonst stoert sie in der Jukebox).
+; ================================================================
+MUAL:   .word 0                 ; MUON beim letzten Durchlauf
+MUAV:   .word 0
+MUAQ:   .word 0
+MUAP:   .word 0
+; ---------- 2.4.12: Kaestchen "Streamen" im MOD-Player (rechts neben - und +) ----------
+SB_X = WX+243
+SB_Y = WY+168-20+3
+sb_rect:
+        lda #SB_X
+        sta RX
+        lda #SB_Y
+        sta RY
+        lda #9
+        sta RW
+        sta RH
+        rts
+xf_ui_stbox:
+        jsr sb_rect
+        lda #WHITE
+        jsr yC_fill
+        lda #DKGRAY
+        sta C1
+        lda #WHITE
+        sta C2
+        CALL bevel
+        LDAL MUSTOFF
+        bne @t
+        lda #BLACK
+        CALL setcolor
+        lda #SB_X+2             ; Haken aus kurzen Strichen
+        sta RX
+        lda #SB_Y+4
+        sta RY
+        lda #2
+        sta RW
+        sta RH
+        CALL fillrect
+        inc RX
+        inc RX
+        inc RY
+        CALL fillrect
+        inc RX
+        inc RX
+        dec RY
+        dec RY
+        CALL fillrect
+        inc RX
+        dec RY
+        CALL fillrect
+@t:     lda #SB_X+12
+        sta SX
+        lda #SB_Y+1
+        sta SY
+        jsr uC_clr
+        lda #mu_stbt
+        ldx #mu_stbt_en
+        jsr uC_sl
+        lda #BLACK
+        CALL setcolor
+        jsr uC_draw
+        rtl
+xf_ui_stclk:
+        jsr sb_rect
+        lda #52
+        sta RW
+        CALL inrect
+        bcs mu_tgl
+        rtl
+mu_tgl: jsr u2_load
+        LDAL CSTO
+        eor #1
+        STAL CSTO
+        STAL MUSTOFF
+        jsr u2_save
+        jsr uC_clr
+        LDAL CSTO
+        bne @off
+        lda #mu_son
+        ldx #mu_son_en
+        bra @s
+@off:   lda #mu_soff
+        ldx #mu_soff_en
+@s:     jsr uC_sl
+        jsr bl_show
+        CALL redraw_win
+        sec
+        rtl
+mu_info:
+        JSLF xf_mu_ison
+        bne @on
+        rts
+@on:    JSLF xf_mu_cnt
+        STAL MUAV
+        txa
+        STAL MUAQ
+        tya
+        STAL MUAP
+        jsr uC_clr
+        LDAL MUAV
+        ORAL MUAQ
+        ORAL MUAP
+        bne @some
+        lda #mu_ifit
+        ldx #mu_ifit_en
+        jsr uC_sl
+        jmp bl_show
+@some:  LDAL MUAV
+        beq @s
+        ldx #1
+        jsr uC_num
+        lda #mu_iv
+        ldx #mu_iv_en
+        jsr uC_sl
+@s:     LDAL MUAQ
+        beq @p
+        ldx #1
+        jsr uC_num
+        lda #mu_is
+        ldx #mu_is_en
+        jsr uC_sl
+@p:     LDAL MUAP
+        beq @e
+        ldx #1
+        jsr uC_num
+        lda #mu_ip
+        ldx #mu_ip_en
+        jsr uC_sl
+@e:     LDAL MUAV               ; 2.4.12: verkleinert - warum wurde nicht gestreamt?
+        beq @sh
+        LDAL MUSTOFF
+        beq @e2
+        lda #mu_ix1
+        ldx #mu_ix1_en
+        jsr uC_sl
+        bra @sh
+@e2:    LDAL MUDTOK
+        bne @sh
+        lda #mu_ix2
+        ldx #mu_ix2_en
+        jsr uC_sl
+@sh:    jmp bl_show
+mu_auto:
+        JSLF xf_mu_ison
+        pha
+        CMPL MUAL
+        beq @same
+        pla
+        STAL MUAL
+        beq @r
+        lda WIN
+        cmp #57
+        bne @r
+        lda VTON
+        ora SHUT
+        ora MENU
+        bne @r
+        JSLF xf_mu_cnt
+        cmp #0
+        beq @r
+        jmp mu_info
+@same:  pla
+@r:     rts
+
+; ================================================================
+; 2.4.12: Reversi und Vier gewinnt gegen den Computer (Fensterart 71, CBG 0/1).
+; Mensch = 1 (schwarz / rot), Computer = 2 (weiss / gelb). Der Mensch beginnt.
+; Reversi: Klick auf ein Feld; der Computer nimmt den Zug mit den meisten
+;   umgedrehten Steinen plus Lagewert (Ecken gut, Felder neben den Ecken schlecht).
+;   Wer nicht ziehen kann, setzt aus; kann keiner, wird gezaehlt.
+; Vier gewinnt: Klick in eine Spalte; der Computer gewinnt, wenn er kann, sperrt
+;   eine Viererreihe des Menschen, meidet Zuege, die dem Menschen darueber den
+;   Sieg schenken, und nimmt sonst die Mitte.
+; Tasten: N neues Spiel, Esc schliesst. CBGS: 0 laeuft, 2 gewonnen, 3 verloren,
+; 4 unentschieden. CBGM zaehlt die Zuege (Klang).
+; ================================================================
+BGKIND = 71
+BG_W   = 176
+BG_H   = 178
+BG_BX  = WX+32                  ; Brett: 112 x 112 (Reversi 8 x 14), Vier gewinnt 7 x 16 = 112 x 96
+BG_BY  = WY+18
+CBG:    .word 0
+CBGS:   .word 0
+CBGM:   .word 0
+CBGA:   .word 0
+CBGB:   .word 0
+CBGL:   .word $FFFF             ; letzter Zug des Computers
+CBG2:   .word 0                 ; 1 = zwei Spieler am selben Rechner (Taste 2)
+CBGT:   .word 1                 ; wer ist am Zug
+CBGWN:  .word 0                 ; Sieger zu zweit
+CBB:    .res 128
+BGP:    .word 0
+BGPL:   .word 0
+BGOP:   .word 0
+BGDO:   .word 0
+BGT:    .word 0
+BGD:    .word 0
+BGN:    .word 0
+BGCX:   .word 0
+BGCY:   .word 0
+BGI:    .word 0
+BGBV:   .word 0
+BGBP:   .word 0
+BGK:    .word 0
+BGQ:    .word 0
+BGR:    .word 0
+bg_dx:  .word $FFFF, 0, 1, $FFFF, 1, $FFFF, 0, 1
+bg_dy:  .word $FFFF, $FFFF, $FFFF, 0, 0, 1, 1, 1
+rv_wt:  .byte 30,0,8,6,6,8,0,30, 0,0,3,3,3,3,0,0, 8,3,5,5,5,5,3,8, 6,3,5,5,5,5,3,6
+        .byte 6,3,5,5,5,5,3,6, 8,3,5,5,5,5,3,8, 0,0,3,3,3,3,0,0, 30,0,8,6,6,8,0,30
+c4_pref: .word 3, 2, 4, 1, 5, 0, 6
+bg_open:
+        STAL CBG
+        jsr bg_new
+        lda #BGKIND
+        ldx #BG_W
+        ldy #BG_H
+        jmp yC_open
+bg_new: ldx #126
+        lda #0
+@z:     STALX CBB
+        dex
+        dex
+        bpl @z
+        STAL CBGS
+        STAL CBGM
+        STAL CBGWN
+        lda #1
+        STAL CBGT
+        lda #$FFFF
+        STAL CBGL
+        LDAL CBG
+        bne @r
+        lda #2                  ; Reversi: Anfangsstellung
+        ldx #27*2
+        STALX CBB
+        ldx #36*2
+        STALX CBB
+        lda #1
+        ldx #28*2
+        STALX CBB
+        ldx #35*2
+        STALX CBB
+@r:     jmp rv_count
+; Breite des Bretts in A (8 oder 7), Hoehe in X (8 oder 6)
+bg_dim: LDAL CBG
+        bne @c
+        lda #8
+        ldx #8
+        rts
+@c:     lda #7
+        ldx #6
+        rts
+; Feld (BGCX, BGCY) -> X = Index * 2, A = Inhalt
+bg_at:  LDAL BGCY
+        asl
+        asl
+        asl
+        pha
+        LDAL CBG
+        beq @r
+        pla
+        sec
+        SBCL BGCY
+        pha
+@r:     pla
+        clc
+        ADCL BGCX
+        asl
+        tax
+        LDALX CBB
+        rts
+; einen Schritt in Richtung BGD. C=1: aus dem Brett
+bg_step:
+        LDAL BGD
+        asl
+        tax
+        LDALX bg_dx
+        clc
+        ADCL BGCX
+        STAL BGCX
+        LDALX bg_dy
+        clc
+        ADCL BGCY
+        STAL BGCY
+        jsr bg_dim
+        CMPL BGCX
+        bcc @o
+        beq @o
+        txa
+        CMPL BGCY
+        bcc @o
+        beq @o
+        clc
+        rts
+@o:     sec
+        rts
+bg_back:
+        LDAL BGD
+        asl
+        tax
+        LDALX bg_dx
+        eor #$FFFF
+        sec
+        ADCL BGCX
+        STAL BGCX
+        LDALX bg_dy
+        eor #$FFFF
+        sec
+        ADCL BGCY
+        STAL BGCY
+        rts
+; ---------- Reversi ----------
+; BGP = Feld, BGPL = Spieler, BGDO = 1 umdrehen -> A = umgedrehte Steine (0 = kein Zug)
+rv_try: lda #0
+        STAL BGT
+        LDAL BGP
+        asl
+        tax
+        LDALX CBB
+        beq @e
+        lda #0
+        rts
+@e:     lda #3
+        sec
+        SBCL BGPL
+        STAL BGOP
+        lda #0
+        STAL BGD
+@d:     LDAL BGP
+        and #7
+        STAL BGCX
+        LDAL BGP
+        lsr
+        lsr
+        lsr
+        STAL BGCY
+        lda #0
+        STAL BGN
+@s:     jsr bg_step
+        bcs @nd
+        jsr bg_at
+        CMPL BGOP
+        bne @end
+        LDAL BGN
+        inc a
+        STAL BGN
+        bra @s
+@end:   CMPL BGPL
+        bne @nd
+        LDAL BGN
+        beq @nd
+        clc
+        ADCL BGT
+        STAL BGT
+        LDAL BGDO
+        beq @nd
+@f:     jsr bg_back
+        jsr bg_at
+        LDAL BGPL
+        STALX CBB
+        LDAL BGN
+        dec a
+        STAL BGN
+        bne @f
+@nd:    LDAL BGD
+        inc a
+        STAL BGD
+        cmp #8
+        bcs *+5
+        jmp @d
+        LDAL BGDO
+        beq @r
+        LDAL BGT
+        beq @r
+        LDAL BGP
+        asl
+        tax
+        LDAL BGPL
+        STALX CBB
+@r:     LDAL BGT
+        rts
+; Steine zaehlen -> CBGA (Mensch), CBGB (Computer)
+rv_count:
+        lda #0
+        STAL CBGA
+        STAL CBGB
+        ldx #126
+@l:     LDALX CBB
+        cmp #1
+        bne @n1
+        LDAL CBGA
+        inc a
+        STAL CBGA
+        bra @n
+@n1:    cmp #2
+        bne @n
+        LDAL CBGB
+        inc a
+        STAL CBGB
+@n:     dex
+        dex
+        bpl @l
+        rts
+; kann Spieler A ziehen? C=1 ja
+rv_any: STAL BGPL
+        lda #0
+        STAL BGDO
+        STAL BGI
+@l:     LDAL BGI
+        STAL BGP
+        jsr rv_try
+        cmp #0
+        bne @y
+        LDAL BGI
+        inc a
+        STAL BGI
+        cmp #64
+        bcc @l
+        clc
+        rts
+@y:     sec
+        rts
+; der Computer zieht (C=0: kein Zug)
+rv_ai:  lda #2
+        STAL BGPL
+        lda #0
+        STAL BGDO
+        STAL BGI
+        STAL BGBV
+        lda #$FFFF
+        STAL BGBP
+@l:     LDAL BGI
+        STAL BGP
+        jsr rv_try
+        cmp #0
+        beq @n
+        STAL BGK
+        LDAL BGI
+        tax
+        LDALX rv_wt
+        and #$00FF
+        clc
+        ADCL BGK
+        inc a
+        CMPL BGBV
+        bcc @n
+        beq @n
+        STAL BGBV
+        LDAL BGI
+        STAL BGBP
+@n:     LDAL BGI
+        inc a
+        STAL BGI
+        cmp #64
+        bcc @l
+        LDAL BGBP
+        bpl @go
+        clc
+        rts
+@go:    STAL BGP
+        STAL CBGL
+        lda #1
+        STAL BGDO
+        jsr rv_try
+        LDAL CBGM
+        inc a
+        STAL CBGM
+        sec
+        rts
+; Mensch setzt auf Feld A
+rv_play:
+        STAL BGP
+        LDAL CBG2
+        beq @one
+        LDAL CBGT               ; zu zweit
+        STAL BGPL
+        lda #1
+        STAL BGDO
+        jsr rv_try
+        cmp #0
+        bne *+3
+        rts
+        LDAL CBGM
+        inc a
+        STAL CBGM
+        lda #3
+        sec
+        SBCL CBGT
+        pha
+        jsr rv_any
+        pla
+        bcc @stay
+        STAL CBGT
+        jmp rv_count
+@stay:  LDAL CBGT
+        jsr rv_any
+        bcc *+5
+        jmp rv_count
+        jsr rv_count
+        LDAL CBGA
+        CMPL CBGB
+        beq @dr2
+        bcs @w1
+        lda #2
+        bra @w
+@w1:    lda #1
+@w:     STAL CBGWN
+        lda #2
+        STAL CBGS
+        rts
+@dr2:   lda #4
+        STAL CBGS
+        rts
+@one:   lda #1
+        STAL BGPL
+        STAL BGDO
+        jsr rv_try
+        cmp #0
+        bne @ok
+        rts
+@ok:    LDAL CBGM
+        inc a
+        STAL CBGM
+@c:     jsr rv_ai
+        bcc @nc
+        lda #1                  ; Computer hat gezogen: kann der Mensch?
+        jsr rv_any
+        bcs @x
+        lda #2
+        jsr rv_any
+        bcs @c                  ; Mensch setzt aus
+        bra @over
+@nc:    lda #1                  ; Computer setzt aus
+        jsr rv_any
+        bcs @x
+@over:  jsr rv_count
+        LDAL CBGA
+        CMPL CBGB
+        beq @dr
+        bcs @win
+        lda #3
+        bra @st
+@win:   lda #2
+        bra @st
+@dr:    lda #4
+@st:    STAL CBGS
+        rts
+@x:     jmp rv_count
+; ---------- Vier gewinnt ----------
+; Stein von Spieler BGPL in Spalte A -> C=1 gesetzt (BGP = Feld), C=0 voll
+c4_drop:
+        STAL BGCX
+        lda #5
+        STAL BGCY
+@l:     jsr bg_at
+        beq @f
+        LDAL BGCY
+        dec a
+        STAL BGCY
+        bpl @l
+        clc
+        rts
+@f:     LDAL BGPL
+        STALX CBB
+        txa
+        lsr
+        STAL BGP
+        sec
+        rts
+c4_undo:
+        LDAL BGP
+        asl
+        tax
+        lda #0
+        STALX CBB
+        rts
+; hat Spieler A vier in einer Reihe? C=1 ja
+c4_win: STAL BGOP
+        lda #0
+        STAL BGQ
+@l:     LDAL BGQ
+        asl
+        tax
+        LDALX CBB
+        CMPL BGOP
+        bne @n
+        lda #4
+        STAL BGD
+@d:     LDAL BGQ                ; Spalte = Feld mod 7, Zeile = Feld / 7
+        ldx #0
+@m:     cmp #7
+        bcc @m1
+        sbc #7
+        inx
+        bra @m
+@m1:    STAL BGCX
+        txa
+        STAL BGCY
+        lda #3
+        STAL BGN
+@s:     jsr bg_step
+        bcs @nd
+        jsr bg_at
+        CMPL BGOP
+        bne @nd
+        LDAL BGN
+        dec a
+        STAL BGN
+        bne @s
+        sec
+        rts
+@nd:    LDAL BGD
+        inc a
+        STAL BGD
+        cmp #8
+        bcc @d
+@n:     LDAL BGQ
+        inc a
+        STAL BGQ
+        cmp #42
+        bcc @l
+        clc
+        rts
+; Computer: Spalte waehlen und setzen
+c4_ai:  lda #0                  ; 1. selbst gewinnen
+        STAL BGI
+@a:     lda #2
+        STAL BGPL
+        LDAL BGI
+        jsr c4_drop
+        bcc @a1
+        lda #2
+        jsr c4_win
+        bcc @a0
+        rts                     ; (Stein bleibt liegen)
+@a0:    jsr c4_undo
+@a1:    LDAL BGI
+        inc a
+        STAL BGI
+        cmp #7
+        bcc @a
+        lda #0                  ; 2. den Menschen sperren
+        STAL BGI
+@b:     lda #1
+        STAL BGPL
+        LDAL BGI
+        jsr c4_drop
+        bcc @b1
+        lda #1
+        jsr c4_win
+        php
+        jsr c4_undo
+        plp
+        bcc @b1
+        lda #2
+        STAL BGPL
+        LDAL BGI
+        jmp c4_drop
+@b1:    LDAL BGI
+        inc a
+        STAL BGI
+        cmp #7
+        bcc @b
+        jmp c4_think            ; 3. zwei Zuege vorausdenken (2.4.12)
+; hat der zuletzt gesetzte Stein (BGP) fuer Spieler A vier voll? C=1 ja
+c4_w1:  STAL BGOP
+        lda #4
+        STAL BGD
+@ax:    lda #1
+        STAL BGN
+        jsr c4_run
+        lda #7
+        sec
+        SBCL BGD
+        STAL BGD
+        jsr c4_run
+        lda #7
+        sec
+        SBCL BGD
+        STAL BGD
+        LDAL BGN
+        cmp #4
+        bcs @yes
+        LDAL BGD
+        inc a
+        STAL BGD
+        cmp #8
+        bcc @ax
+        clc
+        rts
+@yes:   sec
+        rts
+c4_run: LDAL BGP
+        ldx #0
+@m:     cmp #7
+        bcc @m1
+        sbc #7
+        inx
+        bra @m
+@m1:    STAL BGCX
+        txa
+        STAL BGCY
+@s:     jsr bg_step
+        bcs @e
+        jsr bg_at
+        CMPL BGOP
+        bne @e
+        LDAL BGN
+        inc a
+        STAL BGN
+        cmp #4
+        bcc @s
+@e:     rts
+; Fuer jede eigene Spalte (Mitte zuerst): jede Antwort des Menschen durchspielen.
+; Schlecht ist ein Zug, nach dem der Mensch sofort gewinnt oder zwei Drohungen
+; zugleich bekommt, ohne dass der Computer vorher selbst gewinnt. Gewinnt der
+; Computer nach jeder Antwort, wird der Zug sofort genommen.
+C4K:    .word 0
+C4C1:   .word 0
+C4P1:   .word 0
+C4H:    .word 0
+C4PH:   .word 0
+C4J:    .word 0
+C4AR:   .word 0
+C4LS:   .word 0
+C4W:    .word 0
+C4T:    .word 0
+C4BEST: .word 0
+C4BAD:  .word 0
+C4TC:   .word 0
+C4PB:   .word 0
+c4_think:
+        lda #$FFFF
+        STAL C4BEST
+        STAL C4BAD
+        lda #0
+        STAL C4K
+@m:     LDAL C4K
+        asl
+        tax
+        LDALX c4_pref
+        STAL C4C1
+        lda #2
+        STAL BGPL
+        LDAL C4C1
+        jsr c4_drop
+        bcs *+5
+        jmp @nk
+        LDAL BGP
+        STAL C4P1
+        LDAL C4BAD
+        bpl @hb
+        LDAL C4C1
+        STAL C4BAD
+@hb:    lda #1
+        STAL C4AR
+        lda #0
+        STAL C4LS
+        STAL C4H
+@h:     lda #1
+        STAL BGPL
+        LDAL C4H
+        jsr c4_drop
+        bcs *+5
+        jmp @nh
+        LDAL BGP
+        STAL C4PH
+        lda #1
+        jsr c4_w1
+        bcc @h1
+        lda #1
+        STAL C4LS
+        jmp @uh
+@h1:    lda #0                  ; kann der Computer jetzt gewinnen?
+        STAL C4W
+        STAL C4J
+@a:     lda #2
+        STAL BGPL
+        LDAL C4J
+        jsr c4_drop
+        bcc @na
+        lda #2
+        jsr c4_w1
+        php
+        jsr c4_undo
+        plp
+        bcc @na
+        lda #1
+        STAL C4W
+        bra @ae
+@na:    LDAL C4J
+        inc a
+        STAL C4J
+        cmp #7
+        bcc @a
+@ae:    LDAL C4W
+        beq *+5
+        jmp @uh
+        STAL C4AR               ; (0)
+        STAL C4T                ; wie viele Gewinnspalten hat der Mensch danach?
+        STAL C4J
+@t:     lda #1
+        STAL BGPL
+        LDAL C4J
+        jsr c4_drop
+        bcc @nt
+        lda #1
+        jsr c4_w1
+        php
+        jsr c4_undo
+        plp
+        bcc @nt
+        LDAL C4T
+        inc a
+        STAL C4T
+        LDAL C4J
+        STAL C4TC
+@nt:    LDAL C4J
+        inc a
+        STAL C4J
+        cmp #7
+        bcc @t
+        LDAL C4T
+        beq @uh
+        cmp #2
+        bcs @ls
+        lda #2                  ; eine Drohung: sperren - gewinnt der Mensch dann darueber?
+        STAL BGPL
+        LDAL C4TC
+        jsr c4_drop
+        bcc @uh
+        LDAL BGP
+        STAL C4PB
+        lda #1
+        STAL BGPL
+        LDAL C4TC
+        jsr c4_drop
+        bcc @u2
+        lda #1
+        jsr c4_w1
+        php
+        jsr c4_undo
+        plp
+        bcc @u2
+        lda #1
+        STAL C4LS
+@u2:    LDAL C4PB
+        STAL BGP
+        jsr c4_undo
+        bra @uh
+@ls:    lda #1
+        STAL C4LS
+@uh:    LDAL C4PH
+        STAL BGP
+        jsr c4_undo
+        LDAL C4LS
+        bne @he
+@nh:    LDAL C4H
+        inc a
+        STAL C4H
+        cmp #7
+        bcs *+5
+        jmp @h
+@he:    LDAL C4P1
+        STAL BGP
+        jsr c4_undo
+        LDAL C4LS
+        bne @nk
+        LDAL C4AR
+        beq @sf
+        LDAL C4C1               ; gewinnt in jedem Fall
+        bra @go
+@sf:    LDAL C4BEST
+        bpl @nk
+        LDAL C4C1
+        STAL C4BEST
+@nk:    LDAL C4K
+        inc a
+        STAL C4K
+        cmp #7
+        bcs *+5
+        jmp @m
+        LDAL C4BEST
+        bpl @go
+        LDAL C4BAD
+@go:    pha
+        lda #2
+        STAL BGPL
+        pla
+        jmp c4_drop
+; Mensch wirft in Spalte A
+c4_play:
+        pha
+        LDAL CBG2
+        beq @one
+        LDAL CBGT               ; zu zweit
+        STAL BGPL
+        pla
+        jsr c4_drop
+        bcs *+3
+        rts
+        LDAL CBGM
+        inc a
+        STAL CBGM
+        LDAL CBGT
+        jsr c4_win
+        bcc @t1
+        LDAL CBGT
+        STAL CBGWN
+        lda #2
+        STAL CBGS
+        rts
+@t1:    LDAL CBGM
+        cmp #42
+        bcc @t2
+        lda #4
+        STAL CBGS
+        rts
+@t2:    lda #3
+        sec
+        SBCL CBGT
+        STAL CBGT
+        rts
+@one:   lda #1
+        STAL BGPL
+        pla
+        jsr c4_drop
+        bcs @ok
+        rts
+@ok:    LDAL CBGM
+        inc a
+        STAL CBGM
+        lda #1
+        jsr c4_win
+        bcc @n1
+        lda #2
+        bra @st
+@n1:    LDAL CBGM
+        cmp #42
+        bcs @dr
+        jsr c4_ai
+        LDAL BGP
+        STAL CBGL
+        LDAL CBGM
+        inc a
+        STAL CBGM
+        lda #2
+        jsr c4_win
+        bcc @n2
+        lda #3
+        bra @st
+@n2:    LDAL CBGM
+        cmp #42
+        bcs @dr
+        rts
+@dr:    lda #4
+@st:    STAL CBGS
+        rts
+; ---------- Bedienung ----------
+; Feld BGQ (Spalte BGCX, Zeile BGCY) -> RX..RH
+bg_rect:
+        LDAL CBG
+        bne @c
+        LDAL BGCX
+        ldx #14
+        CALL gmul
+        clc
+        adc #BG_BX
+        sta RX
+        LDAL BGCY
+        ldx #14
+        CALL gmul
+        clc
+        adc #BG_BY
+        sta RY
+        lda #14
+        sta RW
+        sta RH
+        rts
+@c:     LDAL BGCX
+        asl
+        asl
+        asl
+        asl
+        clc
+        adc #BG_BX
+        sta RX
+        LDAL BGCY
+        asl
+        asl
+        asl
+        asl
+        clc
+        adc #BG_BY+8
+        sta RY
+        lda #16
+        sta RW
+        sta RH
+        rts
+bg_click:
+        LDAL CBGS
+        beq @go
+        rts
+@go:    lda #0
+        STAL BGCY
+@y:     lda #0
+        STAL BGCX
+@x:     jsr bg_rect
+        CALL inrect
+        bcs @hit
+        LDAL BGCX
+        inc a
+        STAL BGCX
+        jsr bg_dim
+        CMPL BGCX
+        beq *+4
+        bcs @x
+        LDAL BGCY
+        inc a
+        STAL BGCY
+        jsr bg_dim
+        txa
+        CMPL BGCY
+        beq *+4
+        bcs @y
+        rts
+@hit:   LDAL CBG
+        bne @c4
+        LDAL BGCY
+        asl
+        asl
+        asl
+        ORAL BGCX
+        jsr rv_play
+        bra @rd
+@c4:    LDAL BGCX
+        jsr c4_play
+@rd:    CALL redraw_win
+        rts
+bg_key: jsr u12_esc
+        bcc *+3
+        rts
+        lda KEYC
+        and #$00DF
+        cmp #'N'
+        beq @new
+        lda KEYC
+        and #$00FF
+        cmp #'2'
+        bne @r
+        LDAL CBG2
+        eor #1
+        STAL CBG2
+@new:   jsr bg_new
+        CALL redraw_win
+@r:     rts
+; Stein in Farbe A in das Feld RX.. (als Kreuz aus drei Rechtecken)
+bg_disc:
+        pha
+        lda RX
+        clc
+        adc #4
+        sta RX
+        inc RY
+        inc RY
+        lda RW
+        sec
+        sbc #8
+        sta RW
+        lda RH
+        sec
+        sbc #4
+        sta RH
+        lda 1,s
+        jsr yC_fill
+        dec RX
+        dec RX
+        inc RY
+        inc RY
+        lda RW
+        clc
+        adc #4
+        sta RW
+        lda RH
+        sec
+        sbc #4
+        sta RH
+        lda 1,s
+        jsr yC_fill
+        dec RX
+        inc RX
+        dec RX
+        dec RY
+        lda RW
+        clc
+        adc #2
+        sta RW
+        inc RH
+        inc RH
+        pla
+        jmp yC_fill
+bg_draw:
+        lda #BG_W
+        ldx #BG_H
+        jsr yC_bg
+        lda #BG_BX-1
+        sta RX
+        lda #BG_BY-1
+        sta RY
+        lda #114
+        sta RW
+        sta RH
+        LDAL CBG
+        beq @bg
+        lda #BG_BY+7
+        sta RY
+        lda #98
+        sta RH
+        lda #NAVY
+        bra @bf
+@bg:    lda #TEAL
+@bf:    jsr yC_fill
+        lda #0
+        STAL BGCY
+@y:     lda #0
+        STAL BGCX
+@x:     jsr bg_rect
+        LDAL CBG
+        bne @c4
+        inc RX                  ; Reversi: Feld mit dunklem Rand
+        inc RY
+        dec RW
+        dec RH
+        lda #10
+        jsr yC_fill
+        dec RX
+        dec RY
+        inc RW
+        inc RH
+        jsr bg_at
+        beq @nx
+        cmp #1
+        bne @w
+        lda #BLACK
+        bra @d
+@w:     lda #WHITE
+        bra @d
+@c4:    jsr bg_at
+        beq @hole
+        cmp #1
+        bne @yl
+        lda #7
+        bra @d
+@yl:    lda #YELLOW
+        bra @d
+@hole:  lda #GRAY
+@d:     jsr bg_disc
+@nx:    LDAL BGCX
+        inc a
+        STAL BGCX
+        jsr bg_dim
+        CMPL BGCX
+        beq @ny
+        bcc @ny
+        jmp @x
+@ny:    LDAL BGCY
+        inc a
+        STAL BGCY
+        jsr bg_dim
+        txa
+        CMPL BGCY
+        beq @t
+        bcc @t
+        jmp @y
+@t:     lda #WX+8
+        sta SX
+        lda #BG_BY+118
+        sta SY
+        jsr uC_clr
+        LDAL CBG
+        bne @t4
+        lda #bg_you
+        ldx #bg_you_en
+        jsr uC_sl
+        LDAL CBGA
+        ldx #1
+        jsr uC_num
+        lda #bg_cmp
+        ldx #bg_cmp_en
+        jsr uC_sl
+        LDAL CBGB
+        ldx #1
+        jsr uC_num
+        bra @t5
+@t4:    LDAL CBG2
+        bne @t5
+        lda #bg_c4h
+        ldx #bg_c4h_en
+        jsr uC_sl
+@t5:    lda #BLACK
+        CALL setcolor
+        jsr uC_draw
+        lda #WX+8
+        sta SX
+        lda #BG_BY+130
+        sta SY
+        jsr uC_clr
+        LDAL CBG2
+        beq @one
+        LDAL CBGS
+        bne @e2
+        LDAL CBGT
+        cmp #2
+        beq @p2
+        lda #bg_t1
+        ldx #bg_t1_en
+        bra @sl
+@p2:    lda #bg_t2
+        ldx #bg_t2_en
+        bra @sl
+@e2:    cmp #4
+        beq @one
+        LDAL CBGWN
+        cmp #2
+        beq @w2
+        lda #bg_w1
+        ldx #bg_w1_en
+        bra @sl
+@w2:    lda #bg_w2
+        ldx #bg_w2_en
+        bra @sl
+@one:   LDAL CBGS
+        asl
+        tax
+        LDALX bg_std
+        pha
+        LDALX bg_ste
+        tax
+        pla
+@sl:    jsr uC_sl
+        lda #BLACK
+        CALL setcolor
+        jmp uC_draw
+bg_std: .addr bg_s0, bg_s0, bg_s2, bg_s3, bg_s4
+bg_ste: .addr bg_s0_en, bg_s0_en, bg_s2_en, bg_s3_en, bg_s4_en
+
+; ================================================================
+; 2.4.12: 2048 (Art 78). Pfeiltasten schieben alle Steine; gleiche verschmelzen.
+; C2B = 16 Felder (Exponent, 0 leer). N neues Spiel, Esc schliesst.
+; ================================================================
+N2KIND = 78
+N2_W   = 160
+N2_H   = 160
+C2B:    .res 32
+C2L:    .res 8
+C2O:    .res 8
+C2P:    .word 0                 ; Punkte
+C2S:    .word 0                 ; 0 laeuft, 3 aus
+C2M:    .word 0                 ; Zuege
+C2W:    .word 0                 ; 2048 erreicht
+C2D:    .word 0
+C2I:    .word 0
+C2K:    .word 0
+C2J:    .word 0
+C2G:    .word 0
+C2C:    .word 0
+C2V:    .word 0
+n2_col: .byte 14,15,9,6,7,10,12,13,5,3,2,8,0,0,0,0
+n2_tc:  .byte 0,0,0,0,15,0,15,15,15,15,15,15,15,15,15,15
+n2_open:
+        jsr n2_new
+        lda #N2KIND
+        ldx #N2_W
+        ldy #N2_H
+        jmp yC_open
+n2_new: ldx #30
+        lda #0
+@z:     STALX C2B
+        dex
+        dex
+        bpl @z
+        STAL C2P
+        STAL C2S
+        STAL C2M
+        STAL C2W
+        jsr n2_spawn
+        jmp n2_spawn
+; Feld fuer Richtung C2D, Reihe C2I, Platz A -> X = Index * 2
+n2_idx: STAL C2V
+        LDAL C2D
+        cmp #1
+        beq @r
+        cmp #2
+        beq @u
+        cmp #3
+        beq @d
+        LDAL C2I
+        asl
+        asl
+        clc
+        ADCL C2V
+        bra @x
+@r:     lda #3
+        sec
+        SBCL C2V
+        STAL C2V
+        LDAL C2I
+        asl
+        asl
+        clc
+        ADCL C2V
+        bra @x
+@d:     lda #3
+        sec
+        SBCL C2V
+        STAL C2V
+@u:     LDAL C2V
+        asl
+        asl
+        clc
+        ADCL C2I
+@x:     asl
+        tax
+        rts
+; schieben in Richtung A (0 links, 1 rechts, 2 hoch, 3 runter). C2C = 1: etwas hat sich bewegt
+n2_move:
+        STAL C2D
+        lda #0
+        STAL C2C
+        STAL C2I
+@line:  lda #0
+        STAL C2K
+@rd:    LDAL C2K
+        jsr n2_idx
+        LDALX C2B
+        pha
+        LDAL C2K
+        asl
+        tax
+        pla
+        STALX C2L
+        lda #0
+        STALX C2O
+        LDAL C2K
+        inc a
+        STAL C2K
+        cmp #4
+        bcc @rd
+        lda #0
+        STAL C2J
+        STAL C2K
+        lda #$FFFF
+        STAL C2G
+@sl:    LDAL C2K
+        asl
+        tax
+        LDALX C2L
+        beq @nx
+        STAL C2V
+        LDAL C2J
+        beq @put
+        dec a
+        CMPL C2G
+        beq @put
+        asl
+        tax
+        LDALX C2O
+        CMPL C2V
+        bne @put
+        inc a
+        STALX C2O
+        cmp #11
+        bne @sc
+        pha
+        lda #1
+        STAL C2W
+        pla
+@sc:    tay                     ; Punkte += 2^(neuer Exponent)
+        lda #1
+@sh:    asl
+        dey
+        bne @sh
+        clc
+        ADCL C2P
+        bcc *+5
+        lda #$FFFF
+        STAL C2P
+        LDAL C2J
+        dec a
+        STAL C2G
+        bra @nx
+@put:   LDAL C2J
+        asl
+        tax
+        LDAL C2V
+        STALX C2O
+        LDAL C2J
+        inc a
+        STAL C2J
+@nx:    LDAL C2K
+        inc a
+        STAL C2K
+        cmp #4
+        bcs *+5
+        jmp @sl
+        lda #0
+        STAL C2K
+@wr:    LDAL C2K
+        asl
+        tax
+        LDALX C2O
+        CMPLX C2L
+        beq @same
+        lda #1
+        STAL C2C
+@same:  LDAL C2K
+        asl
+        tax
+        LDALX C2O
+        pha
+        LDAL C2K
+        jsr n2_idx
+        pla
+        STALX C2B
+        LDAL C2K
+        inc a
+        STAL C2K
+        cmp #4
+        bcc @wr
+        LDAL C2I
+        inc a
+        STAL C2I
+        cmp #4
+        bcs *+5
+        jmp @line
+        rts
+; neuer Stein auf ein leeres Feld
+n2_spawn:
+        lda #0
+        STAL C2J
+        ldx #30
+@c:     LDALX C2B
+        bne @n
+        LDAL C2J
+        inc a
+        STAL C2J
+@n:     dex
+        dex
+        bpl @c
+        LDAL C2J
+        bne @go
+        rts
+@go:    jsr sn_rnd
+        and #$7FFF
+        pha
+        LDAL C2J
+        tax
+        pla
+        CALL gdiv
+        lda GMR
+        STAL C2J
+        ldx #0
+@f:     LDALX C2B
+        bne @f2
+        LDAL C2J
+        beq @set
+        dec a
+        STAL C2J
+@f2:    inx
+        inx
+        cpx #32
+        bcc @f
+        rts
+@set:   phx
+        jsr sn_rnd
+        plx
+        and #$000F
+        beq @four
+        lda #1
+        bra @s
+@four:  lda #2
+@s:     STALX C2B
+        rts
+; kein Zug mehr? -> C2S = 3
+n2_over:
+        ldx #30
+@e:     LDALX C2B
+        beq @r
+        dex
+        dex
+        bpl @e
+        ldx #0
+@h:     txa                     ; rechter Nachbar (nicht in Spalte 3)
+        lsr
+        and #3
+        cmp #3
+        beq @v
+        LDALX C2B
+        CMPLX C2B+2
+        beq @r
+@v:     cpx #24                 ; unterer Nachbar
+        bcs @n
+        LDALX C2B
+        CMPLX C2B+8
+        beq @r
+@n:     inx
+        inx
+        cpx #32
+        bcc @h
+        lda #3
+        STAL C2S
+@r:     rts
+n2_key: jsr u12_esc
+        bcc *+3
+        rts
+        lda KEYC
+        and #$00FF
+        ldx #0
+        cmp #$08
+        beq @mv
+        inx
+        cmp #$15
+        beq @mv
+        inx
+        cmp #$0B
+        beq @mv
+        inx
+        cmp #$0A
+        beq @mv
+        and #$00DF
+        cmp #'N'
+        bne @r
+        jsr n2_new
+        bra @rd
+@mv:    LDAL C2S
+        bne @r
+        txa
+        jsr n2_move
+        LDAL C2C
+        beq @r
+        LDAL C2M
+        inc a
+        STAL C2M
+        jsr n2_spawn
+        jsr n2_over
+@rd:    CALL redraw_win
+@r:     rts
+n2_click:
+        rts
+n2_draw:
+        lda #N2_W
+        ldx #N2_H
+        jsr yC_bg
+        lda #WX+9
+        sta RX
+        lda #WY+17
+        sta RY
+        lda #114
+        sta RW
+        sta RH
+        lda #DKGRAY
+        jsr yC_fill
+        lda #0
+        STAL C2K
+@c:     LDAL C2K
+        and #3
+        ldx #28
+        CALL gmul
+        clc
+        adc #WX+11
+        sta RX
+        LDAL C2K
+        lsr
+        lsr
+        ldx #28
+        CALL gmul
+        clc
+        adc #WY+19
+        sta RY
+        lda #26
+        sta RW
+        sta RH
+        LDAL C2K
+        asl
+        tax
+        LDALX C2B
+        STAL C2V
+        tax
+        LDALX n2_col
+        and #$00FF
+        jsr yC_fill
+        LDAL C2V
+        beq @n
+        jsr uC_clr
+        LDAL C2V
+        tay
+        lda #1
+@sh:    asl
+        dey
+        bne @sh
+        ldx #1
+        jsr uC_num
+        lda RY
+        clc
+        adc #9
+        sta SY
+        LDAL C2V
+        tax
+        LDALX n2_tc
+        and #$00FF
+        CALL setcolor
+        lda RX
+        clc
+        adc #13
+        jsr uC_ctr
+@n:     LDAL C2K
+        inc a
+        STAL C2K
+        cmp #16
+        bcs *+5
+        jmp @c
+        lda #WX+9
+        sta SX
+        lda #WY+135
+        sta SY
+        jsr uC_clr
+        lda #sn_p
+        ldx #sn_p_en
+        jsr uC_sl
+        LDAL C2P
+        ldx #1
+        jsr uC_num
+        lda #n2_rec
+        ldx #n2_rec_en
+        jsr uC_sl
+        LDAL HSB+4
+        ldx #1
+        jsr uC_num
+        lda #BLACK
+        CALL setcolor
+        jsr uC_draw
+        lda #WX+9
+        sta SX
+        lda #WY+146
+        sta SY
+        jsr uC_clr
+        LDAL C2S
+        beq @run
+        lda #n2_end
+        ldx #n2_end_en
+        bra @st
+@run:   lda #n2_hlp
+        ldx #n2_hlp_en
+@st:    jsr uC_sl
+        lda #BLACK
+        CALL setcolor
+        jmp uC_draw
+
+; ================================================================
+; 2.4.12: Memory (Art 79). 24 Karten, 12 Paare; gezaehlt werden die Versuche.
+; ================================================================
+MEKIND = 79
+ME_W   = 176
+ME_H   = 156
+QCMC:    .res 48                 ; Bild der Karte
+QCMF:    .res 48                 ; 0 verdeckt, 1 offen, 2 gefunden
+QCM1:    .word $FFFF
+QCM2:    .word $FFFF
+QCMM:    .word 0                 ; Versuche
+QCMPF:   .word 0                 ; Paare
+QCMS:    .word 0                 ; 2 = fertig
+QCMT:    .word 0
+QCMK:    .word 0
+QCMV:    .word 0
+me_col: .byte 7,9,10,6,13,12,5,3,2,8,11,4
+me_open:
+        jsr me_new
+        lda #MEKIND
+        ldx #ME_W
+        ldy #ME_H
+        jmp yC_open
+me_new: ldx #0
+@f:     txa
+        lsr
+        lsr
+        STALX QCMC
+        lda #0
+        STALX QCMF
+        inx
+        inx
+        cpx #48
+        bcc @f
+        STAL QCMM
+        STAL QCMPF
+        STAL QCMS
+        lda #$FFFF
+        STAL QCM1
+        STAL QCM2
+        lda #23                 ; mischen
+        STAL QCMK
+@s:     jsr sn_rnd
+        and #$7FFF
+        pha
+        LDAL QCMK
+        inc a
+        tax
+        pla
+        CALL gdiv
+        lda GMR
+        asl
+        tay
+        LDAL QCMK
+        asl
+        tax
+        LDALX QCMC
+        pha
+        tyx
+        LDALX QCMC
+        STAL QCMV
+        pla
+        STALX QCMC
+        LDAL QCMK
+        asl
+        tax
+        LDAL QCMV
+        STALX QCMC
+        LDAL QCMK
+        dec a
+        STAL QCMK
+        bne @s
+        rts
+; Karte QCMK -> RX..RH
+me_rect:
+        LDAL QCMK
+        ldx #6
+        CALL gdiv
+        pha                     ; Zeile
+        lda GMR
+        ldx #27
+        CALL gmul
+        clc
+        adc #WX+8
+        sta RX
+        pla
+        ldx #27
+        CALL gmul
+        clc
+        adc #WY+18
+        sta RY
+        lda #25
+        sta RW
+        sta RH
+        rts
+me_shut:
+        LDAL QCM2
+        bmi @r
+        asl
+        tax
+        lda #0
+        STALX QCMF
+        LDAL QCM1
+        asl
+        tax
+        lda #0
+        STALX QCMF
+        lda #$FFFF
+        STAL QCM1
+        STAL QCM2
+@r:     rts
+me_click:
+        lda #0
+        STAL QCMK
+@l:     jsr me_rect
+        CALL inrect
+        bcs @hit
+        LDAL QCMK
+        inc a
+        STAL QCMK
+        cmp #24
+        bcc @l
+        rts
+@hit:   LDAL QCMK
+        asl
+        tax
+        LDALX QCMF
+        beq @ok
+        rts
+@ok:    jsr me_shut
+        LDAL QCMK
+        asl
+        tax
+        lda #1
+        STALX QCMF
+        LDAL QCM1
+        bpl @two
+        LDAL QCMK
+        STAL QCM1
+        bra @rd
+@two:   LDAL QCMM
+        inc a
+        STAL QCMM
+        LDAL QCM1
+        asl
+        tax
+        LDALX QCMC
+        STAL QCMV
+        LDAL QCMK
+        asl
+        tax
+        LDALX QCMC
+        CMPL QCMV
+        bne @miss
+        lda #2
+        STALX QCMF
+        LDAL QCM1
+        asl
+        tax
+        lda #2
+        STALX QCMF
+        lda #$FFFF
+        STAL QCM1
+        LDAL QCMPF
+        inc a
+        STAL QCMPF
+        cmp #12
+        bcc @rd
+        lda #2
+        STAL QCMS
+        bra @rd
+@miss:  LDAL QCMK
+        STAL QCM2
+        jsr dx_tick
+        STAL QCMT
+@rd:    CALL redraw_win
+        rts
+; aus xf_ui_tick: zwei falsche Karten nach gut einer Sekunde wieder zudecken
+me_tick:
+        LDAL QCM2
+        bmi @r
+        jsr dx_tick
+        sec
+        SBCL QCMT
+        cmp #80
+        bcc @r
+        jsr me_shut
+        lda WIN
+        cmp #MEKIND
+        bne @r
+        CALL redraw_win
+@r:     rts
+me_key: jsr u12_esc
+        bcc *+3
+        rts
+        lda KEYC
+        and #$00DF
+        cmp #'N'
+        bne @r
+        jsr me_new
+        CALL redraw_win
+@r:     rts
+me_draw:
+        lda #ME_W
+        ldx #ME_H
+        jsr yC_bg
+        lda #0
+        STAL QCMK
+@c:     jsr me_rect
+        LDAL QCMK
+        asl
+        tax
+        LDALX QCMF
+        bne @open
+        lda #NAVY
+        jsr yC_fill
+        lda RX
+        clc
+        adc #4
+        sta RX
+        lda RY
+        clc
+        adc #4
+        sta RY
+        lda #17
+        sta RW
+        sta RH
+        lda #TEAL
+        jsr yC_fill
+        bra @n
+@open:  STAL QCMV
+        lda #WHITE
+        jsr yC_fill
+        LDAL QCMK
+        asl
+        tax
+        LDALX QCMC
+        pha
+        tax
+        LDALX me_col
+        and #$00FF
+        pha
+        lda RX
+        clc
+        adc #3
+        sta RX
+        lda RY
+        clc
+        adc #3
+        sta RY
+        lda #19
+        sta RW
+        sta RH
+        pla
+        jsr yC_fill
+        jsr uC_clr
+        pla
+        clc
+        adc #'A'
+        jsr uC_ch
+        lda RY
+        clc
+        adc #6
+        sta SY
+        lda #WHITE
+        CALL setcolor
+        lda RX
+        clc
+        adc #10
+        jsr uC_ctr
+@n:     LDAL QCMK
+        inc a
+        STAL QCMK
+        cmp #24
+        bcs *+5
+        jmp @c
+        lda #WX+8
+        sta SX
+        lda #WY+130
+        sta SY
+        jsr uC_clr
+        lda #me_tr
+        ldx #me_tr_en
+        jsr uC_sl
+        LDAL QCMM
+        ldx #1
+        jsr uC_num
+        lda #n2_rec
+        ldx #n2_rec_en
+        jsr uC_sl
+        LDAL HSB+6
+        ldx #1
+        jsr uC_num
+        LDAL QCMS
+        beq @d
+        lda #me_done
+        ldx #me_done_en
+        jsr uC_sl
+@d:     lda #BLACK
+        CALL setcolor
+        jmp uC_draw
+
+; ================================================================
+; 2.4.12: Bestwerte. Datei *:System:GSOS95.HSC (16 Bytes): Snake, Tetris, 2048,
+; Memory (wenigste Versuche), Flipper, zwei frei, Weltzeit: eigene Zone + 12.
+; hs_tick (aus xf_ui_tick) merkt sich bessere Werte; ist das Spiel aus, wird
+; gespeichert und eine Blase "Neuer Bestwert" gezeigt.
+; ================================================================
+HSB:    .res 16
+HSL:    .word 0                 ; geladen
+HSD:    .word 0                 ; Bits: Spiel i hat einen neuen Bestwert
+HSV:    .word 0
+hspath: .word 19
+        .byte "*:System:GSOS95.HSC"
+hs_set: lda #hspath
+        STAL CFP
+        lda #HSB
+        STAL CFB
+        lda #16
+        STAL CFL
+        rts
+hs_load:
+        LDAL HSL
+        beq *+3
+        rts
+        lda #1
+        STAL HSL
+        jsr hs_set
+        jmp cf_load
+; A = Wert, X = Spiel * 2, Y = Bit: groesser als der Bestwert -> merken
+hs_max: CMPLX HSB
+        bcc @r
+        beq @r
+        STALX HSB
+        tya
+        ORAL HSD
+        STAL HSD
+@r:     rts
+hs_tick:
+        jsr hs_load
+        LDAL CSNP
+        ldx #0
+        ldy #1
+        jsr hs_max
+        LDAL CTTSC+2
+        beq *+5
+        lda #$FFFF
+        bne *+6
+        LDAL CTTSC
+        ldx #2
+        ldy #2
+        jsr hs_max
+        LDAL C2P
+        ldx #4
+        ldy #4
+        jsr hs_max
+        LDAL PBSC+2
+        beq *+5
+        lda #$FFFF
+        bne *+6
+        LDAL PBSC
+        ldx #8
+        ldy #16
+        jsr hs_max
+        LDAL BOSC
+        ldx #10
+        ldy #32
+        jsr hs_max
+        LDAL QCMS                ; Memory: weniger Versuche
+        cmp #2
+        bne @nm
+        LDAL HSB+6
+        beq @mset
+        LDAL QCMM
+        CMPL HSB+6
+        bcs @nm
+@mset:  LDAL QCMM
+        beq @nm
+        STAL HSB+6
+        lda #8
+        ORAL HSD
+        STAL HSD
+@nm:    LDAL HSD
+        bne @chk
+        rts
+@chk:   lda #0                  ; welches Spiel ist aus?
+        STAL HSV
+        LDAL HSD
+        and #1
+        beq @c2
+        LDAL CSNS
+        cmp #3
+        bne @c2
+        lda #1
+        STAL HSV
+        LDAL HSB
+        brl @sv
+@c2:    LDAL HSD
+        and #2
+        beq @c3
+        LDAL CTTS
+        cmp #3
+        bne @c3
+        lda #2
+        STAL HSV
+        LDAL HSB+2
+        bra @sv
+@c3:    LDAL HSD
+        and #4
+        beq @c4
+        LDAL C2S
+        cmp #3
+        bne @c4
+        lda #4
+        STAL HSV
+        LDAL HSB+4
+        bra @sv
+@c4:    LDAL HSD
+        and #8
+        beq @c5
+        lda #8
+        STAL HSV
+        LDAL HSB+6
+        bra @sv
+@c5:    LDAL HSD
+        and #16
+        beq @c6
+        LDAL PBST
+        cmp #3
+        bne @c6
+        lda #16
+        STAL HSV
+        LDAL HSB+8
+        bra @sv
+@c6:    LDAL HSD
+        and #32
+        beq @r
+        LDAL BOST
+        cmp #3
+        bne @r
+        lda #32
+        STAL HSV
+        LDAL HSB+10
+@sv:    pha
+        LDAL HSV
+        eor #$FFFF
+        ANDL HSD
+        STAL HSD
+        jsr hs_set
+        jsr cf_save
+        jsr uC_clr
+        lda #hs_new
+        ldx #hs_new_en
+        jsr uC_sl
+        pla
+        ldx #1
+        jsr uC_num
+        jsr bl_show
+@r:     rts
+
+; ================================================================
+; 2.4.12: Weltzeit (Art 83, CUW = 1). Uhrzeit des Rechners, umgerechnet in acht
+; Staedte. Die eigene Zone (UTC-12..+14) stellt man mit + und - ein; sie steht
+; mit den Bestwerten in GSOS95.HSC. Gerechnet wird mit Normalzeit (ohne Sommerzeit).
+; ================================================================
+UWKIND = 83
+UW_W   = 176
+UW_H   = 150
+CUW:    .word 0                 ; 0 Umrechner, 1 Weltzeit
+CWZI:   .word 0
+CWZM:   .word $FFFF
+wz_off: .word 4, 7, 12, 13, 15, 16, 21, 22      ; Stunden + 12
+wz_nm:  .addr wz_c0, wz_c1, wz_c2, wz_c3, wz_c4, wz_c5, wz_c6, wz_c7
+wz_nme: .addr wz_c0_en, wz_c1_en, wz_c2_en, wz_c3_en, wz_c4_en, wz_c5_en, wz_c6_en, wz_c7_en
+wz_home:
+        jsr hs_load
+        LDAL HSB+14
+        bne @h
+        lda #13                 ; ab Werk: UTC+1
+        STAL HSB+14
+@h:     rts
+wz_open:
+        lda #1
+        STAL CUW
+        jsr wz_home
+        lda #UWKIND
+        ldx #UW_W
+        ldy #UW_H
+        jmp yC_open
+wz_key: jsr u12_esc
+        bcc *+3
+        rts
+        lda KEYC
+        and #$00FF
+        cmp #'+'
+        beq @up
+        cmp #'='
+        beq @up
+        cmp #'-'
+        bne @r
+        LDAL HSB+14
+        cmp #1
+        bcc @r
+        beq @r
+        dec a
+        bra @st
+@up:    LDAL HSB+14
+        cmp #26
+        bcs @r
+        inc a
+@st:    STAL HSB+14
+        jsr hs_set
+        jsr cf_save
+        CALL redraw_win
+@r:     rts
+; jede Minute neu zeichnen (aus xf_ui_tick)
+wz_tick:
+        lda WIN
+        cmp #UWKIND
+        bne @r
+        LDAL CUW
+        beq @r
+        jsr mn_time
+        LDAL CMNT+1
+        and #$00FF
+        CMPL CWZM
+        beq @r
+        CALL redraw_win
+@r:     rts
+wz_draw:
+        lda #UW_W
+        ldx #UW_H
+        jsr yC_bg
+        jsr wz_home
+        jsr mn_time
+        LDAL CMNT+1
+        and #$00FF
+        STAL CWZM
+        lda #0
+        STAL CWZI
+@l:     lda #WX+10
+        sta SX
+        LDAL CWZI
+        ldx #12
+        CALL gmul
+        clc
+        adc #WY+20
+        sta SY
+        jsr uC_clr
+        LDAL CWZI
+        asl
+        tax
+        LDALX wz_nm
+        pha
+        LDALX wz_nme
+        tax
+        pla
+        jsr uC_sl
+        lda #BLACK
+        CALL setcolor
+        jsr uC_draw
+        lda #WX+118
+        sta SX
+        jsr uC_clr
+        LDAL CWZI               ; Stunde = (eigene - Zone + Stadt + 48) mod 24
+        asl
+        tax
+        LDAL CMNT+2
+        and #$00FF
+        clc
+        ADCLX wz_off
+        clc
+        adc #48
+        sec
+        SBCL HSB+14
+@m:     cmp #24
+        bcc @m1
+        sbc #24
+        bra @m
+@m1:    ldx #2
+        jsr uC_num
+        lda #':'
+        jsr uC_ch
+        LDAL CMNT+1
+        and #$00FF
+        ldx #2
+        jsr uC_num
+        lda #BLACK
+        CALL setcolor
+        jsr uC_draw
+        LDAL CWZI
+        inc a
+        STAL CWZI
+        cmp #8
+        bcs *+5
+        jmp @l
+        lda #WX+10
+        sta SX
+        lda #WY+122
+        sta SY
+        jsr uC_clr
+        lda #wz_my
+        ldx #wz_my_en
+        jsr uC_sl
+        LDAL HSB+14
+        cmp #12
+        bcs @pos
+        lda #'-'
+        jsr uC_ch
+        lda #12
+        sec
+        SBCL HSB+14
+        bra @nn
+@pos:   lda #'+'
+        jsr uC_ch
+        LDAL HSB+14
+        sec
+        sbc #12
+@nn:    ldx #1
+        jsr uC_num
+        lda #wz_pm
+        ldx #wz_pm_en
+        jsr uC_sl
+        lda #BLACK
+        CALL setcolor
+        jsr uC_draw
+        lda #WX+10
+        sta SX
+        lda #WY+134
+        sta SY
+        jsr uC_clr
+        lda #wz_nt
+        ldx #wz_nt_en
+        jsr uC_sl
+        lda #DKGRAY
+        CALL setcolor
+        jmp uC_draw
+; Art 83: Umrechner oder Weltzeit
+uw_draw:
+        LDAL CUW
+        beq *+5
+        jmp wz_draw
+        jmp uv_draw
+uw_key: LDAL CUW
+        beq *+5
+        jmp wz_key
+        jmp uv_key
+uw_click:
+        rts
+xf_ui_n2:
+        jsr n2_open
+        rtl
+xf_ui_mem:
+        jsr me_open
+        rtl
+xf_ui_wz:
+        jsr wz_open
+        rtl
+
+; ================================================================
+; 2.4.12: Sudoku (Art 80). Sechs gepruefte Raetsel (eindeutig loesbar), jedes Mal
+; neu verwuerfelt: Ziffern vertauscht, Zeilen und Spalten innerhalb ihrer Dreierbloecke
+; getauscht - das Raetsel bleibt eindeutig. Klick oder Pfeile waehlen ein Feld,
+; 1-9 setzt, 0 oder Leertaste loescht. Falsche Ziffern erscheinen rot. N neu.
+; ================================================================
+SUKIND = 80
+SU_W   = 152
+SU_H   = 164
+SU_X   = WX+8
+SU_Y   = WY+17
+YSV:    .res 162                ; Ziffern
+YSS:    .res 162                ; Loesung
+YSG:    .res 162                ; 1 = vorgegeben
+YSP:    .res 20                 ; Ziffern vertauschen
+YSUSEL: .word 40
+YSUD:   .word 0                 ; 2 = geloest
+YSUM:   .word 0                 ; Eingaben (Klang)
+YSI:    .word 0
+YSJ:    .word 0
+YSK:    .word 0
+YST:    .word 0
+YSN:    .word 0
+YSC:    .word 0
+su_p:
+        .byte 0,0,3,2,9,5,0,0,0,4,2,0,0,6,7,0,0,9,0,0,0,0,0,1,8,0,0,5,7,0,1,0,4,0,0,6,0,4,0,5,0,9,0,2,0,3,0,0,6,0,2,0,7,4,0,0,8,4,0,0,0,0,0,9,0,0,7,5,0,0,3,1,0,0,0,9,1,3,6,0,0
+        .byte 0,9,6,0,7,0,0,2,3,1,5,0,0,9,0,0,0,0,7,0,2,0,0,6,9,0,4,0,4,0,5,0,0,0,0,9,8,0,0,0,0,0,0,0,7,9,0,0,0,0,7,0,4,0,2,0,8,4,0,0,6,0,5,0,0,0,0,6,0,0,7,1,6,1,0,0,8,0,4,3,0
+        .byte 0,0,0,0,0,8,0,7,0,0,0,9,2,0,0,0,0,0,4,0,0,6,0,5,3,2,1,8,0,4,0,0,7,0,5,0,0,3,1,0,0,0,9,6,0,0,9,0,5,0,0,4,0,2,9,8,7,3,0,2,0,0,6,0,0,0,0,0,6,2,0,0,0,5,0,1,0,0,0,0,0
+        .byte 2,0,9,8,0,7,1,0,0,8,0,0,0,6,0,0,9,0,0,0,0,0,1,2,6,0,0,7,0,0,5,0,0,0,0,0,0,4,0,7,0,6,0,2,0,0,0,0,0,0,4,0,0,1,0,0,7,2,4,0,0,0,0,0,1,0,0,7,0,0,0,3,0,0,6,1,0,8,2,0,7
+        .byte 3,0,5,0,8,0,0,2,9,0,0,0,3,0,6,0,0,0,0,2,0,0,0,0,6,0,3,0,7,0,6,0,0,1,0,0,0,1,0,2,0,7,0,6,0,0,0,3,0,0,4,0,5,0,8,0,6,0,0,0,0,9,0,0,0,0,9,0,5,0,0,0,1,9,0,0,7,0,5,0,6
+        .byte 0,5,0,0,3,0,1,8,0,0,0,0,6,0,0,5,2,0,0,0,4,7,0,8,0,0,0,2,0,0,0,9,0,0,0,8,0,4,0,0,0,0,0,9,0,7,0,0,0,8,0,0,0,1,0,0,0,4,0,3,9,0,0,0,7,9,0,0,5,0,0,0,0,3,2,0,1,0,0,4,0
+su_s:
+        .byte 6,8,3,2,9,5,4,1,7,4,2,1,8,6,7,3,5,9,7,9,5,3,4,1,8,6,2,5,7,2,1,3,4,9,8,6,8,4,6,5,7,9,1,2,3,3,1,9,6,8,2,5,7,4,1,3,8,4,2,6,7,9,5,9,6,4,7,5,8,2,3,1,2,5,7,9,1,3,6,4,8
+        .byte 4,9,6,8,7,1,5,2,3,1,5,3,2,9,4,7,8,6,7,8,2,3,5,6,9,1,4,3,4,7,5,2,8,1,6,9,8,2,1,6,4,9,3,5,7,9,6,5,1,3,7,2,4,8,2,7,8,4,1,3,6,9,5,5,3,4,9,6,2,8,7,1,6,1,9,7,8,5,4,3,2
+        .byte 2,1,5,4,3,8,6,7,9,3,6,9,2,7,1,8,4,5,4,7,8,6,9,5,3,2,1,8,2,4,9,6,7,1,5,3,5,3,1,8,2,4,9,6,7,7,9,6,5,1,3,4,8,2,9,8,7,3,4,2,5,1,6,1,4,3,7,5,6,2,9,8,6,5,2,1,8,9,7,3,4
+        .byte 2,6,9,8,5,7,1,3,4,8,7,1,4,6,3,5,9,2,5,3,4,9,1,2,6,7,8,7,2,3,5,8,1,4,6,9,1,4,8,7,9,6,3,2,5,6,9,5,3,2,4,7,8,1,3,8,7,2,4,5,9,1,6,4,1,2,6,7,9,8,5,3,9,5,6,1,3,8,2,4,7
+        .byte 3,6,5,7,8,1,4,2,9,9,4,1,3,2,6,8,7,5,7,2,8,5,4,9,6,1,3,2,7,9,6,5,8,1,3,4,5,1,4,2,3,7,9,6,8,6,8,3,1,9,4,7,5,2,8,5,6,4,1,2,3,9,7,4,3,7,9,6,5,2,8,1,1,9,2,8,7,3,5,4,6
+        .byte 6,5,7,9,3,2,1,8,4,9,8,3,6,4,1,5,2,7,1,2,4,7,5,8,3,6,9,2,1,5,3,9,6,4,7,8,3,4,8,1,2,7,6,9,5,7,9,6,5,8,4,2,3,1,8,6,1,4,7,3,9,5,2,4,7,9,2,6,5,8,1,3,5,3,2,8,1,9,7,4,6
+su_open:
+        jsr su_new
+        lda #SUKIND
+        ldx #SU_W
+        ldy #SU_H
+        jmp yC_open
+; Felder YSI und YSJ in beiden Brettern tauschen
+su_sw:  LDAL YSI
+        asl
+        tax
+        LDALX YSV
+        pha
+        LDALX YSS
+        pha
+        LDAL YSJ
+        asl
+        tax
+        LDALX YSV
+        STAL YST
+        LDALX YSS
+        STAL YSN
+        pla
+        STALX YSS
+        pla
+        STALX YSV
+        LDAL YSI
+        asl
+        tax
+        LDAL YST
+        STALX YSV
+        LDAL YSN
+        STALX YSS
+        rts
+; Zufallszahl 0..A-1
+su_rn:  pha
+        jsr sn_rnd
+        and #$7FFF
+        plx
+        CALL gdiv
+        lda GMR
+        rts
+su_new: lda #6
+        jsr su_rn
+        ldx #81
+        CALL gmul
+        STAL YSK
+        ldx #0
+@c:     phx
+        txa
+        lsr
+        clc
+        ADCL YSK
+        tax
+        LDALX su_p
+        and #$00FF
+        tay
+        LDALX su_s
+        and #$00FF
+        plx
+        STALX YSS
+        tya
+        STALX YSV
+        inx
+        inx
+        cpx #162
+        bcc @c
+        ldx #0                  ; Ziffern 1..9 mischen
+@p:     txa
+        lsr
+        STALX YSP
+        inx
+        inx
+        cpx #20
+        bcc @p
+        lda #9
+        STAL YSK
+@ps:    LDAL YSK
+        jsr su_rn
+        inc a
+        asl
+        tay
+        LDAL YSK
+        asl
+        tax
+        LDALX YSP
+        pha
+        tyx
+        LDALX YSP
+        STAL YST
+        pla
+        STALX YSP
+        LDAL YSK
+        asl
+        tax
+        LDAL YST
+        STALX YSP
+        LDAL YSK
+        dec a
+        STAL YSK
+        cmp #2
+        bcs @ps
+        ldx #0
+@m:     phx
+        LDALX YSV
+        asl
+        tax
+        LDALX YSP
+        plx
+        STALX YSV
+        phx
+        LDALX YSS
+        asl
+        tax
+        LDALX YSP
+        plx
+        STALX YSS
+        inx
+        inx
+        cpx #162
+        bcc @m
+        lda #12                 ; Zeilen und Spalten in ihren Bloecken tauschen
+        STAL YSK
+@t:     lda #3
+        jsr su_rn
+        STAL YST
+        asl
+        clc
+        ADCL YST                ; Block * 3
+        pha
+        lda #3
+        jsr su_rn
+        clc
+        adc 1,s
+        STAL YSI
+        lda #3
+        jsr su_rn
+        clc
+        adc 1,s
+        STAL YSJ
+        pla
+        LDAL YSK
+        and #1
+        bne @col
+        LDAL YSI                ; Zeilen YSI, YSJ
+        ldx #9
+        CALL gmul
+        STAL YSI
+        LDAL YSJ
+        ldx #9
+        CALL gmul
+        STAL YSJ
+        lda #9
+        STAL YSC
+@tr:    jsr su_sw
+        LDAL YSI
+        inc a
+        STAL YSI
+        LDAL YSJ
+        inc a
+        STAL YSJ
+        LDAL YSC
+        dec a
+        STAL YSC
+        bne @tr
+        bra @tn
+@col:   lda #9                  ; Spalten YSI, YSJ
+        STAL YSC
+@tc:    jsr su_sw
+        LDAL YSI
+        clc
+        adc #9
+        STAL YSI
+        LDAL YSJ
+        clc
+        adc #9
+        STAL YSJ
+        LDAL YSC
+        dec a
+        STAL YSC
+        bne @tc
+@tn:    LDAL YSK
+        dec a
+        STAL YSK
+        beq *+5
+        jmp @t
+        ldx #0
+@g:     LDALX YSV
+        beq *+5
+        lda #1
+        STALX YSG
+        inx
+        inx
+        cpx #162
+        bcc @g
+        lda #0
+        STAL YSUD
+        STAL YSUM
+        lda #40
+        STAL YSUSEL
+        rts
+; Feld YSK -> RX..RH (12 x 12)
+su_rect:
+        LDAL YSK
+        ldx #9
+        CALL gdiv
+        pha                     ; Zeile
+        lda GMR
+        pha
+        ldx #13
+        CALL gmul
+        STAL YST
+        pla
+        ldx #3
+        CALL gdiv
+        lda GMC
+        clc
+        ADCL YST
+        clc
+        adc #SU_X+1
+        sta RX
+        lda 1,s
+        ldx #13
+        CALL gmul
+        STAL YST
+        pla
+        ldx #3
+        CALL gdiv
+        lda GMC
+        clc
+        ADCL YST
+        clc
+        adc #SU_Y+1
+        sta RY
+        lda #12
+        sta RW
+        sta RH
+        rts
+su_click:
+        lda #0
+        STAL YSK
+@l:     jsr su_rect
+        CALL inrect
+        bcs @hit
+        LDAL YSK
+        inc a
+        STAL YSK
+        cmp #81
+        bcc @l
+        rts
+@hit:   LDAL YSK
+        STAL YSUSEL
+        CALL redraw_win
+        rts
+su_key: jsr u12_esc
+        bcc *+3
+        rts
+        lda KEYC
+        and #$00FF
+        cmp #$08
+        bne @k1
+        LDAL YSUSEL
+        beq @r
+        dec a
+        bra @sel
+@k1:    cmp #$15
+        bne @k2
+        LDAL YSUSEL
+        cmp #80
+        bcs @r
+        inc a
+        bra @sel
+@k2:    cmp #$0B
+        bne @k3
+        LDAL YSUSEL
+        cmp #9
+        bcc @r
+        sbc #9
+        bra @sel
+@k3:    cmp #$0A
+        bne @k4
+        LDAL YSUSEL
+        cmp #72
+        bcs @r
+        adc #9
+@sel:   STAL YSUSEL
+@rd:    CALL redraw_win
+@r:     rts
+@k4:    cmp #' '
+        bne *+5
+        lda #'0'
+        cmp #'0'
+        bcc @k5
+        cmp #'9'+1
+        bcs @k5
+        sec
+        sbc #'0'
+        pha
+        LDAL YSUSEL
+        asl
+        tax
+        LDALX YSG
+        beq @set
+        pla
+        rts
+@set:   pla
+        STALX YSV
+        LDAL YSUM
+        inc a
+        STAL YSUM
+        ldx #0                  ; fertig?
+@ch:    LDALX YSV
+        CMPLX YSS
+        bne @rd
+        inx
+        inx
+        cpx #162
+        bcc @ch
+        lda #2
+        STAL YSUD
+        bra @rd
+@k5:    and #$00DF
+        cmp #'N'
+        bne @r
+        jsr su_new
+        bra @rd
+su_draw:
+        lda #SU_W
+        ldx #SU_H
+        jsr yC_bg
+        lda #SU_X
+        sta RX
+        lda #SU_Y
+        sta RY
+        lda #120
+        sta RW
+        sta RH
+        lda #BLACK
+        jsr yC_fill
+        lda #0
+        STAL YSK
+@c:     jsr su_rect
+        LDAL YSK
+        CMPL YSUSEL
+        bne @n1
+        lda #YELLOW
+        bra @f
+@n1:    asl
+        tax
+        LDALX YSG
+        beq @n2
+        lda #GRAY
+        bra @f
+@n2:    lda #WHITE
+@f:     jsr yC_fill
+        LDAL YSK
+        asl
+        tax
+        LDALX YSV
+        beq @nx
+        pha
+        jsr uC_clr
+        pla
+        clc
+        adc #'0'
+        jsr uC_ch
+        lda RY
+        clc
+        adc #2
+        sta SY
+        LDAL YSK
+        asl
+        tax
+        LDALX YSG
+        bne @bk
+        LDALX YSV
+        CMPLX YSS
+        beq @own
+        lda #7
+        bra @tc
+@own:   lda #NAVY
+        bra @tc
+@bk:    lda #BLACK
+@tc:    CALL setcolor
+        lda RX
+        clc
+        adc #6
+        jsr uC_ctr
+@nx:    LDAL YSK
+        inc a
+        STAL YSK
+        cmp #81
+        bcs *+5
+        jmp @c
+        lda #WX+8
+        sta SX
+        lda #SU_Y+124
+        sta SY
+        jsr uC_clr
+        LDAL YSUD
+        beq @h
+        lda #su_ok
+        ldx #su_ok_en
+        bra @s
+@h:     lda #su_hlp
+        ldx #su_hlp_en
+@s:     jsr uC_sl
+        lda #BLACK
+        CALL setcolor
+        jmp uC_draw
+xf_ui_sud:
+        jsr su_open
+        rtl
+
+; ================================================================
+; 2.4.12: Breakout (Art 81). Schlaeger mit der Maus oder den Pfeiltasten,
+; Leertaste: los / Pause. 50 Steine, drei Kugeln; ist die Wand weg, kommt eine
+; neue und es wird schneller. Feld 160 x 118.
+; ================================================================
+BOKIND = 81
+BO_W   = 176
+BO_H   = 156
+BO_X   = WX+8
+BO_Y   = WY+17
+BOB:    .res 100                ; Steine (1 = da)
+BOX:    .word 0                 ; Kugel (4 x 4)
+BOY:    .word 0
+BOVX:   .word 0
+BOVY:   .word 0
+BOP:    .word 66                ; Schlaeger (28 breit)
+BOL:    .word 3
+BOSC:   .word 0
+BOST:   .word 0                 ; 0 bereit, 1 laeuft, 2 Pause, 3 aus
+BOT:    .word 0
+BOIV:   .word 3
+BON:    .word 0
+BOK:    .word 0
+BOC:    .word 0
+bo_rc:  .byte 7,6,9,10,13
+BOLV:   .word 0
+BOR:    .word 0
+BOM:    .word 0
+bo_pt:  .word $3FF,$3FF,$3FF,$3FF,$3FF, $155,$2AA,$155,$2AA,$155, $030,$078,$0FC,$1FE,$3FF, $333,$333,$333,$333,$333
+bo_open:
+        jsr bo_new
+        lda #BOKIND
+        ldx #BO_W
+        ldy #BO_H
+        jmp yC_open
+bo_new: lda #0
+        STAL BOSC
+        STAL BOST
+        STAL BOLV
+        lda #3
+        STAL BOL
+        STAL BOIV
+; 2.4.12: vier Muster im Wechsel (BOLV), je Zeile zehn Bits
+bo_wall:
+        lda #0
+        STAL BON
+        STAL BOR
+        ldx #0
+@r:     phx
+        LDAL BOLV
+        and #3
+        STAL BOM
+        asl
+        asl
+        clc
+        ADCL BOM
+        clc
+        ADCL BOR
+        asl
+        tax
+        LDALX bo_pt
+        STAL BOM
+        plx
+        ldy #10
+@c:     LDAL BOM
+        lsr
+        STAL BOM
+        lda #0
+        rol
+        STALX BOB
+        beq @n
+        LDAL BON
+        inc a
+        STAL BON
+@n:     inx
+        inx
+        dey
+        bne @c
+        LDAL BOR
+        inc a
+        STAL BOR
+        cmp #5
+        bcc @r
+; Kugel auf den Schlaeger
+bo_ball:
+        LDAL BOP
+        clc
+        adc #12
+        STAL BOX
+        lda #104
+        STAL BOY
+        lda #2
+        STAL BOVX
+        lda #$FFFD
+        STAL BOVY
+        rts
+; ein Schritt
+bo_step:
+        LDAL BOX
+        clc
+        ADCL BOVX
+        bmi @lx
+        cmp #157
+        bcc @xo
+        lda #156
+        bra @rx
+@lx:    lda #0
+@rx:    pha
+        LDAL BOVX
+        eor #$FFFF
+        inc a
+        STAL BOVX
+        pla
+@xo:    STAL BOX
+        LDAL BOY
+        clc
+        ADCL BOVY
+        bpl @yo
+        lda #0
+        pha
+        LDAL BOVY
+        eor #$FFFF
+        inc a
+        STAL BOVY
+        pla
+@yo:    STAL BOY
+        cmp #8                  ; Stein unter der Kugelmitte?
+        bcs *+5
+        jmp @pad
+        cmp #46
+        bcc *+5
+        jmp @pad
+        sec
+        sbc #6                  ; (Mitte: y + 2 - 8)
+        lsr
+        lsr
+        lsr
+        cmp #5
+        bcs @pad
+        STAL BOK
+        asl
+        asl
+        clc
+        ADCL BOK                ; Zeile * 5
+        asl                     ; * 10
+        STAL BOK
+        LDAL BOX
+        inc a
+        inc a
+        lsr
+        lsr
+        lsr
+        lsr
+        cmp #10
+        bcs @pad
+        clc
+        ADCL BOK
+        asl
+        tax
+        LDALX BOB
+        beq @pad
+        lda #0
+        STALX BOB
+        LDAL BOVY
+        eor #$FFFF
+        inc a
+        STAL BOVY
+        LDAL BOSC
+        clc
+        adc #10
+        STAL BOSC
+        LDAL BON
+        dec a
+        STAL BON
+        bne @r
+        LDAL BOIV               ; Wand weg: neue, schneller
+        cmp #2
+        bcc *+7
+        dec a
+        STAL BOIV
+        LDAL BOLV
+        inc a
+        STAL BOLV
+        jsr bo_wall
+        lda #0
+        STAL BOST
+@r:     rts
+@pad:   LDAL BOVY
+        bmi @r
+        LDAL BOY
+        cmp #105
+        bcc @r
+        cmp #112
+        bcs @lost
+        LDAL BOX
+        clc
+        adc #4
+        CMPL BOP
+        bcc @r2
+        LDAL BOP
+        clc
+        adc #28
+        CMPL BOX
+        bcc @r2
+        beq @r2
+        lda #$FFFD              ; getroffen: hoch, Richtung nach Trefferstelle
+        STAL BOVY
+        LDAL BOX
+        clc
+        adc #2
+        sec
+        SBCL BOP
+        cmp #9
+        bcs @m
+        lda #$FFFD
+        bra @sx
+@m:     cmp #19
+        bcc @r2
+        lda #3
+@sx:    STAL BOVX
+@r2:    rts
+@lost:  LDAL BOY
+        cmp #118
+        bcc @r2
+        LDAL BOL
+        dec a
+        STAL BOL
+        bne @again
+        lda #3
+        STAL BOST
+        rts
+@again: lda #0
+        STAL BOST
+        jmp bo_ball
+bo_tick:
+        lda WIN
+        cmp #BOKIND
+        beq @top
+        LDAL BOST               ; nicht vorn: Pause
+        cmp #1
+        bne @r
+        lda #2
+        STAL BOST
+@r:     rts
+@top:   lda VTON
+        ora SHUT
+        ora MENU
+        bne @r
+        lda #BOKIND             ; Schlaeger folgt der Maus (wenn sie sich bewegt hat)
+        jsr yC_find
+        bcc @nm
+        lda MX
+        CMPL BOC
+        beq @nm
+        STAL BOC
+        sec
+        ldy #2
+        sbc (PB),y
+        sec
+        sbc #8+14
+        bpl *+5
+        lda #0
+        cmp #133
+        bcc *+5
+        lda #132
+        STAL BOP
+        LDAL BOST
+        cmp #1
+        beq @nm
+        cmp #3
+        beq @nm
+        jsr bo_ball             ; (Kugel liegt auf dem Schlaeger)
+        CALL redraw_win
+@nm:    LDAL BOST
+        cmp #1
+        bne @r
+        jsr dx_tick
+        pha
+        sec
+        SBCL BOT
+        tax
+        pla
+        txa
+        CMPL BOIV
+        bcc @r
+        STAL BOT
+        jsr bo_step
+        CALL redraw_win
+        rts
+bo_key: jsr u12_esc
+        bcc *+3
+        rts
+        lda KEYC
+        and #$00FF
+        cmp #' '
+        bne @k1
+        LDAL BOST
+        cmp #3
+        bne @sp
+        jsr bo_new
+        bra @rd
+@sp:    cmp #1
+        beq @pa
+        lda #1
+        bra @ss
+@pa:    lda #2
+@ss:    STAL BOST
+        jsr dx_tick
+        STAL BOT
+        bra @rd
+@k1:    cmp #$08
+        bne @k2
+        LDAL BOP
+        sec
+        sbc #10
+        bpl @sp2
+        lda #0
+        bra @sp2
+@k2:    cmp #$15
+        bne @k3
+        LDAL BOP
+        clc
+        adc #10
+        cmp #133
+        bcc @sp2
+        lda #132
+@sp2:   STAL BOP
+        LDAL BOST
+        cmp #1
+        beq @rd
+        cmp #3
+        beq @rd
+        jsr bo_ball
+        bra @rd
+@k3:    and #$00DF
+        cmp #'N'
+        bne @r
+        jsr bo_new
+@rd:    CALL redraw_win
+@r:     rts
+bo_click:
+        rts
+bo_draw:
+        lda #BO_W
+        ldx #BO_H
+        jsr yC_bg
+        lda #BO_X
+        sta RX
+        lda #BO_Y
+        sta RY
+        lda #160
+        sta RW
+        lda #118
+        sta RH
+        lda #BLACK
+        jsr yC_fill
+        lda #0
+        STAL BOK
+@b:     LDAL BOK
+        asl
+        tax
+        LDALX BOB
+        beq @nb
+        LDAL BOK
+        ldx #10
+        CALL gdiv
+        pha
+        lda GMR
+        asl
+        asl
+        asl
+        asl
+        clc
+        adc #BO_X
+        sta RX
+        lda 1,s
+        asl
+        asl
+        asl
+        clc
+        adc #BO_Y+8
+        sta RY
+        lda #15
+        sta RW
+        lda #7
+        sta RH
+        pla
+        tax
+        LDALX bo_rc
+        and #$00FF
+        jsr yC_fill
+@nb:    LDAL BOK
+        inc a
+        STAL BOK
+        cmp #50
+        bcc @b
+        LDAL BOP
+        clc
+        adc #BO_X
+        sta RX
+        lda #BO_Y+108
+        sta RY
+        lda #28
+        sta RW
+        lda #4
+        sta RH
+        lda #WHITE
+        jsr yC_fill
+        LDAL BOX
+        clc
+        adc #BO_X
+        sta RX
+        LDAL BOY
+        clc
+        adc #BO_Y
+        sta RY
+        lda #4
+        sta RW
+        sta RH
+        lda #YELLOW
+        jsr yC_fill
+        lda #WX+8
+        sta SX
+        lda #BO_Y+122
+        sta SY
+        jsr uC_clr
+        lda #sn_p
+        ldx #sn_p_en
+        jsr uC_sl
+        LDAL BOSC
+        ldx #1
+        jsr uC_num
+        lda #bo_l
+        ldx #bo_l_en
+        jsr uC_sl
+        LDAL BOL
+        ldx #1
+        jsr uC_num
+        lda #' '
+        jsr uC_ch
+        lda #' '
+        jsr uC_ch
+        LDAL BOST
+        asl
+        tax
+        LDALX bo_std
+        pha
+        LDALX bo_ste
+        tax
+        pla
+        jsr uC_sl
+        lda #BLACK
+        CALL setcolor
+        jmp uC_draw
+bo_std: .addr bo_s0, bo_s1, bo_s2, bo_s3
+bo_ste: .addr bo_s0_en, bo_s1_en, bo_s2_en, bo_s3_en
+xf_ui_bo:
+        jsr bo_open
+        rtl
+
+; ================================================================
+; 2.4.12: Umrechner (Art 83, CUW = 0). Eine Zahl (bis 9999,99; fuer Temperatur auch
+; negativ) eintippen - zwoelf Umrechnungen stehen sofort da. Tasten: Ziffern,
+; Komma oder Punkt, - Vorzeichen, Ruecktaste, C loescht.
+; Gerechnet wird in Hundertsteln: Ergebnis = (Ganze * F + Hundertstel * F / 100) / 100,
+; F = Faktor * 10000.
+; ================================================================
+VQW:    .word 1                 ; Ganze
+VQF:    .word 0                 ; Hundertstel
+VQDP:   .word 0                 ; 0 kein Komma, 1 Komma, 2 eine Stelle, 3 zwei
+VQNG:   .word 0
+VQP:    .res 4                  ; 32-Bit-Rechenwert
+VQR:    .word 0
+VQD:    .word 0
+VQS:    .word 0                 ; Vorzeichen des Ergebnisses
+VQI:    .word 0
+VQC:    .word 0
+uw_fac: .word 6214, 16093, 32808, 3048, 3937, 25400, 22046, 4536, 2642, 37854
+uw_ln:  .addr uw_l0, uw_l1, uw_l2, uw_l3, uw_l4, uw_l5, uw_l6, uw_l7, uw_l8, uw_l9, uw_l10, uw_l11
+uw_lne: .addr uw_l0_en, uw_l1_en, uw_l2_en, uw_l3_en, uw_l4_en, uw_l5_en, uw_l6_en, uw_l7_en, uw_l8_en, uw_l9_en, uw_l10_en, uw_l11_en
+uv_open:
+        lda #0
+        STAL CUW
+        lda #UWKIND
+        ldx #200
+        ldy #172
+        jmp yC_open
+; VQP (32 Bit) / A -> VQP, Rest VQR
+uw_div: STAL VQD
+        lda #0
+        STAL VQR
+        ldx #32
+@l:     LDAL VQP
+        asl
+        STAL VQP
+        LDAL VQP+2
+        rol
+        STAL VQP+2
+        LDAL VQR
+        rol
+        STAL VQR
+        CMPL VQD
+        bcc @n
+        SBCL VQD
+        STAL VQR
+        LDAL VQP
+        ora #1
+        STAL VQP
+@n:     dex
+        bne @l
+        rts
+; VQP als Zahl mit zwei Nachkommastellen in den Text (Vorzeichen VQS)
+uw_fmt: LDAL VQS
+        beq @p
+        LDAL VQP
+        ORAL VQP+2
+        beq @p
+        lda #'-'
+        jsr uC_ch
+@p:     lda #0
+        STAL VQC
+@d:     lda #10
+        jsr uw_div
+        LDAL VQR
+        pha
+        LDAL VQC
+        inc a
+        STAL VQC
+        cmp #3
+        bcc @d
+        LDAL VQP
+        ORAL VQP+2
+        bne @d
+@o:     pla
+        clc
+        adc #'0'
+        jsr uC_ch
+        LDAL VQC
+        dec a
+        STAL VQC
+        beq @r
+        cmp #2
+        bne @o
+        lda #','
+        jsr uC_ch
+        bra @o
+@r:     rts
+; Eingabe als Hundertstel -> VQP
+uw_val: LDAL VQW
+        STAL DXZA
+        lda #100
+        STAL DXZB
+        jsr dx_mul
+        LDAL DXZP
+        clc
+        ADCL VQF
+        STAL VQP
+        LDAL DXZP+2
+        adc #0
+        STAL VQP+2
+        rts
+; Zeile VQI ausrechnen -> VQP, VQS
+uw_calc:
+        lda #0
+        STAL VQS
+        LDAL VQI
+        cmp #10
+        bcs @temp
+        asl
+        tax
+        LDALX uw_fac
+        STAL VQC
+        LDAL VQF                ; Hundertstel * F / 100
+        STAL DXZA
+        LDAL VQC
+        STAL DXZB
+        jsr dx_mul
+        LDAL DXZP
+        STAL VQP
+        LDAL DXZP+2
+        STAL VQP+2
+        lda #100
+        jsr uw_div
+        LDAL VQW                ; + Ganze * F
+        STAL DXZA
+        LDAL VQC
+        STAL DXZB
+        jsr dx_mul
+        LDAL VQP
+        clc
+        ADCL DXZP
+        STAL VQP
+        LDAL VQP+2
+        ADCL DXZP+2
+        STAL VQP+2
+        LDAL VQP                ; runden, / 100
+        clc
+        adc #50
+        STAL VQP
+        LDAL VQP+2
+        adc #0
+        STAL VQP+2
+        lda #100
+        jmp uw_div
+@temp:  bne @fc
+        jsr uw_val              ; Grad C in Grad F: * 9 / 5 + 32
+        jsr uw_x9
+        lda #5
+        jsr uw_div
+        LDAL VQNG
+        bne @cn
+@add:   LDAL VQP
+        clc
+        adc #3200
+        STAL VQP
+        LDAL VQP+2
+        adc #0
+        STAL VQP+2
+        rts
+@cn:    LDAL VQP+2              ; 3200 - m
+        bne @big
+        LDAL VQP
+        cmp #3201
+        bcs @big
+        lda #3200
+        sec
+        SBCL VQP
+        STAL VQP
+        rts
+@big:   lda #1
+        STAL VQS
+@sub:   LDAL VQP
+        sec
+        sbc #3200
+        STAL VQP
+        LDAL VQP+2
+        sbc #0
+        STAL VQP+2
+        rts
+@fc:    jsr uw_val              ; Grad F in Grad C: (x - 32) * 5 / 9
+        LDAL VQNG
+        beq @fp
+        lda #1
+        STAL VQS
+        jsr @add
+        bra @x5
+@fp:    LDAL VQP+2
+        bne @fb
+        LDAL VQP
+        cmp #3200
+        bcs @fb
+        lda #1
+        STAL VQS
+        lda #3200
+        sec
+        SBCL VQP
+        STAL VQP
+        bra @x5
+@fb:    jsr @sub
+@x5:    LDAL VQP                ; * 5
+        STAL DXZP
+        LDAL VQP+2
+        STAL DXZP+2
+        LDAL VQP
+        asl
+        STAL VQP
+        LDAL VQP+2
+        rol
+        STAL VQP+2
+        LDAL VQP
+        asl
+        STAL VQP
+        LDAL VQP+2
+        rol
+        STAL VQP+2
+        LDAL VQP
+        clc
+        ADCL DXZP
+        STAL VQP
+        LDAL VQP+2
+        ADCL DXZP+2
+        STAL VQP+2
+        LDAL VQP
+        clc
+        adc #4
+        STAL VQP
+        LDAL VQP+2
+        adc #0
+        STAL VQP+2
+        lda #9
+        jmp uw_div
+; VQP * 9
+uw_x9:  LDAL VQP
+        STAL DXZP
+        LDAL VQP+2
+        STAL DXZP+2
+        ldx #3
+@s:     LDAL VQP
+        asl
+        STAL VQP
+        LDAL VQP+2
+        rol
+        STAL VQP+2
+        dex
+        bne @s
+        LDAL VQP
+        clc
+        ADCL DXZP
+        STAL VQP
+        LDAL VQP+2
+        ADCL DXZP+2
+        STAL VQP+2
+        rts
+uv_key: jsr u12_esc
+        bcc *+3
+        rts
+        lda KEYC
+        and #$00FF
+        cmp #'0'
+        bcs *+5
+        jmp @n1
+        cmp #'9'+1
+        bcc *+5
+        jmp @n1
+        sec
+        sbc #'0'
+        STAL VQC
+        LDAL VQDP
+        bne @dec
+        LDAL VQW
+        cmp #1000
+        bcc *+5
+        jmp @r
+        STAL DXZA
+        lda #10
+        STAL DXZB
+        jsr dx_mul
+        LDAL DXZP
+        clc
+        ADCL VQC
+        STAL VQW
+        brl @rd
+@dec:   cmp #1
+        bne @d2
+        LDAL VQC
+        STAL DXZA
+        lda #10
+        STAL DXZB
+        jsr dx_mul
+        LDAL DXZP
+        STAL VQF
+        lda #2
+        STAL VQDP
+        brl @rd
+@d2:    cmp #2
+        beq *+5
+        jmp @r
+        LDAL VQF
+        clc
+        ADCL VQC
+        STAL VQF
+        lda #3
+        STAL VQDP
+        brl @rd
+@n1:    cmp #','
+        beq @cm
+        cmp #'.'
+        bne @n2
+@cm:    LDAL VQDP
+        beq *+5
+        jmp @r
+        lda #1
+        STAL VQDP
+        brl @rd
+@n2:    cmp #'-'
+        bne @n3
+        LDAL VQNG
+        eor #1
+        STAL VQNG
+        brl @rd
+@n3:    cmp #$7F
+        beq @bs
+        cmp #$08
+        bne @n4
+@bs:    LDAL VQDP
+        beq @bw
+        dec a
+        STAL VQDP
+        cmp #2
+        bne @b1
+        LDAL VQF                ; zweite Stelle weg
+        STAL DXZP
+        lda #0
+        STAL DXZP+2
+        lda #10
+        STAL DXZD
+        jsr dx_div
+        STAL DXZA
+        lda #10
+        STAL DXZB
+        jsr dx_mul
+        LDAL DXZP
+        STAL VQF
+        bra @rd
+@b1:    lda #0
+        STAL VQF
+        bra @rd
+@bw:    LDAL VQW
+        STAL DXZP
+        lda #0
+        STAL DXZP+2
+        lda #10
+        STAL DXZD
+        jsr dx_div
+        STAL VQW
+        bra @rd
+@n4:    and #$00DF
+        cmp #'C'
+        bne @r
+        lda #0
+        STAL VQW
+        STAL VQF
+        STAL VQDP
+        STAL VQNG
+@rd:    CALL redraw_win
+@r:     rts
+uv_draw:
+        lda #200
+        ldx #172
+        jsr yC_bg
+        lda #WX+8
+        sta RX
+        lda #WY+18
+        sta RY
+        lda #184
+        sta RW
+        lda #13
+        sta RH
+        lda #WHITE
+        jsr yC_fill
+        lda #WX+12
+        sta SX
+        lda #WY+21
+        sta SY
+        jsr uC_clr
+        LDAL VQNG
+        beq @pv
+        lda #'-'
+        jsr uC_ch
+@pv:    LDAL VQW
+        ldx #1
+        jsr uC_num
+        LDAL VQDP
+        beq @dr
+        lda #','
+        jsr uC_ch
+        LDAL VQDP
+        cmp #2
+        bcc @dr
+        beq @one
+        LDAL VQF
+        ldx #2
+        jsr uC_num
+        bra @dr
+@one:   LDAL VQF
+        STAL DXZP
+        lda #0
+        STAL DXZP+2
+        lda #10
+        STAL DXZD
+        jsr dx_div
+        ldx #1
+        jsr uC_num
+@dr:    lda #'_'
+        jsr uC_ch
+        lda #BLACK
+        CALL setcolor
+        jsr uC_draw
+        lda #0
+        STAL VQI
+@l:     lda #WX+10
+        sta SX
+        LDAL VQI
+        ldx #10
+        CALL gmul
+        clc
+        adc #WY+36
+        sta SY
+        jsr uC_clr
+        LDAL VQI
+        asl
+        tax
+        LDALX uw_ln
+        pha
+        LDALX uw_lne
+        tax
+        pla
+        jsr uC_sl
+        lda #BLACK
+        CALL setcolor
+        jsr uC_draw
+        lda #WX+134
+        sta SX
+        jsr uC_clr
+        jsr uw_calc
+        jsr uw_fmt
+        lda #NAVY
+        CALL setcolor
+        jsr uC_draw
+        LDAL VQI
+        inc a
+        STAL VQI
+        cmp #12
+        bcs *+5
+        jmp @l
+        lda #WX+10
+        sta SX
+        lda #WY+158
+        sta SY
+        jsr uC_clr
+        lda #uw_hlp
+        ldx #uw_hlp_en
+        jsr uC_sl
+        lda #DKGRAY
+        CALL setcolor
+        jmp uC_draw
+xf_ui_uv:
+        jsr uv_open
+        rtl
+
+; ================================================================
+; 2.4.12: Adressbuch (Art 82). Bis zu 24 Eintraege mit Name, Telefon, E-Mail in
+; *:System:ADRESSEN.DAT. Pfeile oder Klick waehlen; N neu, Return bearbeiten
+; (Tab = naechstes Feld, Return = fertig), Entf zweimal = loeschen.
+; Eintrag: 80 Bytes - Name (Laenge + 25), Telefon ab 26 (Laenge + 21), E-Mail ab 48 (Laenge + 31).
+; ================================================================
+ABKIND = 82
+AB_W   = 240
+AB_H   = 160
+AB_MAX = 48                     ; 2.4.12: 48 statt 24 Eintraege
+ABN:    .word 0
+ABD:    .res AB_MAX*80
+ABL:    .word 0                 ; geladen
+ABS:    .word 0                 ; gewaehlt
+ABE:    .word 0                 ; 1 = wird bearbeitet
+ABF:    .word 0                 ; Feld 0..2
+ABDL:   .word 0                 ; 1 = Entf einmal gedrueckt
+ABI:    .word 0
+ABO:    .word 0
+ABT:    .word 0
+ABT2:   .word 0
+ABVT:   .word 0
+ab_fo:  .word 0, 26, 48
+ab_fm:  .word 25, 21, 31
+ab_ft:  .addr ab_f0, ab_f1, ab_f2
+ab_fte: .addr ab_f0_en, ab_f1_en, ab_f2_en
+abpath: .word 21
+        .byte "*:System:ADRESSEN.DAT"
+ab_set: lda #abpath
+        STAL CFP
+        lda #ABN
+        STAL CFB
+        lda #AB_MAX*80+2
+        STAL CFL
+        rts
+ab_load:
+        LDAL ABL
+        beq *+3
+        rts
+        lda #1
+        STAL ABL
+        jsr ab_set
+        jsr cf_load
+        LDAL ABN
+        cmp #AB_MAX+1
+        bcc @r
+        lda #0
+        STAL ABN
+@r:     rts
+ab_save:
+        jsr ab_set
+        jmp cf_save
+ab_open:
+        jsr ab_load
+        lda #0
+        STAL ABE
+        STAL ABDL
+        lda #ABKIND
+        ldx #AB_W
+        ldy #AB_H
+        jmp yC_open
+; X = Anfang von Feld ABF des Eintrags A
+ab_ptr: ldx #80
+        CALL gmul
+        STAL ABO
+        LDAL ABF
+        asl
+        tax
+        LDALX ab_fo
+        clc
+        ADCL ABO
+        tax
+        rts
+; Feld (X = Anfang) an den Text haengen
+ab_app: LDALX ABD
+        and #$00FF
+        STAL ABT
+@l:     LDAL ABT
+        beq @r
+        inx
+        phx
+        LDALX ABD
+        jsr uC_ch
+        plx
+        LDAL ABT
+        dec a
+        STAL ABT
+        bra @l
+@r:     rts
+ab_key: lda KEYC
+        and #$00FF
+        STAL ABI
+        LDAL ABE
+        beq *+5
+        jmp @edit
+        jsr u12_esc
+        bcc *+3
+        rts
+        LDAL ABI
+        cmp #$7F
+        bne *+5
+        jmp @del
+        pha
+        lda #0
+        STAL ABDL
+        pla
+        cmp #$0B
+        bne @k1
+        LDAL ABS
+        bne *+5
+        jmp @r0
+        dec a
+        STAL ABS
+        jmp @rd
+@k1:    cmp #$0A
+        bne @k2
+        LDAL ABS
+        inc a
+        CMPL ABN
+        bcc *+5
+        jmp @r0
+        STAL ABS
+        jmp @rd
+@k2:    cmp #$0D
+        bne @k3
+        LDAL ABN
+        beq @r0
+        bra @ed
+@k3:    and #$00DF
+        cmp #'M'                ; 2.4.12: E-Mail an den Eintrag schreiben
+        bne @k4
+        LDAL ABN
+        beq @r0
+        LDAL ABS
+        ldx #80
+        CALL gmul
+        tax
+        LDALX ABD+48
+        and #$00FF
+        beq @r0
+        lda #3
+        STAL MRGO
+        rts
+@k4:    cmp #'N'
+        bne @r0
+        LDAL ABN
+        cmp #AB_MAX
+        bcs @r0
+        STAL ABS
+        inc a
+        STAL ABN
+        LDAL ABS                ; leeren
+        ldx #80
+        CALL gmul
+        tax
+        ldy #40
+        lda #0
+@z:     STALX ABD
+        inx
+        inx
+        dey
+        bne @z
+@ed:    lda #1
+        STAL ABE
+        lda #0
+        STAL ABF
+        jmp @rd
+@r0:    rts
+@del:   LDAL ABN
+        beq @r0
+        LDAL ABDL
+        bne @d2
+        lda #1
+        STAL ABDL
+        jmp @rd
+@d2:    lda #0
+        STAL ABDL
+        LDAL ABS                ; die folgenden nachruecken
+        ldx #80
+        CALL gmul
+        tax
+@mv:    cpx #(AB_MAX-1)*80
+        bcs @me
+        LDALX ABD+80
+        STALX ABD
+        inx
+        inx
+        bra @mv
+@me:    LDAL ABN
+        dec a
+        STAL ABN
+        CMPL ABS
+        beq *+4
+        bcs @sv
+        LDAL ABS
+        beq @sv
+        dec a
+        STAL ABS
+@sv:    jsr ab_save
+        jmp @rd
+@edit:  LDAL ABI
+        cmp #$1B
+        bne *+5
+        jmp @done
+        cmp #$0D                ; Return: naechstes Feld, nach dem letzten fertig
+        bne @e0
+        LDAL ABF
+        cmp #2
+        bcc *+5
+        jmp @done
+        inc a
+        STAL ABF
+        jmp @rd
+@e0:    cmp #$0A                ; Pfeile: Feld wechseln
+        bne @e0b
+        LDAL ABF
+        inc a
+        cmp #3
+        bcc *+5
+        lda #0
+        STAL ABF
+        jmp @rd
+@e0b:   cmp #$0B
+        bne @e1
+        LDAL ABF
+        bne *+5
+        lda #3
+        dec a
+        STAL ABF
+        jmp @rd
+@e1:    cmp #$7F
+        beq @bs
+        cmp #$08
+        bne @e2
+@bs:    LDAL ABS
+        jsr ab_ptr
+        LDALX ABD
+        and #$00FF
+        beq @r
+        sep #$20
+        dec a
+        STALX ABD
+        rep #$20
+        bra @rd
+@e2:    cmp #$20
+        bcc @r
+        LDAL ABS
+        jsr ab_ptr
+        LDAL ABF
+        asl
+        tay
+        LDALX ABD
+        and #$00FF
+        STAL ABT
+        phx
+        tyx
+        LDALX ab_fm
+        plx
+        CMPL ABT
+        bcc @r
+        beq @r
+        sep #$20
+        LDAL ABT
+        inc a
+        STALX ABD
+        rep #$20
+        txa
+        clc
+        ADCL ABT
+        tax
+        sep #$20
+        LDAL ABI
+        STALX ABD+1
+        rep #$20
+        bra @rd
+@done:  lda #0
+        STAL ABE
+        jsr ab_save
+@rd:    CALL redraw_win
+@r:     rts
+ab_click:
+        LDAL ABE
+        bne @r
+        lda #0
+        STAL ABI
+@l:     LDAL ABI
+        CMPL ABN
+        bcs @r
+        jsr ab_row
+        CALL inrect
+        bcs @hit
+        LDAL ABI
+        inc a
+        STAL ABI
+        cmp #12
+        bcc @l
+@r:     rts
+@hit:   LDAL ABI
+        clc
+        ADCL ABTOP
+        STAL ABS
+        lda #0
+        STAL ABDL
+        CALL redraw_win
+        rts
+; Zeile ABI der Liste -> RX..RH
+ab_row: lda #WX+9
+        sta RX
+        LDAL ABI
+        ldx #10
+        CALL gmul
+        clc
+        adc #WY+19
+        sta RY
+        lda #88
+        sta RW
+        lda #10
+        sta RH
+        rts
+ab_draw:
+        lda #AB_W
+        ldx #AB_H
+        jsr yC_bg
+        lda #WX+8
+        sta RX
+        lda #WY+18
+        sta RY
+        lda #90
+        sta RW
+        lda #122
+        sta RH
+        lda #WHITE
+        jsr yC_fill
+        LDAL ABS                ; Ausschnitt: gewaehlte Zeile sichtbar (12 Zeilen)
+        sec
+        sbc #11
+        bpl *+5
+        lda #0
+        STAL ABTOP
+        LDAL ABF                ; (das Feld, das gerade bearbeitet wird, bleibt)
+        STAL ABVT
+        lda #0
+        STAL ABI
+@l:     LDAL ABI
+        clc
+        ADCL ABTOP
+        CMPL ABN
+        bcs @det
+        STAL ABT2
+        jsr ab_row
+        LDAL ABT2
+        CMPL ABS
+        bne @ns
+        lda #NAVY
+        jsr yC_fill
+@ns:    lda RX
+        clc
+        adc #2
+        sta SX
+        lda RY
+        inc a
+        sta SY
+        jsr uC_clr
+        lda #0
+        STAL ABF
+        LDAL ABT2
+        jsr ab_ptr
+        jsr ab_app
+        LDAL ABT2
+        CMPL ABS
+        bne @bk
+        lda #WHITE
+        bra @co
+@bk:    lda #BLACK
+@co:    CALL setcolor
+        jsr uC_draw
+        LDAL ABI
+        inc a
+        STAL ABI
+        cmp #12
+        bcc @l
+@det:   LDAL ABVT
+        STAL ABF
+        LDAL ABN                ; rechts: der gewaehlte Eintrag
+        bne @some
+        lda #WX+106
+        sta SX
+        lda #WY+22
+        sta SY
+        jsr uC_clr
+        lda #ab_none
+        ldx #ab_none_en
+        jsr uC_sl
+        lda #DKGRAY
+        CALL setcolor
+        jsr uC_draw
+        jmp @help
+@some:  LDAL ABF
+        pha
+        lda #0
+        STAL ABI
+@f:     lda #WX+106
+        sta SX
+        LDAL ABI
+        ldx #26
+        CALL gmul
+        clc
+        adc #WY+20
+        sta SY
+        pha
+        jsr uC_clr
+        LDAL ABI
+        asl
+        tax
+        LDALX ab_ft
+        pha
+        LDALX ab_fte
+        tax
+        pla
+        jsr uC_sl
+        lda #DKGRAY
+        CALL setcolor
+        jsr uC_draw
+        lda #WX+106
+        sta SX
+        pla
+        clc
+        adc #10
+        sta SY
+        jsr uC_clr
+        LDAL ABI
+        STAL ABF
+        LDAL ABS
+        jsr ab_ptr
+        jsr ab_app
+        LDAL ABE
+        beq @nc
+        LDAL ABI
+        cmp 1,s
+        bne @nc
+        lda #'_'
+        jsr uC_ch
+@nc:    lda #BLACK
+        CALL setcolor
+        jsr uC_draw
+        LDAL ABI
+        inc a
+        STAL ABI
+        cmp #3
+        bcs *+5
+        jmp @f
+        pla
+        STAL ABF
+@help:  lda #WX+8
+        sta SX
+        lda #WY+145
+        sta SY
+        jsr uC_clr
+        LDAL ABE
+        beq @h1
+        lda #ab_he
+        ldx #ab_he_en
+        bra @hs
+@h1:    LDAL ABDL
+        beq @h2
+        lda #ab_hd
+        ldx #ab_hd_en
+        bra @hs
+@h2:    lda #ab_hl
+        ldx #ab_hl_en
+@hs:    jsr uC_sl
+        lda #BLACK
+        CALL setcolor
+        jmp uC_draw
+ABTOP:  .word 0
+xf_ui_ab:
+        jsr ab_open
+        rtl

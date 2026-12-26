@@ -105,6 +105,25 @@ for k in range(80):
     far('xf_mu_tick'); run(cpu, 40000)
 check(nt[0] - t0 >= 40, 'ohne Interrupt nach 0,5 s weiter per Abfrage: %d Takte in 80/60 s' % (nt[0] - t0))
 cpu.hb = hb
+# 3b) 2.4.11: verspaetete Meldung eines eigenen Oszillators, der nicht (mehr) streamt -
+#     frueher ans Sound Tool weitergereicht ("Unclaimed Sound Interrupt 08FF" am echten Rechner)
+def stirq(a_in):
+    PBR, PC, DBR, S = cpu.PBR, cpu.PC, cpu.DBR, cpu.S
+    _A, _X, _Y, _D = cpu.A, cpu.X, cpu.Y, cpu.D
+    ret = ADDR + lbl['code_end']; cpu.push(ADDR >> 16); cpu.push16((ret - 1) & 0xFFFF)
+    a = 0x380000 + lbl['xf_st_irq']; cpu.PBR = a >> 16; cpu.PC = a & 0xFFFF; cpu.DBR = ADDR >> 16
+    P0 = cpu.getP(); cpu.setP(P0 & ~0x34); cpu.A = a_in
+    run(cpu, 2_000_000, stop_at=ret)
+    c = cpu.getP() & 1
+    cpu.PBR, cpu.PC, cpu.DBR, cpu.S = PBR, PC, DBR, S
+    cpu.A, cpu.X, cpu.Y, cpu.D = _A, _X, _Y, _D; cpu.setP(P0)
+    return c
+o0 = v9('MUO0'); cur['ctl'] = 0
+reg.pop(0xA0 + o0 + 2, None); n0 = cpu.rd16(0x380000 + lbl['STSTALE'])
+check(stirq((o0 + 2) * 2) == 0 and reg.get(0xA0 + o0 + 2, 8) & 8 == 0, 'verspaetete Meldung eines eigenen Oszillators: erledigt, seine Unterbrechung aus (o0 %d)' % o0)
+check(stirq(62) == 0, 'nichts gemeldet ($FF): erledigt')
+check(cpu.rd16(0x380000 + lbl['STSTALE']) == n0 + 2, 'beides gezaehlt')
+check(stirq(((o0 + 20) % 30) * 2) == 1, 'fremder Oszillator: weiter an den alten Einsprung')
 # 4) Beenden meldet den Interrupt ab
 far('xf_mu_down') if False else None
 PBR, PC, DBR, S = cpu.PBR, cpu.PC, cpu.DBR, cpu.S

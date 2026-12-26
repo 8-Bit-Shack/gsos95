@@ -99,6 +99,19 @@ lf, lt = r8('SCLF'), r8('SCLT')
 print('Computer:', chessref.name(lf), chessref.name(lt))
 check(cpu.mem[b + lt] & 8, 'schwarze Figur auf dem Zielfeld')
 render(cpu, '/tmp/chess.png', 3)
+# 2.4.11: Koenig im Schach -> roter Rahmen um sein Feld
+def redcount():
+    n = 0
+    for y in range(200):
+        row = cpu.mem[0xE12000 + y * 160:0xE12000 + y * 160 + 160]
+        n += sum((v >> 4 == 7) + (v & 15 == 7) for v in row)
+    return n
+click(*sqxy(chessref.sq('a1'))); idle(2); r0 = redcount()
+st0 = r8('SCST'); w8('SCST', 2)
+click(*sqxy(chessref.sq('a1'))); idle(2); click(*sqxy(chessref.sq('a1'))); idle(2)
+r1 = redcount(); render(cpu, '/tmp/chess2.png', 3)
+check(r8('SCST') == 2 and r1 - r0 >= 100, 'Schach: roter Rahmen um das Koenigsfeld (%d -> %d rote Punkte)' % (r0, r1))
+w8('SCST', st0); w8('SCSEL', 0xFFFF); click(wx + 200, wy + 8); idle(2)
 # 2.1.92: Zuruecknehmen (Taste U): Grundstellung, Weiss am Zug
 key(ord('u')); idle(2)
 p0 = init = bytes(cpu.mem[b:b + 128])

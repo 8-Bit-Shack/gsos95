@@ -1356,6 +1356,7 @@ redraw_rect:
         lda #1
         sta OFFON
         jsr redraw_core
+        JSLF xf_ui_blbuf        ; 2.4.12: gelbes Schild zuoberst in den Puffer (ui12.inc)
         stz OFFON
         jsr scr_on
         stz SPLSW

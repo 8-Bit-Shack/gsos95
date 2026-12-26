@@ -49,6 +49,9 @@ st_may: LDAL MUSTOFF
         bne @n
         LDAL MUDTOK
         beq @n
+        LDAL MUSTN              ; 2.4.11: nur so viele, wie der Rechner nachfuellen kann
+        CMPL STMAXS
+        bcs @n
         clc
         rts
 @n:     sec
@@ -80,12 +83,15 @@ xf_st_pre:
         dex
         dex
         bpl @cc
-        jsr st_may
-        bcs @r
+        jsr st_cal              ; 2.4.11: Tempo messen -> STMAX
         ldx #0
 @l:     LDALX SALEN
         cmp #32760
         bcc @n
+        phx
+        jsr st_may
+        plx
+        bcs @n                  ; (kein Platz mehr im Budget: wie ohne Streamen verkleinern)
         jsr st_mark
 @n:     inx
         inx
@@ -215,15 +221,13 @@ st_fill:
         LDAL QMST
         tax
         sep #$20
-@l:     lda [PSRC],y
+@l:     lda $E0C03C             ; 2.4.12: erst warten, dann laden (spart je Byte zweimal xba)
+        bmi @l
+        lda [PSRC],y
         eor #$80
         bne @nz
         lda #1
-@nz:    xba
-@b:     lda $E0C03C
-        bmi @b
-        xba
-        sta $E0C03D
+@nz:    sta $E0C03D
         iny
         dex
         bne @l
@@ -274,7 +278,25 @@ xf_st_note:
         bne @st
         sec
         rtl
-@st:    LDALX SALEN             ; (nach dem Laden wieder die Laenge)
+@st:    lda #0                  ; 2.4.11: nicht mehr Kanaele zugleich, als der Rechner schafft
+        STAL QMSN
+        ldx #MU_MC*2-2
+@cn:    LDALX MCHST
+        cmp #1
+        bne @c2
+        LDAL QMSN
+        inc a
+        STAL QMSN
+@c2:    dex
+        dex
+        bpl @cn
+        LDAL QMSN
+        CMPL STMAXC
+        bcc @c3
+        jmp @off
+@c3:    LDAL QMSI
+        tax
+        LDALX SALEN             ; (nach dem Laden wieder die Laenge)
         STAL QMSE
         LDAL MUOFF              ; 9xx: Anfang in Seiten
         and #$00FF
@@ -505,6 +527,7 @@ st_poll:
 ; Unterbrechung eines Oszillators (A = Nummer * 2 aus Register $E0).
 ; C=1: nicht unserer. Sonst nachfuellen, C=0.
 xf_st_irq:
+        STAL STQA
         lsr
         sec
         SBCL MUO0
@@ -537,8 +560,55 @@ xf_st_irq:
         pld
         clc
         rtl
-@no:    sec
+; 2.4.11: nicht (mehr) gestreamt. Bisher ging jede solche Meldung an das Sound Tool
+; weiter, und das hielt den Rechner an: "Unclaimed Sound Interrupt 08FF" (echter
+; Rechner, nach laengerem Spielen). Solange unser Einsprung haengt, gehoeren die
+; Oszillatoren des Players uns: meldet einer von ihnen nach (sein Kanal streamt
+; nicht mehr), wird nur seine Unterbrechung abgeschaltet - er spielt weiter. Auch
+; "nichts gemeldet" ($FF, Oszillator 31) wird hier erledigt. Nur fremde Oszillatoren
+; gehen weiter an den alten Einsprung.
+@no:    LDAL STQA
+        lsr
+        cmp #31
+        beq @cl
+        sec
+        SBCL MUO0
+        bcc @fr
+        STAL QMST
+        LDAL MUNCH
+        asl
+        dec a
+        CMPL QMST
+        bcc @fr
+        LDAL STQA
+        lsr
+        ora #$00A0
+        sep #$20
+        pha
+@b1:    lda $E0C03C
+        bmi @b1
+        pla
+        sta $E0C03E
+        lda $E0C03D
+@b2:    lda $E0C03C
+        bmi @b2
+        lda $E0C03D
+        and #$F7
+        pha
+@b3:    lda $E0C03C
+        bmi @b3
+        pla
+        sta $E0C03D
+        rep #$20
+@cl:    LDAL STSTALE
+        inc a
+        STAL STSTALE
+        clc
         rtl
+@fr:    sec
+        rtl
+STQA:   .word 0
+STSTALE: .word 0                ; so oft kam eine verspaetete Meldung (Diagnose)
 ; je Takt: alle gestreamten Kanaele nachsehen (falls eine Unterbrechung verloren ging)
 xf_st_all:
         lda #0
@@ -964,4 +1034,226 @@ xf_mu_tl0:
         lda #0                  ; mit Versatz (9xx): nur der Anfang
         rtl
 @y:     LDALX SALT
+@r:     rtl
+
+; ================================================================
+; 2.4.11: Wie viel kann dieser Rechner streamen?
+; Am echten Rechner fror A2NDREALITY.S3M ein (16 von 22 Samples gestreamt, 8 Kanaele):
+; das Nachfuellen der Puffer brauchte mehr Zeit, als der Prozessor hat - die
+; Oberflaeche stand, der Ton lief im Kreis. Jedes Byte ins Klang-RAM kostet den
+; Zugriff ueber den Sound-GLU (Warten auf "frei"), ein Kanal bei mittlerer Tonhoehe
+; braucht etwa 16 KB je Sekunde.
+; Gemessen wird beim Laden: wie viele Bytes lassen sich in 3 Bildwechseln (50 ms)
+; ins Klang-RAM schreiben (Seiten 1.., werden danach ohnehin neu beschrieben)?
+; Davon 40 % als Budget: STMAX = (Bytes + 1024) / 2048 Samples und zugleich
+; streamende Kanaele (hoechstens 8). Was darueber liegt, wird wie ohne Streamen
+; verkleinert; ein Ton, der einen weiteren Kanal streamen wuerde, bleibt still.
+; ================================================================
+STMAX:  .word 0
+STMAXS: .word 0                 ; so viele Samples duerfen gestreamt werden
+STMAXC: .word 0                 ; so viele Kanaele zugleich
+STCB:   .word 0
+STCT:   .word 0
+st_tk:  pha
+        pha
+        TOOL $2503
+        pla
+        plx
+        rts
+st_cal: lda #0
+        STAL STMAX
+        STAL STMAXS
+        STAL STMAXC
+        LDAL MUSTOFF
+        beq *+5
+        jmp @r
+        LDAL MUDTOK
+        bne *+5
+        jmp @r
+        jsr st_tk               ; auf den naechsten Bildwechsel warten
+        STAL STCT
+@s:     jsr st_tk
+        CMPL STCT
+        beq @s
+        STAL STCT
+        lda #0
+        STAL STCB
+        php
+        sei
+        sep #$20
+@b0:    lda $E0C03C
+        bmi @b0
+        LDAL MUGV
+        ora #$60                ; Klang-RAM, Adresse zaehlt weiter
+        sta $E0C03C
+        lda #0
+        sta $E0C03E
+        lda #1
+        sta $E0C03F
+        rep #$20
+        plp
+@w:     php
+        sei
+        sep #$20
+        ldx #64
+@b:     lda $E0C03C
+        bmi @b
+        lda #$80
+        sta $E0C03D
+        dex
+        bne @b
+        rep #$20
+        plp
+        LDAL STCB
+        clc
+        adc #64
+        STAL STCB
+        cmp #16384
+        bcs @e
+        jsr st_tk
+        sec
+        SBCL STCT
+        cmp #3
+        bcc @w
+@e:     php
+        sei
+        sep #$20
+@b1:    lda $E0C03C
+        bmi @b1
+        LDAL MUGV
+        sta $E0C03C
+        rep #$20
+        plp
+        LDAL STCB
+        clc
+        adc #1024
+        xba
+        and #$00FF
+        lsr
+        lsr
+        lsr
+        cmp #9
+        bcc *+5
+        lda #8
+        STAL STMAX
+        lda #31                 ; 2.4.12: kein Deckel mehr fuer die Zahl gestreamter Samples - jedes
+        STAL STMAXS             ; verkleinerte Sample klingt dumpf (grosse S3M). Begrenzt wird nur,
+        LDAL STMAX              ; wie viele Kanaele zugleich streamen: STMAX + 2, mindestens 4, hoechstens 8
+        inc a
+        inc a
+        cmp #4
+        bcs *+5
+        lda #4
+        cmp #9
+        bcc *+5
+        lda #8
+        STAL STMAXC
+@r:     rts
+
+; ================================================================
+; 2.4.12: wie wird das Stueck gespielt? Zaehlen fuer Anzeige und Hinweis.
+; xf_mu_cnt: A = verkleinerte Samples (SAHF > 0), X = gestreamte, Y = geteilte
+; xf_mu_stat (aus xm_draw, Zeile "Lautstaerke"): haengt " V5 S3" an den
+; Text in U9T; "S-" = Streamen ausgeschaltet (Taste T im MOD-Player).
+; ================================================================
+STNV:   .word 0
+STNP:   .word 0
+xf_mu_cnt:
+        lda #0
+        STAL STNV
+        STAL STNP
+        ldx #MU_NS*2-2
+@l:     LDALX SALEN
+        cmp #4
+        bcc @n
+        LDALX SAHF
+        beq @h
+        LDALX SASTR
+        bne @h
+        LDAL STNV
+        inc a
+        STAL STNV
+@h:     LDALX SASP
+        beq @n
+        LDALX SALT
+        beq @n
+        LDALX SALL
+        cmp #3
+        bcs @n
+        LDAL STNP
+        inc a
+        STAL STNP
+@n:     dex
+        dex
+        bpl @l
+        LDAL STNP
+        tay
+        LDAL MUSTN
+        tax
+        LDAL STNV
+        rtl
+st_ch:  and #$00FF
+        pha
+        LDAL U9T
+        and #$00FF
+        cmp #96
+        bcs @x
+        inc a
+        sep #$20
+        STAL U9T
+        rep #$20
+        tax
+        pla
+        sep #$20
+        STALX U9T
+        rep #$20
+        rts
+@x:     pla
+        rts
+st_n2:  cmp #100                ; Zahl 0..99
+        bcc *+5
+        lda #99
+        ldx #0
+@t:     cmp #10
+        bcc @e
+        sbc #10
+        inx
+        bra @t
+@e:     pha
+        txa
+        beq @o
+        ora #'0'
+        jsr st_ch
+@o:     pla
+        ora #'0'
+        jmp st_ch
+xf_mu_stat:
+        LDAL MUON
+        beq @r
+        JSLF xf_mu_cnt
+        cmp #0
+        beq @s
+        lda #' '
+        jsr st_ch
+        lda #'V'
+        jsr st_ch
+        LDAL STNV
+        jsr st_n2
+@s:     LDAL MUSTN
+        beq @o
+        lda #' '
+        jsr st_ch
+        lda #'S'
+        jsr st_ch
+        LDAL MUSTN
+        jsr st_n2
+        rtl
+@o:     LDAL MUSTOFF
+        beq @r
+        lda #' '
+        jsr st_ch
+        lda #'S'
+        jsr st_ch
+        lda #'-'
+        jsr st_ch
 @r:     rtl

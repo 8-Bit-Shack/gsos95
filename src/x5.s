@@ -105,6 +105,10 @@ xf_x5_frame:
         pla
         cmp #2
         beq @np
+        cmp #3
+        bne *+6
+        jsr mr_eadr
+        rtl
         jsr mr_eopen
         rtl
 @np:    jsr mr_npost

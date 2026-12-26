@@ -65,6 +65,10 @@ def sel(nm):
 check(v9('MUMODE') == 0, 'Modus Einzeln')
 sel(':MODULES'); click(wx + 6 + 10, BY + 7)
 check(mdir() == ':MODULES' and v9('MUON') == 0, 'Einzeln: Abspielen auf einem Ordner oeffnet ihn nur')
+nm_ = names(); print(nm_[:6])
+ty_ = [cpu.rd16(X9 + lbl['MUTY'] + 2 * i) for i in range(len(nm_))]
+want_ = sorted(range(len(nm_)), key=lambda i: (0 if ty_[i] == 4 else ty_[i], nm_[i].upper()))
+check(len(nm_) > 3 and want_ == list(range(len(nm_))) and 1 in ty_ and 2 in ty_, '2.4.12: Liste nach dem Alphabet - [..], Ordner, Dateien (%d Eintraege)' % len(nm_))
 click(wx + 188 + 20, wy + 14 + 6)
 click(wx + 152 + 10, BY + 7)
 check(v9('MUMODE') == 1 and mdir() == '', 'Modus-Knopf: Jukebox')
@@ -136,6 +140,26 @@ for k in range(8): settle()
 check(px(RX0 + 1, SY0 + 3) == 5, 'laufend wird die Flaeche nicht geloescht und neu gemalt (kein Flackern)')
 cpu.mem[ma] = keep
 render(cpu, 'tmujb_1.png', 3)
+# 2.4.12: I = Auskunft, T = Streamen aus/an (bleibt gespeichert)
+X11 = 0x380000; import t3
+b12 = lambda n: cpu.rd16(0x390000 + lbl[n])
+key(ord('i')); settle()
+check(b12('BLON') != 0, 'I: Auskunft als Blase'); render(cpu, 'tmujb_i.png', 3)
+def px_(x, y): b = cpu.mem[0xE12000 + y * 160 + x // 2]; return b >> 4 if x % 2 == 0 else b & 15
+cpu.events.append((0, 150, 60, 0)); settle(); far = [px_(b12('BLX') + 2, 174)]
+for i in range(3): settle(); far.append(px_(b12('BLX') + 2, 174))
+check(b12('BLON') != 0 and all(c == 9 for c in far), '2.4.12: das Schild bleibt gelb, waehrend der Player sein Fenster neu zeichnet (%s)' % far)
+key(ord('t')); settle()
+check(cpu.rd16(X11 + lbl['MUSTOFF']) == 1 and b12('BLON') != 0, 'T: Streamen aus'); render(cpu, 'tmujb_t.png', 3)
+check(any('GSOS95.UI2' in k.upper() for k in t3.FILES), 'und gespeichert')
+key(ord('t')); settle()
+check(cpu.rd16(X11 + lbl['MUSTOFF']) == 0, 'noch einmal T: wieder an')
+click(wx + 243 + 4, BY + 3 + 4); settle()
+check(cpu.rd16(X11 + lbl['MUSTOFF']) == 1, 'Klick auf das Kaestchen Streamen: aus'); render(cpu, 'tmujb_s.png', 3)
+click(wx + 243 + 30, BY + 3 + 4); settle()
+check(cpu.rd16(X11 + lbl['MUSTOFF']) == 0, 'Klick auf das Wort daneben: wieder an')
+click(wx + 222 + 8, BY + 7); settle()
+cpu.tickofs = getattr(cpu, 'tickofs', 0) + 900; settle(); settle()
 click(wx + 184 + 10, VY + 7)
 check(v9('MUOSC') == 0, 'danach wieder Balken')
 # --- 2.4.4: Spielzeit

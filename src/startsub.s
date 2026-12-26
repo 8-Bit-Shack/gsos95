@@ -37,7 +37,7 @@ SUBX = MNX+MNW-2
 SUBW = 112
 S2X  = SUBX+SUBW-2              ; Gruppe (zweites Untermenue)
 S2W  = 320-S2X
-SGN  = 5                        ; Gruppen in Programme: Werkzeuge, Systemprogramme, Internet, Spiele, Extras (2.1.85)
+SGN  = 6                        ; Gruppen in Programme: Werkzeuge, Systemprogramme, Internet, Spiele, Extras (2.1.85)
 SPRG = SGN+1                    ; erste Programmzeile (nach Arbeitsplatz)
 SUBRH = 12
 SUBMV = 14                      ; hoechstens so viele Zeilen sichtbar, sonst blaettern
@@ -616,18 +616,18 @@ S2I:    .res 2
         .popseg
         .pushseg
         .segment "RODATA"
-sg_icon:   .addr i_tfold, i_tfold, i_tfold, i_tfold, i_tfold, i_qcomp
-sg_text:   .addr ws_gtools, ws_gsys, ws_ginet, ws_ggames, ws_gext
-sg_text_en: .addr ws_gtools_en, ws_gsys_en, ws_ginet_en, ws_ggames_en, ws_gext_en
+sg_icon:   .addr i_tfold, i_tfold, i_tfold, i_tfold, i_tfold, i_tfold, i_qcomp
+sg_text:   .addr ws_gtools, ws_gsys, ws_ginet, ws_ggames, ws_gext, ws_gbrain
+sg_text_en: .addr ws_gtools_en, ws_gsys_en, ws_ginet_en, ws_ggames_en, ws_gext_en, ws_gbrain_en
 ; CoGS Web (*:CoGS.Web, cwrun.inc) is the last entry of Internet. It is
 ; only shown with a CoGS card in the machine and the program on the disk
 ; (QLX, the same test as the gear in the taskbar)
 SG_INET = 2
-sg_n:      .byte 7, 12, 12, 11, 7
-sg_first:  .byte 0, 7, 19, 31, 42
-si_icon:   .addr i_mcalc, i_mcd, i_mpaint, i_medit, 10, 11, 42, i_mdos, 15, 1, i_mdisk, 2, 3, 4, 5, 6, 7, 40, 41, i_qweb, i_qterm, i_mmail, i_mnews, i_marc, 17, i_mwx, 16, i_mchat, i_mnet, 20, 30, i_qmine, i_msol, i_mfcell, i_mheart, i_mpin, i_mspid, i_mski, i_mship, 9, 43, 44, 19, 12, 8, 18, 13, 14, 45   ; 2.1.97: jedes Programm sein eigenes Symbol
-si_text:   .addr ws_calc, ws_cdp, ws_paint, ws_edit, ws_note, ws_appt, ws_swatch, ws_dos, ws_prodos, ws_mon, ws_drv, ws_scan, ws_defrag, ws_dm, ws_find, ws_imgb, ws_task, ws_hexv, ws_dcopy, ws_inet, ws_term, ws_mail, ws_ngrp, ws_arc, ws_news, ws_wx, ws_wsrv, ws_chat, ws_netz, ws_msn, ws_cweb, ws_mine, ws_sol, ws_fcell, ws_hearts, ws_pinball, ws_spider, ws_ski, ws_ship, ws_chess, ws_snake, ws_tetris, ws_selft, ws_logv, ws_music, ws_lupe, ws_ztab, ws_dsgn, ws_cogst
-si_text_en:.addr ws_calc_en, ws_cdp_en, ws_paint_en, ws_edit_en, ws_note_en, ws_appt_en, ws_swatch_en, ws_dos_en, ws_prodos_en, ws_mon_en, ws_drv_en, ws_scan_en, ws_defrag_en, ws_dm_en, ws_find_en, ws_imgb_en, ws_task_en, ws_hexv_en, ws_dcopy_en, ws_inet_en, ws_term_en, ws_mail_en, ws_ngrp_en, ws_arc_en, ws_news_en, ws_wx_en, ws_wsrv_en, ws_chat_en, ws_netz_en, ws_msn_en, ws_cweb_en, ws_mine_en, ws_sol_en, ws_fcell_en, ws_hearts_en, ws_pinball_en, ws_spider_en, ws_ski_en, ws_ship_en, ws_chess_en, ws_snake_en, ws_tetris_en, ws_selft_en, ws_logv_en, ws_music_en, ws_lupe_en, ws_ztab_en, ws_dsgn_en, ws_cogst_en
+sg_n:      .byte 13, 13, 12, 12, 8, 9
+sg_first:  .byte 0, 13, 26, 38, 50, 58
+si_icon:   .addr i_mcalc, i_mcd, i_mpaint, i_medit, 10, 11, 42, 50, 53, 54, 57, 58, 59, i_mdos, 15, 1, i_mdisk, 2, 3, 4, 5, 6, 7, 40, 41, 63, i_qweb, i_qterm, i_mmail, i_mnews, i_marc, 17, i_mwx, 16, i_mchat, i_mnet, 20, 30, i_qmine, i_msol, i_mfcell, i_mheart, i_mpin, i_mspid, i_mski, i_mship, 43, 44, 52, 60, 19, 12, 8, 18, 13, 14, 45, 62, 9, 46, 47, 48, 49, 51, 55, 56, 61   ; 2.1.97: jedes Programm sein eigenes Symbol
+si_text:   .addr ws_calc, ws_cdp, ws_paint, ws_edit, ws_note, ws_appt, ws_swatch, ws_wz, ws_ab, ws_uv, ws_td, ws_pn, ws_ck, ws_dos, ws_prodos, ws_mon, ws_drv, ws_scan, ws_defrag, ws_dm, ws_find, ws_imgb, ws_task, ws_hexv, ws_dcopy, ws_hw, ws_inet, ws_term, ws_mail, ws_ngrp, ws_arc, ws_news, ws_wx, ws_wsrv, ws_chat, ws_netz, ws_msn, ws_cweb, ws_mine, ws_sol, ws_fcell, ws_hearts, ws_pinball, ws_spider, ws_ski, ws_ship, ws_snake, ws_tetris, ws_bo, ws_ly, ws_selft, ws_logv, ws_music, ws_lupe, ws_ztab, ws_dsgn, ws_cogst, ws_kk, ws_chess, ws_rev, ws_c4, ws_n2, ws_mem, ws_sud, ws_sok, ws_hg, ws_mj
+si_text_en:.addr ws_calc_en, ws_cdp_en, ws_paint_en, ws_edit_en, ws_note_en, ws_appt_en, ws_swatch_en, ws_wz_en, ws_ab_en, ws_uv_en, ws_td_en, ws_pn_en, ws_ck_en, ws_dos_en, ws_prodos_en, ws_mon_en, ws_drv_en, ws_scan_en, ws_defrag_en, ws_dm_en, ws_find_en, ws_imgb_en, ws_task_en, ws_hexv_en, ws_dcopy_en, ws_hw_en, ws_inet_en, ws_term_en, ws_mail_en, ws_ngrp_en, ws_arc_en, ws_news_en, ws_wx_en, ws_wsrv_en, ws_chat_en, ws_netz_en, ws_msn_en, ws_cweb_en, ws_mine_en, ws_sol_en, ws_fcell_en, ws_hearts_en, ws_pinball_en, ws_spider_en, ws_ski_en, ws_ship_en, ws_snake_en, ws_tetris_en, ws_bo_en, ws_ly_en, ws_selft_en, ws_logv_en, ws_music_en, ws_lupe_en, ws_ztab_en, ws_dsgn_en, ws_cogst_en, ws_kk_en, ws_chess_en, ws_rev_en, ws_c4_en, ws_n2_en, ws_mem_en, ws_sud_en, ws_sok_en, ws_hg_en, ws_mj_en
         .popseg
 
 ; Symbol A links in der Zeile (RY), Text danach (SX/SY)
@@ -949,7 +949,7 @@ s2_action:
         asl
         tax
         jmp (@t,x)
-@t:     .addr @calc, @cd, @paint, @edit, @note, @appt, @swatch, @dos, @pdos, @mon, @drv, @scan, @dfr, @dm, @find, @imgb, @task, @hexv, @dcopy, @web, @term, @mail, @ngrp, @arc, @news, @wx, @wsrv, @chat, @netz, @msn, @cweb, @mine, @sol, @fc, @hc, @pb, @sp, @sf, @ship, @chess, @snake, @tetris, @selft, @logv, @music, @lupe, @ztab, @dsgn, @cogst
+@t:     .addr @calc, @cd, @paint, @edit, @note, @appt, @swatch, @wz, @ab, @uv, @td, @pn, @ck, @dos, @pdos, @mon, @drv, @scan, @dfr, @dm, @find, @imgb, @task, @hexv, @dcopy, @hw, @web, @term, @mail, @ngrp, @arc, @news, @wx, @wsrv, @chat, @netz, @msn, @cweb, @mine, @sol, @fc, @hc, @pb, @sp, @sf, @ship, @snake, @tetris, @bo, @ly, @selft, @logv, @music, @lupe, @ztab, @dsgn, @cogst, @kk, @chess, @rev, @c4, @n2, @mem, @sud, @sok, @hg, @mj
 @cweb:  JSLF xf_cw_start
         rts
 @calc:  JSLF xf_calc_open
@@ -1044,6 +1044,42 @@ s2_action:
 @snake: JSLF xf_ui_snake
         rts
 @tetris: JSLF xf_ui_tetris
+        rts
+@rev:   JSLF xf_ui_rev          ; 2.4.12: Reversi, Vier gewinnt (ui12.inc)
+        rts
+@c4:    JSLF xf_ui_c4
+        rts
+@wz:    JSLF xf_ui_wz
+        rts
+@n2:    JSLF xf_ui_n2
+        rts
+@mem:   JSLF xf_ui_mem
+        rts
+@sud:   JSLF xf_ui_sud
+        rts
+@ab:    JSLF xf_ui_ab
+        rts
+@uv:    JSLF xf_ui_uv
+        rts
+@td:    JSLF xf_ui_td           ; 2.4.12: Aufgaben, Klavier, Uhr, Sokoban, Galgenmaennchen
+        rts
+@pn:    JSLF xf_ui_pn
+        rts
+@ck:    JSLF xf_ui_ck
+        rts
+@ly: JSLF xf_ui_ly
+        rts
+@mj: JSLF xf_ui_mj
+        rts
+@kk: JSLF xf_ui_kk
+        rts
+@hw: JSLF xf_ui_hw
+        rts
+@sok:   JSLF xf_ui_sok
+        rts
+@hg:    JSLF xf_ui_hg
+        rts
+@bo:    JSLF xf_ui_bo
         rts
 @cogst: JSLF xf_ui_cogst
         rts

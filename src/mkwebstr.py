@@ -173,6 +173,8 @@ S = [  # Name, Deutsch, Englisch
  ('dcopy',  'Diskette kopieren', 'Copy disk'),
  ('snake',  'Snake', 'Snake'),
  ('tetris', 'Tetris', 'Tetris'),
+ ('rev', 'Reversi', 'Reversi'), ('c4', 'Vier gewinnt', 'Connect Four'),
+ ('wz', 'Weltzeit', 'World time'), ('ab', 'Adressbuch', 'Address book'), ('uv', 'Umrechner', 'Converter'), ('sud', 'Sudoku', 'Sudoku'), ('hw', 'Hardwaretest', 'Hardware test'), ('kk', 'Tabelle', 'Table'), ('mj', 'Mahjong', 'Mahjong'), ('ly', 'Labyrinth', 'Maze'), ('sok', 'Sokoban', 'Sokoban'), ('hg', 'Galgenmännchen', 'Hangman'), ('td', 'Aufgaben', 'Tasks'), ('pn', 'Klavier', 'Piano'), ('ck', 'Uhr', 'Clock'), ('bo', 'Breakout', 'Breakout'), ('n2', '2048', '2048'), ('mem', 'Memory', 'Memory'), ('gbrain', 'Denkspiele', 'Brain games'),
  ('cogst',  'CoGS-Karte', 'CoGS card'),
  ('mine',   'Minesweeper', 'Minesweeper'),
  ('sol',    'Solitär', 'Solitaire'),

@@ -54,6 +54,19 @@ check(bytes(cpu.mem[0xE12000:0xE19D00]) == desk[:0x7D00], 'Taste: Schreibtisch w
 cpu.tickofs += 5000
 run(cpu, 3_000_000)
 pc = cpu.PBR << 16 | cpu.PC
+# 2.4.12: Zeichenregen, Feuerwerk, Schneefall (Bank X13)
+for nr, name, fn in ((4, 'Zeichenregen', 'tssv_r.png'), (5, 'Feuerwerk', 'tssv_w.png'), (6, 'Schneefall', 'tssv_s.png')):
+    run(cpu, 9_000_000)
+    pc = cpu.PBR << 16 | cpu.PC
+    scr = cpu.mem[0xE12000:0xE19D00]
+    lit = sum(1 for b in scr if b)
+    check(cpu.mem[ADDR+lbl['SSALT']] == nr and sum(1 for b in scr if b == 0) > 20000 and lit > 20, '2.4.12: %s (Schirm schwarz, %d Bytes hell, PC %06X)' % (name, lit, pc))
+    render(cpu, fn, 3)
+    cpu.events.append((3,160,100,0x20)); settle(); settle()
+    check(bytes(cpu.mem[0xE12000:0xE19D00]) == desk[:0x7D00], 'Taste: Schreibtisch wieder da')
+    cpu.tickofs += 5000
+run(cpu, 3_000_000)
+pc = cpu.PBR << 16 | cpu.PC
 check(cpu.mem[ADDR+lbl['SSALT']] == 0 and not 0x300000 <= pc < 0x310000 and cpu.PC != ML & 0xFFFF, 'beim naechsten Mal: Sternenfeld (PC %06X)' % pc)
 render(cpu, 'tssv_c.png', 3)
 cpu.events.append((3,160,100,0x20)); settle(); settle()

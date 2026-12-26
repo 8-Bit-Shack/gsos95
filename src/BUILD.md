@@ -1,7 +1,7 @@
-# GS/OS95 – Quelltexte (Stand v2.18.0, Build 2.4.10)
+# GS/OS95 – Quelltexte (Stand v2.18.0, Build 2.4.12)
 
-> Aktueller Aufbau (Build 2.4.10): SYSTEM:GSOS95 ist eine OMF-Datei von 1.287.063 Bytes mit vierzehn Segmenten:
-> Hauptbank, Grafik + XCODE, XCODE2 bis XCODE12 (je bis 64 KB; u. a. `net.s` in XCODE3, `x4.s` … `x12.s`) und Stapel.
+> Aktueller Aufbau (Build 2.4.12): SYSTEM:GSOS95 ist eine OMF-Datei von 1.383.177 Bytes mit fünfzehn Segmenten:
+> Hauptbank, Grafik + XCODE, XCODE2 bis XCODE13 (je bis 64 KB; u. a. `net.s` in XCODE3, `x4.s` … `x13.s`) und Stapel (Segment 15).
 > Bauen: `CC65_BIN=… sh buildapp.sh` (farcheck, Assets, ca65, `mkomf2.py`, Prüfung der Sprungweiten);
 > `tools/checkimg.py <Image>` vergleicht danach das Programm im Festplatten-Image mit dem Bau ("ALLES OK").
 > Neue Programme ab 2.1.76 liegen in XCODE5 (Selbsttest, Protokoll-Betrachter, Vergleichen, Zeichentabelle, Lupe, Designs),
@@ -13,7 +13,11 @@
 > Treiber `cogsdrv.inc`, Systemsteuerung > CoGS `cogspanel.inc`, Netzwerkbefehle der Eingabeaufforderung `doscogs.inc`,
 > CoGS Web im Internet-Fenster `cwwin.inc`. XCODE12 (`x12.s`, seit 2.4.4) trägt die Oberfläche ab 2.4: Symbole im
 > Startmenü und in den Titelleisten, Symbolleiste des Explorers, Sprechblasen, Taskleiste ausblenden, Ziehen und
-> Verdichten (`ui12.inc`, Hilfsroutinen `x12h.inc`, Texte `x12str.inc`). Einzelheiten je Build: `docs/Entwicklernotizen.md`.
+> Verdichten (`ui12.inc`, Hilfsroutinen `x12h.inc`, Texte `x12str.inc`), dazu die Programme von 2.4.9 bis 2.4.12
+> (Stoppuhr, Snake, Tetris, Reversi/Vier gewinnt, 2048, Memory, Sudoku, Breakout, Adressbuch, Umrechner/Weltzeit). XCODE13
+> (`x13.s`, seit 2.4.12) trägt Sokoban, Galgenmännchen, Aufgaben, Klavier, Uhr, Labyrinth, Mahjong, Tabelle, Hardwaretest
+> und drei Bildschirmschoner (`ui13.inc`, `x13h.inc`, Texte `x13texte.py` → `x13str.inc`). Neue Programme trägt
+> `tools/addprog.py` ein (g9-Tabellen, `wincont`, Titel, Startmenü). Die Hauptbank hat nur noch rund 50 Bytes frei. Einzelheiten je Build: `docs/Entwicklernotizen.md`.
 > Die Abschnitte unten beschreiben den Stand bis v2.18 und gelten weiter für die genannten Dateien.
 
 Autor: Marc Golombeck. 65816-Assembler fuer ca65/ld65 (cc65), Hilfsskripte in Python 3.

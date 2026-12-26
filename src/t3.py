@@ -546,7 +546,7 @@ def load_omf(cpu, data, addrs):
 def boot_app(addr=0x052340):
     cpu = AppCPU()
     data = open('GSOS95.S16', 'rb').read()
-    load_omf(cpu, data, {1: addr, 2: 0x040000, 3: 0x050000, 4: 0x200000, 5: 0x300000, 6: 0x320000, 7: 0x330000, 8: 0x340000, 9: 0x350000, 10: 0x360000, 11: int(os.environ.get('X10AT', '370000'), 16), 12: 0x380000, 13: 0x390000})
+    load_omf(cpu, data, {1: addr, 2: 0x040000, 3: 0x050000, 4: 0x200000, 5: 0x300000, 6: 0x320000, 7: 0x330000, 8: 0x340000, 9: 0x350000, 10: 0x360000, 11: int(os.environ.get('X10AT', '370000'), 16), 12: 0x380000, 13: 0x390000, 14: 0x3A0000})
     cpu.E = 0; cpu.M = cpu.XF = 0
     cpu.PBR = addr >> 16; cpu.PC = addr & 0xFFFF; cpu.DBR = 0
     cpu.D = 0x0800; cpu.S = 0x0BFF; cpu.A = 0x1234

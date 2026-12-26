@@ -125,7 +125,15 @@ xf_ed_text:
         bra @ok
 @n:     lda #$FFFF
         sta EDK2
+        lda PDST                ; 2.4.12: ed_mem verbiegt PDST
+        pha
+        lda PDST+2
+        pha
         jsr ed_mem
+        pla
+        sta PDST+2
+        pla
+        sta PDST
         bcc @ok
         rtl
 @ok:    jsr ed_clear

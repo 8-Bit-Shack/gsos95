@@ -528,7 +528,8 @@ sv_tick:
         jsr sv_eval
         STAL SVR
         jsr sv_fx
-        cmp #3
+        LDAL SVR                ; 2.4.11: das Ergebnis, nicht der Rueckgabewert des Klangs
+        cmp #3                  ; (mit Ton schoss der Computer sonst endlos weiter)
         bne @n
         lda #5                  ; verloren
         STAL SVST

@@ -31,7 +31,7 @@ xf_ss_pick:
         bne @fw
         lda SSALT
         inc a
-        cmp #4
+        cmp #7                  ; 2.4.12: dazu Zeichenregen, Feuerwerk, Schneefall (ui13.inc)
         bcc @g
         lda #0
 @g:     sta SSALT
@@ -44,8 +44,23 @@ xf_ss_pick:
         sec
         rtl
 @m:     cmp #2
-        bne @fw
+        bne @m3
         JSLF xf_ss_maze
+        sec
+        rtl
+@m3:    cmp #3
+        beq @fw
+        cmp #4
+        bne @m5
+        JSLF xf_ss_rain
+        sec
+        rtl
+@m5:    cmp #5
+        bne @m6
+        JSLF xf_ss_fire
+        sec
+        rtl
+@m6:    JSLF xf_ss_snow
         sec
         rtl
 @fw:    JSLF xf_ss_fly
